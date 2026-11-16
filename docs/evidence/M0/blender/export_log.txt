@@ -1,0 +1,60 @@
+[env] blender=5.3.0
+======================================================================
+[lod 2] build + export
+E:\code\huawei\GardenOfDays\tools\blender\gen_flower.py:112: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+INFO Draco is available, use library at D:\apps\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at D:\apps\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+12:49:37 | INFO: Starting glTF 2.0 export
+12:49:37 | INFO: Extracting primitive: center
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: leaf_01
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: leaf_02
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: petal_01
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: petal_02
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: petal_03
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: petal_04
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: petal_05
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: petal_06
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: petal_07
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: petal_08
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Extracting primitive: stem
+12:49:37 | INFO: Primitives created: 1
+12:49:37 | INFO: Finished glTF 2.0 export in 0.057817935943603516 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_lod2.glb (54064 bytes)
+12:49:37 | INFO: Data are loaded, start creating Blender stuff
+12:49:37 | INFO: Blender create Mesh node center
+12:49:37 | INFO: Blender create Mesh node leaf_01
+12:49:37 | INFO: Blender create Mesh node leaf_02
+12:49:37 | INFO: Blender create Mesh node petal_01
+12:49:37 | INFO: Blender create Mesh node petal_02
+12:49:37 | INFO: Blender create Mesh node petal_03
+12:49:37 | INFO: Blender create Mesh node petal_04
+12:49:37 | INFO: Blender create Mesh node petal_05
+12:49:37 | INFO: Blender create Mesh node petal_06
+12:49:37 | INFO: Blender create Mesh node petal_07
+12:49:37 | INFO: Blender create Mesh node petal_08
+12:49:37 | INFO: Blender create Mesh node stem
+12:49:37 | INFO: glTF import finished in 0.01s
+E:\code\huawei\GardenOfDays\tools\blender\gen_flower.py:112: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:01.406  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M0\blender\flower_placeholder_lod2.png'
+[render] flower_placeholder_lod2.png <- frame 96 (engine=BLENDER_EEVEE)
+[lod 2] tris(json)=54 tris(reimport)=54 bytes=54064 clip=grow duration=4.000s
+[lod 2] reimport actions=[('grow', 4.0)] nodes=13 extensions=[]
+[report] E:\code\huawei\GardenOfDays\docs\evidence\M0\blender\validation.json
+DONE
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

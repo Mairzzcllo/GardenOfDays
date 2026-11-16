@@ -1,0 +1,13 @@
+{
+  "name": "garden-of-days",
+  "version": "0.0.0",
+  "private": true,
+  "description": "日历花园 — 领域层 Vitest 测试（仓库根，不参与 HAP 构建）",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,490 @@
+{
+  "blender": "5.3.0",
+  "fps": 24,
+  "grow_frames": 96,
+  "clip": "grow",
+  "models_dir": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models",
+  "export_options": {
+    "export_format": "GLB",
+    "use_selection": true,
+    "export_apply": true,
+    "export_yup": true,
+    "export_materials": "EXPORT",
+    "export_image_format": "AUTO",
+    "export_normals": true,
+    "export_texcoords": true,
+    "export_animations": true,
+    "export_animation_mode": "ACTIONS",
+    "export_frame_range": false,
+    "export_force_sampling": true,
+    "export_anim_slide_to_zero": true,
+    "export_optimize_animation_size": false,
+    "export_draco_mesh_compression_enable": false,
+    "export_cameras": false,
+    "export_lights": false,
+    "export_extras": false
+  },
+  "lods": {
+    "2": {
+      "glb": {
+        "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_lod2.glb",
+        "bytes": 54064,
+        "glb_version": 2,
+        "tris": 54,
+        "nodes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem",
+          "flower"
+        ],
+        "meshes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "materials": [
+          {
+            "name": "mat_placeholder_center",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.6499999761581421,
+              0.4029999883174895,
+              0.1170000003576277
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_leaf",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.01800000031292437,
+              0.03600000062584874,
+              0.023999999821186058
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_petal",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.5225000047683714,
+              0.1980000121593477,
+              0.3189999977350233
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_stem",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.027000002145767255,
+              0.05100000256299975,
+              0.033000001132488244
+            ],
+            "extensions": []
+          }
+        ],
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "animations": [
+          {
+            "name": "grow",
+            "channels": 34,
+            "time_min_s": 0,
+            "time_max_s": 4,
+            "duration_s": 4
+          }
+        ]
+      },
+      "reimport": {
+        "tris_reimport": 54,
+        "tris_per_object": {
+          "center": 18,
+          "leaf_01": 2,
+          "leaf_02": 2,
+          "petal_01": 2,
+          "petal_02": 2,
+          "petal_03": 2,
+          "petal_04": 2,
+          "petal_05": 2,
+          "petal_06": 2,
+          "petal_07": 2,
+          "petal_08": 2,
+          "stem": 16
+        },
+        "objects": [
+          "center",
+          "flower",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "hierarchy": {
+          "flower": [
+            "center",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ]
+        },
+        "actions": [
+          {
+            "name": "grow",
+            "frame_start": 0.0,
+            "frame_end": 96.0,
+            "duration_s": 4.0
+          }
+        ]
+      },
+      "render": {
+        "engine": "BLENDER_EEVEE",
+        "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M0\\blender\\flower_placeholder_lod2.png"
+      },
+      "budget_tris": 60,
+      "tris_within_budget": true
+    },
+    "0": {
+      "glb": {
+        "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_lod0.glb",
+        "bytes": 57884,
+        "glb_version": 2,
+        "tris": 244,
+        "nodes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem",
+          "flower"
+        ],
+        "meshes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "materials": [
+          {
+            "name": "mat_placeholder_center",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.6499999761581421,
+              0.4029999883174895,
+              0.1170000003576277
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_leaf",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.01800000031292437,
+              0.03600000062584874,
+              0.023999999821186058
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_petal",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.5225000047683714,
+              0.1980000121593477,
+              0.3189999977350233
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_stem",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.027000002145767255,
+              0.05100000256299975,
+              0.033000001132488244
+            ],
+            "extensions": []
+          }
+        ],
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "animations": [
+          {
+            "name": "grow",
+            "channels": 34,
+            "time_min_s": 0,
+            "time_max_s": 4,
+            "duration_s": 4
+          }
+        ]
+      },
+      "reimport": {
+        "tris_reimport": 244,
+        "tris_per_object": {
+          "center": 36,
+          "leaf_01": 16,
+          "leaf_02": 16,
+          "petal_01": 12,
+          "petal_02": 12,
+          "petal_03": 12,
+          "petal_04": 12,
+          "petal_05": 12,
+          "petal_06": 12,
+          "petal_07": 12,
+          "petal_08": 12,
+          "stem": 80
+        },
+        "objects": [
+          "center",
+          "flower",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "hierarchy": {
+          "flower": [
+            "center",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ]
+        },
+        "actions": [
+          {
+            "name": "grow",
+            "frame_start": 0.0,
+            "frame_end": 96.0,
+            "duration_s": 4.0
+          }
+        ]
+      },
+      "render": {
+        "engine": "BLENDER_EEVEE",
+        "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M0\\blender\\flower_placeholder_lod0.png",
+        "growth_stills": [
+          "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M0\\blender\\flower_placeholder_grow_f024.png",
+          "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M0\\blender\\flower_placeholder_grow_f048.png",
+          "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M0\\blender\\flower_placeholder_grow_f072.png"
+        ]
+      },
+      "budget_tris": 300,
+      "tris_within_budget": true
+    },
+    "1": {
+      "glb": {
+        "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_lod1.glb",
+        "bytes": 55636,
+        "glb_version": 2,
+        "tris": 140,
+        "nodes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem",
+          "flower"
+        ],
+        "meshes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "materials": [
+          {
+            "name": "mat_placeholder_center",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.6499999761581421,
+              0.4029999883174895,
+              0.1170000003576277
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_leaf",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.01800000031292437,
+              0.03600000062584874,
+              0.023999999821186058
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_petal",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.5225000047683714,
+              0.1980000121593477,
+              0.3189999977350233
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_stem",
+            "doubleSided": true,
+            "emissiveFactor": [
+              0.027000002145767255,
+              0.05100000256299975,
+              0.033000001132488244
+            ],
+            "extensions": []
+          }
+        ],
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "animations": [
+          {
+            "name": "grow",
+            "channels": 34,
+            "time_min_s": 0,
+            "time_max_s": 4,
+            "duration_s": 4
+          }
+        ]
+      },
+      "reimport": {
+        "tris_reimport": 140,
+        "tris_per_object": {
+          "center": 24,
+          "leaf_01": 8,
+          "leaf_02": 8,
+          "petal_01": 8,
+          "petal_02": 8,
+          "petal_03": 8,
+          "petal_04": 8,
+          "petal_05": 8,
+          "petal_06": 8,
+          "petal_07": 8,
+          "petal_08": 8,
+          "stem": 36
+        },
+        "objects": [
+          "center",
+          "flower",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "hierarchy": {
+          "flower": [
+            "center",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ]
+        },
+        "actions": [
+          {
+            "name": "grow",
+            "frame_start": 0.0,
+            "frame_end": 96.0,
+            "duration_s": 4.0
+          }
+        ]
+      },
+      "render": {
+        "engine": "BLENDER_EEVEE",
+        "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M0\\blender\\flower_placeholder_lod1.png"
+      },
+      "budget_tris": 150,
+      "tris_within_budget": true
+    }
+  }
+}

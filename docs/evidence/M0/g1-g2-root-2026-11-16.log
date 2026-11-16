@@ -1,0 +1,69 @@
+﻿11-16 14:35:19.464 13932 13932 I A00000/GOD: [GOD] app init once
+11-16 14:35:19.579 13932 13932 I A00000/GOD: [GOD] window stage create
+11-16 14:35:19.703 13932 13932 I A00000/GOD: [GOD] ability foreground
+11-16 14:35:20.107 13932 13932 I A00000/GOD: [GOD] load content succeeded
+11-16 14:35:22.380 13932 13932 I A00000/GOD: [GOD] nav push Probe3D depth=1
+11-16 14:35:22.412 13932 13932 I A00000/GOD: [GOD] sandbox asset /data/storage/el2/base/haps/entry/files/models_flower_placeholder_lod0.glb bytes=57884
+11-16 14:35:22.413 13932 13932 I A00000/GOD: [GOD] sandbox asset /data/storage/el2/base/haps/entry/files/models_flower_placeholder_lod1.glb bytes=55636
+11-16 14:35:22.414 13932 13932 I A00000/GOD: [GOD] sandbox asset /data/storage/el2/base/haps/entry/files/models_flower_placeholder_lod2.glb bytes=54064
+11-16 14:35:22.414 13932 13932 I A00000/GOD: [GOD] frame sampler started (displaySync)
+11-16 14:35:22.414 13932 13932 I A00000/GOD: [GOD] cap 甯у洖璋?displaySync ok=true note=best-effort锛歎I 鍚堟垚甯ч棿闅旓紝闈?GPU 甯ф椂闀?
+11-16 14:35:22.414 13932 13932 I A00000/GOD: [GOD] g2 scene load start file=models/flower_placeholder_lod0.glb asPath=false
+11-16 14:35:22.435 13932 13932 I A00000/GOD: [GOD] window visibility listener bound
+11-16 14:35:22.435 13932 13932 I A00000/GOD: [GOD] window visibility=true
+11-16 14:35:22.437 13932 13932 I A00000/GOD: [GOD] metrics mode=single nodes=0/0 tris=244 p50=NA p95=NA n=0 memMB=NA
+11-16 14:35:22.599 13932 13932 I A00000/GOD: [GOD] cap GLB 鍔犺浇 Scene.load($rawfile) ok=true note=models/flower_placeholder_lod0.glb
+11-16 14:35:22.668 13932 13932 I A00000/GOD: [GOD] g2 tree file=models/flower_placeholder_lod0.glb root=rootNode_ count=3 nodes=NODE:rootNode_[3] | NODE:Scene[1] | CAMERA:G2Camera[0] | LIGHT:G2Light[0] | NODE:flower[12] | GEOMETRY:center[0] | GEOMETRY:leaf_01[0] | GEOMETRY:leaf_02[0] | GEOMETRY:petal_01[0] | GEOMETRY:petal_02[0] | GEOMETRY:petal_03[0] | GEOMETRY:petal_04[0] | GEOMETRY:petal_05[0] | GEOMETRY:petal_06[0] | GEOMETRY:petal_07[0] | GEOMETRY:petal_08[0] | GEOMETRY:stem[0]
+11-16 14:35:22.706 13932 13932 I A00000/GOD: [GOD] cap 鑺傜偣灞傜骇 / 鏉愯川 ok=true note=鏍硅妭鐐?flower锛屽叡 13 鑺傜偣
+11-16 14:35:22.708 13932 13932 I A00000/GOD: [GOD] cap 鏉愯川璇诲彇 mesh.subMeshes ok=true note=4 涓潗璐細mat_placeholder_stem(METALLIC_ROUGHNESS) / mat_placeholder_petal(METALLIC_ROUGHNESS) / mat_placeholder_leaf(METALLIC_ROUGHNESS) / mat_placeholder_center(METALLIC_ROUGHNESS)
+11-16 14:35:22.710 13932 13932 I A00000/GOD: [GOD] cap 鍙岄潰鏉愯川 cullMode锛圙LB doubleSided 璇佹嵁锛?ok=true note=mat_placeholder_stem:cull=0 / mat_placeholder_petal:cull=0 / mat_placeholder_leaf:cull=0 / mat_placeholder_center:cull=0
+11-16 14:35:22.710 13932 13932 I A00000/GOD: [GOD] cap 閫忔槑闈㈢墖鎺掑簭 ok=true note=涓嶉€傜敤锛氬綋鍓嶈祫浜ф棤 alpha/璐村浘閫忔槑鏉愯川锛屾湭鍚敤鍔犺壊闈㈢墖涓?renderSort
+11-16 14:35:22.710 13932 13932 I A00000/GOD: [GOD] cap 涓夎闈㈢粺璁℃帴鍙?ok=false note=杩愯鏃朵笉鏆撮湶涓夎闈細HUD 涓夎闈㈡寜 GLB 璧勬簮鍏冩暟鎹紙LOD0 244 / LOD1 140 / LOD2 54 姣忔湹锛?
+11-16 14:35:22.711 13932 13932 I A00000/GOD: [GOD] cap 鍔ㄧ敾 clip 鏋氫妇 scene.animations ok=true note=grow(4.00s)
+11-16 14:35:22.711 13932 13932 I A00000/GOD: [GOD] cap 鍔ㄧ敾 API锛坰tart/pause/seek/onFinished锛?ok=true note=鎺ュ彛瀛樺湪锛岃繍琛岀粨鏋滆鎾斁鏃ュ織
+11-16 14:35:22.724 13932 13932 I A00000/GOD: [GOD] cap 搴旂敤鍐呭瓨 hidebug.getPss ok=true note=72.9 MB @ 鍦烘櫙灏辩华
+11-16 14:35:22.724 13932 13932 I A00000/GOD: [GOD] memory pss=72.9MB label=鍦烘櫙灏辩华
+11-16 14:35:22.728 13932 13932 I A00000/GOD: [GOD] grow start requested dur=4000ms
+11-16 14:35:22.729 13932 13932 I A00000/GOD: [GOD] g2 scene ready
+11-16 14:35:23.065 13932 13932 I A00000/GOD: [GOD] grow started callback (clip)
+11-16 14:35:23.233 13932 13932 I A00000/GOD: [GOD] grow progress check running=true progress=0.033
+11-16 14:35:23.233 13932 13932 I A00000/GOD: [GOD] cap 鍔ㄧ敾 clip 鎺ㄨ繘 ok=true note=500ms 鍚?running=true progress=0.033
+11-16 14:35:25.329 13932 13932 I A00000/GOD: [GOD] cap grow scale 閫氶亾锛?.5s 瑙傛祴锛?ok=true note=Node.scale.x=0.830锛圙LB 鏈熸湜 0.02鈫?.0锛涘睘鎬ц鍙栦笉蹇呯劧绛変簬娓叉煋鍊硷紝闇€鎴浘浜ゅ弶楠岃瘉锛?
+11-16 14:35:25.329 13932 13932 I A00000/GOD: [GOD] grow scale probe t=2.5s scaleX=0.830
+11-16 14:35:25.754 13932 13932 I A00000/GOD: [GOD] g2 tree file=models/flower_placeholder_lod0.glb@3s root=rootNode_ count=3 nodes=NODE:rootNode_[3] | NODE:Scene[1] | CAMERA:G2Camera[0] | LIGHT:G2Light[0] | NODE:flower[12] | GEOMETRY:center[0] | GEOMETRY:leaf_01[0] | GEOMETRY:leaf_02[0] | GEOMETRY:petal_01[0] | GEOMETRY:petal_02[0] | GEOMETRY:petal_03[0] | GEOMETRY:petal_04[0] | GEOMETRY:petal_05[0] | GEOMETRY:petal_06[0] | GEOMETRY:petal_07[0] | GEOMETRY:petal_08[0] | GEOMETRY:stem[0]
+11-16 14:35:27.279 13932 13932 I A00000/GOD: [GOD] cap 鍔ㄧ敾 clip 鎾斁 ok=true note=onFinished 瑙﹀彂锛屽畬鏁存挱鏀?4.00s
+11-16 14:35:27.353 13932 13932 I A00000/GOD: [GOD] grow finished callback elapsed=4552ms
+11-16 14:35:27.476 13932 13932 I A00000/GOD: [GOD] metrics mode=single nodes=17/17 tris=244 p50=68.5 p95=137.1 n=79 memMB=72.9
+11-16 14:35:32.566 13932 13932 I A00000/GOD: [GOD] metrics mode=single nodes=17/17 tris=244 p50=68.5 p95=137.1 n=158 memMB=72.9
+11-16 14:35:37.609 13932 13932 I A00000/GOD: [GOD] metrics mode=single nodes=17/17 tris=244 p50=68.5 p95=137.1 n=232 memMB=72.9
+11-16 14:35:42.675 13932 13932 I A00000/GOD: [GOD] metrics mode=single nodes=17/17 tris=244 p50=68.5 p95=137.1 n=307 memMB=72.9
+11-16 14:35:47.777 13932 13932 I A00000/GOD: [GOD] metrics mode=single nodes=17/17 tris=244 p50=68.5 p95=137.1 n=380 memMB=72.9
+11-16 14:35:52.807 13932 13932 I A00000/GOD: [GOD] metrics mode=single nodes=17/17 tris=244 p50=68.5 p95=154.2 n=450 memMB=72.9
+11-16 14:35:57.744 13932 13932 I A00000/GOD: [GOD] metrics mode=single nodes=17/17 tris=244 p50=68.5 p95=154.2 n=516 memMB=72.9
+11-16 14:36:02.894 13932 13932 I A00000/GOD: [GOD] metrics mode=single nodes=17/17 tris=244 p50=68.5 p95=154.2 n=582 memMB=72.9
+11-16 14:36:07.138 14767 14767 I A00000/GOD: [GOD] app init once
+11-16 14:36:07.348 14767 14767 I A00000/GOD: [GOD] window stage create
+11-16 14:36:07.396 14767 14767 I A00000/GOD: [GOD] ability foreground
+11-16 14:36:07.688 14767 14767 I A00000/GOD: [GOD] load content succeeded
+11-16 14:36:07.961 14767 14767 I A00000/GOD: [GOD] root flower bytes=57884 path=/data/storage/el2/base/haps/entry/files/flower_probe.glb
+11-16 14:36:08.161 14767 14767 I A00000/GOD: [GOD] tree N rootNode_
+11-16 14:36:08.163 14767 14767 I A00000/GOD: [GOD] tree   N Scene
+11-16 14:36:08.165 14767 14767 I A00000/GOD: [GOD] tree     N flower
+11-16 14:36:08.167 14767 14767 I A00000/GOD: [GOD] tree       G center
+11-16 14:36:08.174 14767 14767 I A00000/GOD: [GOD] tree       G leaf_01
+11-16 14:36:08.175 14767 14767 I A00000/GOD: [GOD] tree       G leaf_02
+11-16 14:36:08.177 14767 14767 I A00000/GOD: [GOD] tree       G petal_01
+11-16 14:36:08.179 14767 14767 I A00000/GOD: [GOD] tree       G petal_02
+11-16 14:36:08.183 14767 14767 I A00000/GOD: [GOD] tree       G petal_03
+11-16 14:36:08.191 14767 14767 I A00000/GOD: [GOD] tree       G petal_04
+11-16 14:36:08.193 14767 14767 I A00000/GOD: [GOD] tree       G petal_05
+11-16 14:36:08.200 14767 14767 I A00000/GOD: [GOD] tree       G petal_06
+11-16 14:36:08.201 14767 14767 I A00000/GOD: [GOD] tree       G petal_07
+11-16 14:36:08.204 14767 14767 I A00000/GOD: [GOD] tree       G petal_08
+11-16 14:36:08.207 14767 14767 I A00000/GOD: [GOD] tree       G stem
+11-16 14:36:08.212 14767 14767 I A00000/GOD: [GOD] tree   N RootCamera
+11-16 14:36:08.214 14767 14767 I A00000/GOD: [GOD] tree   N RootLight
+11-16 14:36:08.219 14767 14767 I A00000/GOD: [GOD] root animation grow duration=4
+11-16 14:36:08.220 14767 14767 I A00000/GOD: [GOD] root flower ready
+11-16 14:36:08.481 14767 14767 I A00000/GOD: [GOD] root grow started
+11-16 14:36:12.638 14767 14767 I A00000/GOD: [GOD] root grow finished

@@ -1,0 +1,174 @@
+# AGENTS.md — 日历花园（Garden of Days，原生 HarmonyOS）
+
+## 0. 文档优先级
+
+1. `docs/技术路线与约束.md`：唯一技术事实来源。
+2. `docs/开发路线拆解.md`：执行顺序、门禁与验证。
+3. `docs/渲染与美术管线.md`：Blender → glTF 管线。
+4. `docs/M0-构建与验证Runbook.md`：人工构建/验证步骤。
+5. `docs/ADR-001-放弃Cocos改为原生HarmonyOS渲染.md`：架构决策记录。
+6. 本文件：Agent 协作规则与红线。
+
+发生冲突时以 `docs/技术路线与约束.md` 为准。改架构、范围或验收标准，先改文档，再改代码。
+
+## 1. 项目定位
+
+- 产品：日历花园。把每日打卡/心情记录可视化为一片会开花的治愈花园。
+- 工程：HarmonyOS NEXT 原生应用，ArkTS/ArkUI，竖屏手机。
+- 3D：ArkGraphics3D（`Component3D` + `Scene`）优先；XComponent + OpenGL ES 3 兜底。
+- 美术：Blender → glTF 2.0 / GLB。
+- 当前状态：文档 v2.1 生效；M0 进行中：独立根页面 `Probe3DRoot` 已显示 GLB 单花并播放 `grow`；G2 365/LOD/raycast 与 G3 待补。
+
+## 2. 不可违反的路线
+
+1. **原生 HarmonyOS**：不使用 Cocos、Unity、Godot、JSVM 或任何游戏引擎。
+2. **全 ArkUI**：所有页面、弹窗、列表、输入、动效由 ArkUI 渲染；不使用引擎 UI。
+3. **单 UIAbility / 单窗口**：页面导航用 `Navigation` / `NavPathStack`；禁止用多个 Ability 或重建根页面实现导航。
+4. **3D 分层**：花园使用 `Component3D` + glTF；UI 是 ArkUI 覆盖层，3D 不参与业务。
+5. **GLES 仅兜底**：ArkGraphics3D 门禁失败或预算不达标才启用；C++ 只做渲染。
+6. **美术管线**：所有 3D 资源由 Blender 自制导出 glTF/GLB；不使用来源不明素材。
+7. **弹窗统一管理**：`DialogManager` 负责层级、遮罩、返回键；页面不得自行堆叠覆盖层。
+8. **列表虚拟化**：`List`/`Grid` + `LazyForEach` + `cachedCount`；禁止一次性创建全部条目。
+9. **原生输入**：使用 `TextInput`；不自绘键盘、不再有键盘桥。
+10. **数据唯一入口**：Repository + Preferences；UI 不得直接读写存储。
+11. **生长动画**：glTF clip 3000–5000ms，不可跳过、不可缩短；速度扩展点预留，V1 不暴露。
+12. **演示口径**：模拟器 x86_64 为主；结论可量化并标注环境；真机结论单独标注。
+13. **测试双轨**：Vitest 只测纯领域；hypium 负责集成/UI/3D 冒烟。
+
+## 3. V1 范围（已确认）
+
+- 开屏 + 首次引导。
+- 3D 渲染的 2.5D 花园主视图（glTF 低模花 + 透视相机）。
+- 四种种花模式：每日打卡、自定义习惯、每日任务清单、心情记录。
+- 花朵生长动画（3–5 秒）。
+- 设置页：模式切换、习惯配置、任务配置、心情↔花色映射、花肥库存、音效/省电。
+- 图鉴（10–15 种花，普通剪影 + 稀有“?”）。
+- 断签枯萎 + 花肥补救（不限时间，越晚越贵）。
+- 本地数据 Repository。
+
+V1.5：月度/年度回顾、桌面小组件、分享完善、有机布局、图鉴扩充。V2：账号与云同步。
+
+范围变更必须同时更新 `docs/技术路线与约束.md`。
+
+## 4. 工程结构（目标）
+
+```text
+AppScope/
+entry/src/main/ets/
+  entryability/        EntryAbility
+  pages/               Index / Garden / Plant / Catalog / Settings
+  components/          通用 UI
+  features/            plant / garden / catalog / settings / onboarding
+  core/                Navigation / DialogManager / Theme / SafeArea / Timer / EventBus
+  domain/              纯 TS 业务规则（Vitest）
+  data/                Repository / Preferences / DTO / Migration
+  three/               Garden3D / FlowerNode / GrowthAnimator / ChunkManager / Raycast
+entry/src/main/resources/
+  base/element/        颜色、字号、字符串
+  base/media/          图标、贴图
+  rawfile/models/      *.glb
+  rawfile/textures/    *.png
+entry/src/ohosTest/    hypium 测试
+tests/domain/          Vitest（仓库根，不在 entry 内）
+docs/
+```
+
+规则：
+
+- `domain/` 不得 import ArkUI/3D/Preferences。
+- 页面只依赖 Repository、domain、DialogManager、Garden3D 接口。
+- 新增依赖、目录或工具链前先更新文档。
+
+## 5. 架构规则
+
+- **Navigation**：`NavigationController` 持有 `NavPathStack`；页面不得直接 `router` 跳转或重建根页面。
+- **DialogManager**：模态遮罩唯一；同一时刻只有最上层可交互；关闭顺序“内容 → 遮罩”。
+- **VirtualList**：固定行高；复用条目完整 reset；滚动中不得持续创建。
+- **Garden3D**：分块、裁剪、LOD、节点复用、透明排序、raycast；不解析业务。
+- **GrowthAnimator**：播放 `grow` clip；输入阻断；切后台暂停；不可跳过。
+- **数据**：Preferences 键前缀 `god:`；`schemaVersion` 迁移；200ms 防抖；后台 flush；幂等。
+- **安全区**：状态栏/导航条/挖孔避让；3D 与 UI 均适配。
+- **性能**：预算参数化；不每帧改材质；不默认全屏 Bloom；不启用实时阴影。
+
+## 6. 编码约定
+
+- ArkTS / `.ets`；新代码按严格类型编写，避免 `any`。
+- 类名 PascalCase；方法与变量 camelCase；常量 UPPER_SNAKE_CASE。
+- 资源命名与目录一致；模型 `flower_<species>_lod<0|1|2>.glb`；动画 `grow`/`idle`/`withered`。
+- 不写无意义注释；只在意图不显然、协议约束、平台坑位写注释。
+- 不引入未确认的第三方库；不提交密钥、签名、Token、设备信息。
+- 不修改生成目录（`oh_modules/`、`.hvigor/`、`build/`、`.cxx/`）。
+- 领域代码保持 ArkTS 兼容子集，确保可被 `.ets` 引用且可被 Vitest 测试。
+
+## 7. 构建与运行
+
+1. 用 DevEco Studio 26.0 打开 `E:\code\huawei\GardenOfDays`。
+2. 核对 `targetSdkVersion 26.0.0`、`compatibleSdkVersion 6.1.1(24)`、ABI `arm64-v8a` + `x86_64`。
+3. 配置签名（自动或手动）；密钥/证书不入库。
+4. 选择 x86_64 模拟器（HarmonyOS 7.0 / API 26）运行。
+5. 构建产物、`.hvigor/`、`oh_modules/`、`.cxx/`、`local.properties` 不入库。
+6. 不引入 Cocos 构建链、JSVM、Cocos MCP。
+
+命令行构建（必须显式设置环境变量）：
+
+```powershell
+$env:NODE_HOME='C:\Program Files\nodejs'
+$env:DEVECO_SDK_HOME='D:\apps\Huawei\DevEco Studio\sdk'
+& 'D:\apps\Huawei\DevEco Studio\tools\hvigor\bin\hvigorw.bat' --mode module -p product=default -p module=entry@default assembleHap
+```
+
+模拟器安装（unsigned HAP 实测可用）：
+
+```powershell
+& 'D:\apps\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe' install -r 'entry\build\default\outputs\default\entry-default-unsigned.hap'
+```
+
+领域测试：
+
+```powershell
+npm test          # Vitest（领域）
+npm run test:watch
+```
+
+集成测试：DevEco 运行 `entry/src/ohosTest`。
+
+## 8. 验证要求
+
+- 完成一个模块后至少确认：DevEco 构建无报错、目标页面在模拟器可运行。
+- 3D/性能改动必须记录到 `docs/技术路线与约束.md` 的“性能记录”，标注环境（模拟器 / 真机）。
+- 指标：帧时长分布、节点数、三角面、纹理/内存；DrawCall 取不到时用系统 Profiler 并标注。
+- 模拟器数据不得冒充真机；真机项标注“待真机”。
+- 验收清单以 `docs/技术路线与约束.md` 为准。
+
+## 9. 禁止事项
+
+- 禁止引入任何游戏引擎或引擎运行时。
+- 禁止全 ArkUI 之外的可见 UI（例如自绘窗口/引擎画布承担 UI）。
+- 禁止用多个 Ability 或重建根页面做导航。
+- 禁止无虚拟列表直接堆条目。
+- 禁止 UI 直接调用 Preferences 或数据底层。
+- 禁止在 `domain/` 中 import ArkUI/3D/Preferences。
+- 禁止跳过或缩短生长动画。
+- 禁止把模拟器结论写成未标注环境的性能结论。
+- 禁止使用来源不明的模型/贴图/音频。
+- 禁止未经确认扩大或缩减 V1 范围。
+
+## 10. 当前阻塞与待办
+
+- `Component3D` 与 `Navigation` 同页在 x86_64 模拟器黑屏；独立根页面可见；真机待复核。
+- `Scene.load($rawfile(...))` 返回空场景；已改为复制到应用沙箱后按绝对路径加载。
+- 单花 GLB、`grow`、doubleSided/emissive 已可见；365/分块/LOD/raycast 待接根页面探针。
+- 365 朵克隆的节点/帧时长/内存预算未校准。
+- GLES 兜底的触发阈值未定义（待 M0 指标）。
+- Vitest 已接入（30/30）；hypium 集成冒烟待补。
+- 真机缺席：M0-B 与“3D + Navigation 同页”真机结论待补。
+
+## 11. Agent 工作流
+
+1. 先读 `docs/技术路线与约束.md`、`docs/开发路线拆解.md`、本文件；涉及美术时再读管线文档。
+2. 明确任务属于 M0–M5 与哪个模块。
+3. 涉及架构、协议、数据模型、范围、验收标准的变化，先改文档，再实现。
+4. 保持改动聚焦；不顺手重构无关代码。
+5. 完成后运行可用的构建/测试；无法验证时明确说明原因。
+6. 不主动提交 Git，除非用户明确要求。
+7. 发现文档与实现冲突时，停下指出并请求决策。
