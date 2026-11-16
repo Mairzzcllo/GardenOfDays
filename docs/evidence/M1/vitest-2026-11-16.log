@@ -1,0 +1,17 @@
+﻿
+> garden-of-days@0.0.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mE:/code/huawei/GardenOfDays[39m
+
+ [32m鉁?[39m tests/domain/dateKey.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m鉁?[39m tests/domain/fertilizer.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m鉁?[39m tests/data/migration.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m鉁?[39m tests/data/localRepository.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m72 passed[39m[22m[90m (72)[39m
+[2m   Start at [22m 16:13:12
+[2m   Duration [22m 906ms[2m (transform 220ms, setup 0ms, collect 407ms, tests 51ms, environment 1ms, prepare 369ms)[22m
+

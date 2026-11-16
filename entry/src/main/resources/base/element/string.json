@@ -11,6 +11,26 @@
     {
       "name": "EntryAbility_label",
       "value": "label"
+    },
+    {
+      "name": "god_common_confirm",
+      "value": "确定"
+    },
+    {
+      "name": "god_common_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "god_common_retry",
+      "value": "重试"
+    },
+    {
+      "name": "god_empty_title",
+      "value": "暂无内容"
+    },
+    {
+      "name": "god_empty_description",
+      "value": "添加第一条记录后会显示在这里"
     }
   ]
 }

@@ -3,6 +3,78 @@
     {
       "name": "page_text_font_size",
       "value": "50fp"
+    },
+    {
+      "name": "god_font_display",
+      "value": "32fp"
+    },
+    {
+      "name": "god_font_title",
+      "value": "18fp"
+    },
+    {
+      "name": "god_font_headline",
+      "value": "17fp"
+    },
+    {
+      "name": "god_font_body",
+      "value": "14fp"
+    },
+    {
+      "name": "god_font_label",
+      "value": "13fp"
+    },
+    {
+      "name": "god_font_caption",
+      "value": "12fp"
+    },
+    {
+      "name": "god_font_micro",
+      "value": "11fp"
+    },
+    {
+      "name": "god_font_tiny",
+      "value": "10fp"
+    },
+    {
+      "name": "god_space_xs",
+      "value": "2vp"
+    },
+    {
+      "name": "god_space_sm",
+      "value": "4vp"
+    },
+    {
+      "name": "god_space_md",
+      "value": "6vp"
+    },
+    {
+      "name": "god_space_lg",
+      "value": "8vp"
+    },
+    {
+      "name": "god_space_xl",
+      "value": "10vp"
+    },
+    {
+      "name": "god_space_xxl",
+      "value": "12vp"
+    },
+    {
+      "name": "god_space_section",
+      "value": "16vp"
+    },
+    {
+      "name": "god_space_page",
+      "value": "16vp"
+    },
+    {
+      "name": "god_space_page_wide",
+      "value": "20vp"
+    },
+    {
+      "name": "god_row_height",
+      "value": "64vp"
     }
   ]
 }

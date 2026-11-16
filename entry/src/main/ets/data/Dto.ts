@@ -1,0 +1,201 @@
+/**
+ * M1 数据契约：DTO、存储键、默认值与 schemaVersion。
+ * 本文件只含纯类型与纯函数，不 import 任何系统能力，可被 Vitest 直接测试。
+ * 字段定义以 docs/技术路线与约束.md §7 为准。
+ */
+
+export type DayMode = 'checkin' | 'habit' | 'task' | 'mood';
+export type DayStatus = 'growing' | 'bloomed' | 'withered' | 'repaired';
+export type FlowerRarity = 'common' | 'rare';
+
+export interface DayRecord {
+  dateKey: string;
+  mode: DayMode;
+  stage: number;
+  status: DayStatus;
+  flowerId: string;
+  colorId: string;
+  habitIds: string[];
+  taskIds: string[];
+  totalCount: number;
+  completedIds: string[];
+  moodId: string | null;
+  note: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface Habit {
+  id: string;
+  name: string;
+  colorId: string;
+  enabled: boolean;
+  order: number;
+  createdAt: number;
+}
+
+export interface DailyTask {
+  id: string;
+  name: string;
+  colorId: string;
+  enabled: boolean;
+  order: number;
+  createdAt: number;
+}
+
+export interface MoodOption {
+  id: string;
+  name: string;
+  colorId: string;
+}
+
+export interface AnimationKeys {
+  grow: string;
+  idle: string;
+  withered: string;
+}
+
+/** 领域层只存视觉逻辑键；资源路径由 FlowerVisualCatalog 维护。 */
+export interface FlowerDef {
+  id: string;
+  name: string;
+  meaning: string;
+  rarity: FlowerRarity;
+  glbKey: string;
+  lodKeys: string[];
+  materialKey: string;
+  glowKey: string;
+  animKeys: AnimationKeys;
+}
+
+export interface CatalogEntry {
+  flowerId: string;
+  unlocked: boolean;
+  firstUnlockedAt: number;
+  seen: boolean;
+}
+
+export interface Settings {
+  currentMode: DayMode;
+  habits: Habit[];
+  tasks: DailyTask[];
+  moodPalette: MoodOption[];
+  soundOn: boolean;
+  powerSave: boolean;
+  onboardingDone: boolean;
+}
+
+export interface WalletEntry {
+  at: number;
+  delta: number;
+  reason: string;
+}
+
+export interface Wallet {
+  fertilizer: number;
+  ledger: WalletEntry[];
+}
+
+export interface Meta {
+  schemaVersion: number;
+  createdAt: number;
+  lastOpenAt: number;
+}
+
+/** 0 种子 / 1 发芽 / 2 长叶 / 3 花苞 / 4 绽放。 */
+export const STAGE_SEED: number = 0;
+export const STAGE_SPROUT: number = 1;
+export const STAGE_LEAF: number = 2;
+export const STAGE_BUD: number = 3;
+export const STAGE_BLOOM: number = 4;
+export const STAGE_MIN: number = STAGE_SEED;
+export const STAGE_MAX: number = STAGE_BLOOM;
+
+/** 当前存储 schema 版本；不兼容变更必须递增并补 Migration。 */
+export const SCHEMA_VERSION: number = 1;
+
+/** 存储键统一 `god:` 前缀。 */
+export class StorageKey {
+  static readonly PREFIX: string = 'god:';
+  static readonly META: string = 'god:meta';
+  static readonly DAYS: string = 'god:days';
+  static readonly SETTINGS: string = 'god:settings';
+  static readonly WALLET: string = 'god:wallet';
+  static readonly CATALOG: string = 'god:catalog';
+  static readonly ONBOARDING: string = 'god:onboarding';
+}
+
+/** 固定 5 种心情。 */
+export const MOOD_JOY: string = 'joy';
+export const MOOD_CALM: string = 'calm';
+export const MOOD_SAD: string = 'sad';
+export const MOOD_ANGRY: string = 'angry';
+export const MOOD_TIRED: string = 'tired';
+
+export const DEFAULT_MOOD_PALETTE: MoodOption[] = [
+  { id: MOOD_JOY, name: '喜悦', colorId: 'amber' },
+  { id: MOOD_CALM, name: '平静', colorId: 'aqua' },
+  { id: MOOD_SAD, name: '难过', colorId: 'blue' },
+  { id: MOOD_ANGRY, name: '生气', colorId: 'coral' },
+  { id: MOOD_TIRED, name: '疲惫', colorId: 'violet' }
+];
+
+/** 12 色板键；具体色值由视觉层映射。 */
+export const MOOD_COLOR_IDS: string[] = [
+  'amber', 'aqua', 'blue', 'coral', 'violet', 'mint',
+  'peach', 'lilac', 'sky', 'rose', 'sand', 'sage'
+];
+
+export function createDefaultSettings(): Settings {
+  const palette: MoodOption[] = [];
+  for (const mood of DEFAULT_MOOD_PALETTE) {
+    palette.push({ id: mood.id, name: mood.name, colorId: mood.colorId });
+  }
+  return {
+    currentMode: 'checkin',
+    habits: [],
+    tasks: [],
+    moodPalette: palette,
+    soundOn: true,
+    powerSave: false,
+    onboardingDone: false
+  };
+}
+
+export function createDefaultWallet(): Wallet {
+  return { fertilizer: 0, ledger: [] };
+}
+
+export function createDefaultMeta(nowMs: number): Meta {
+  return { schemaVersion: SCHEMA_VERSION, createdAt: nowMs, lastOpenAt: nowMs };
+}
+
+export function createDefaultCatalog(flowerIds: string[]): CatalogEntry[] {
+  const entries: CatalogEntry[] = [];
+  for (let i = 0; i < flowerIds.length; i++) {
+    entries.push({
+      flowerId: flowerIds[i],
+      unlocked: false,
+      firstUnlockedAt: 0,
+      seen: false
+    });
+  }
+  return entries;
+}
+
+/** 每日记录集合的持久化形态：dateKey → DayRecord。 */
+export class DayRecordStore {
+  records: Map<string, DayRecord> = new Map<string, DayRecord>();
+}
+
+export function isValidStage(stage: number): boolean {
+  return Number.isInteger(stage) && stage >= STAGE_MIN && stage <= STAGE_MAX;
+}
+
+export function isDayMode(value: string): boolean {
+  return value === 'checkin' || value === 'habit' || value === 'task' || value === 'mood';
+}
+
+export function isDayStatus(value: string): boolean {
+  return value === 'growing' || value === 'bloomed' || value === 'withered' || value === 'repaired';
+}

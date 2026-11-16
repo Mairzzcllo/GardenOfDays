@@ -1,11 +1,14 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { RouteName } from './RouteTable';
+import { ThemeDuration } from './Theme';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
-const DUPLICATE_PUSH_WINDOW_MS: number = 300;
+const DUPLICATE_PUSH_WINDOW_MS: number = ThemeDuration.PUSH_GUARD_MS;
 
-export const ROUTE_PROBE_3D: string = 'Probe3D';
-export const ROUTE_PROBE_UI: string = 'ProbeUI';
+export const ROUTE_PROBE_3D: string = RouteName.PROBE_3D;
+export const ROUTE_PROBE_UI: string = RouteName.PROBE_UI;
+export const ROUTE_PROBE_M1: string = RouteName.PROBE_M1;
 
 /**
  * 单窗口导航唯一入口：持有 NavPathStack，页面不得直接 router 跳转或重建根页面。

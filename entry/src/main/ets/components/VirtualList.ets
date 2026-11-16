@@ -3,8 +3,10 @@
  * HUD 用静态计数 + 定时快照刷新，避免在条目 aboutToAppear 里直接改页面的 @State。
  */
 
-const ROW_HEIGHT: number = 64;
-const CACHE_COUNT: number = 3;
+import { ThemeColor, ThemeFont, ThemeLayout } from '../core/Theme';
+
+const ROW_HEIGHT: number = ThemeLayout.ROW_HEIGHT;
+const CACHE_COUNT: number = ThemeLayout.LIST_CACHE_COUNT;
 const HUD_REFRESH_MS: number = 400;
 
 export class RowItem {
@@ -123,21 +125,21 @@ export struct VirtualRow {
   build() {
     Row({ space: 8 }) {
       Text(`${this.item.index + 1}`)
-        .fontSize(11)
-        .fontColor('#7F94AE')
+        .fontSize(ThemeFont.MICRO)
+        .fontColor(ThemeColor.TEXT_FAINT)
         .width(38)
         .textAlign(TextAlign.End)
 
       Column({ space: 2 }) {
         Text(this.item.title)
-          .fontSize(14)
-          .fontColor(this.tapped ? '#FFD27A' : '#E6F0FF')
+          .fontSize(ThemeFont.BODY)
+          .fontColor(this.tapped ? ThemeColor.ACCENT : ThemeColor.TEXT_PRIMARY)
           .width('100%')
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
         Text(this.item.note)
-          .fontSize(11)
-          .fontColor(this.tapped ? '#C9B37A' : '#8FA6C4')
+          .fontSize(ThemeFont.MICRO)
+          .fontColor(this.tapped ? ThemeColor.ACCENT_DIM : ThemeColor.TEXT_MUTED)
           .width('100%')
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -153,15 +155,16 @@ export struct VirtualRow {
         })
 
       Text(this.tapped ? '已标记' : '标记')
-        .fontSize(11)
-        .fontColor(this.tapped ? '#A9E5C0' : '#6F86A6')
+        .fontSize(ThemeFont.MICRO)
+        .fontColor(this.tapped ? ThemeColor.SUCCESS : ThemeColor.TEXT_DIM)
         .width(44)
         .textAlign(TextAlign.Center)
     }
     .width('100%')
     .height('100%')
     .padding({ left: 10, right: 10 })
-    .backgroundColor(this.tapped ? '#1E3A5F' : (this.item.parity === 0 ? '#101A2B' : '#0E1726'))
+    .backgroundColor(this.tapped ? ThemeColor.BG_SELECTED :
+      (this.item.parity === 0 ? ThemeColor.BG_SURFACE_ALT : ThemeColor.BG_SURFACE))
     .onClick(() => {
       this.tapped = !this.tapped;
       ListProbeStats.tappedIndex = this.item.index;
@@ -221,20 +224,20 @@ export struct VirtualList {
     Column({ space: 6 }) {
       Row({ space: 6 }) {
         Text(`LazyForEach · ${this.total} 项 · cachedCount ${CACHE_COUNT}`)
-          .fontSize(11)
-          .fontColor('#7F94AE')
+          .fontSize(ThemeFont.MICRO)
+          .fontColor(ThemeColor.TEXT_FAINT)
           .layoutWeight(1)
         Button('顶部')
           .height(26)
-          .fontSize(11)
-          .backgroundColor('#22314A')
+          .fontSize(ThemeFont.MICRO)
+          .backgroundColor(ThemeColor.BG_CONTROL)
           .onClick(() => {
             this.scroller.scrollToIndex(0, true);
           })
         Button('末尾')
           .height(26)
-          .fontSize(11)
-          .backgroundColor('#22314A')
+          .fontSize(ThemeFont.MICRO)
+          .backgroundColor(ThemeColor.BG_CONTROL)
           .onClick(() => {
             this.scroller.scrollToIndex(this.total - 1, true, ScrollAlign.START);
           })
@@ -243,22 +246,22 @@ export struct VirtualList {
 
       Column({ space: 2 }) {
         Text(`已创建 ${this.created} · 复用 ${this.reused} · 在屏 ${this.onScreen()} · 池内 ${this.inPool}`)
-          .fontSize(11)
-          .fontColor('#A9E5C0')
+          .fontSize(ThemeFont.MICRO)
+          .fontColor(ThemeColor.SUCCESS)
           .width('100%')
         Text(`可视区 [${this.firstVisible}, ${this.lastVisible}]（${this.visibleCount()} 条）` +
           ` / ${this.total} · 行高 ${ROW_HEIGHT}vp`)
-          .fontSize(11)
-          .fontColor('#9FB6D4')
+          .fontSize(ThemeFont.MICRO)
+          .fontColor(ThemeColor.TEXT_TERTIARY)
           .width('100%')
         Text('判定：滚动时“已创建”停在 可视+缓冲（个位数/十几），复用数持续增长')
-          .fontSize(10)
-          .fontColor('#6F86A6')
+          .fontSize(ThemeFont.TINY)
+          .fontColor(ThemeColor.TEXT_DIM)
           .width('100%')
       }
       .width('100%')
       .padding(6)
-      .backgroundColor('#0E1726')
+      .backgroundColor(ThemeColor.BG_SURFACE)
       .borderRadius(6)
 
       List({ space: 0, scroller: this.scroller }) {
@@ -277,7 +280,7 @@ export struct VirtualList {
         scrollForward: NestedScrollMode.SELF_FIRST,
         scrollBackward: NestedScrollMode.SELF_FIRST
       })
-      .divider({ strokeWidth: 1, color: '#0B1220' })
+      .divider({ strokeWidth: 1, color: ThemeColor.BG_ROOT })
       .onScrollIndex((start: number, end: number, _center: number) => {
         ListProbeStats.firstVisible = start;
         ListProbeStats.lastVisible = end;

@@ -1,19 +1,20 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { ComponentContent, LevelOrder, UIContext, promptAction } from '@kit.ArkUI';
+import { ThemeColor, ThemeDuration, ThemeFont, ThemeRadius, ThemeSpace } from './Theme';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
 
 /** 重复打开拦截窗口，与 NavigationController 的入栈窗口保持一致。 */
-const OPEN_GUARD_MS: number = 300;
+const OPEN_GUARD_MS: number = ThemeDuration.PUSH_GUARD_MS;
 /** 内容退场短于遮罩退场，保证视觉与日志都是“内容 → 遮罩”。 */
-const CONTENT_CLOSE_MS: number = 140;
-const MASK_CLOSE_MS: number = 240;
+const CONTENT_CLOSE_MS: number = ThemeDuration.DIALOG_CONTENT_MS;
+const MASK_CLOSE_MS: number = ThemeDuration.DIALOG_MASK_MS;
 const CLOSE_FALLBACK_MS: number = MASK_CLOSE_MS + 400;
 /** 首次 closeCustomDialog 失败后的重试间隔，仍早于超时兜底。 */
 const CLOSE_RETRY_MS: number = 120;
 const BASE_LEVEL: number = 100;
-const MASK_COLOR: string = '#80000000';
+const MASK_COLOR: string = ThemeColor.MASK;
 
 /** 每次打开构建独立对象，避免并发多层的弹窗共享同一 TransitionEffect 实例。 */
 function contentTransition(): TransitionEffect {
@@ -98,46 +99,46 @@ struct DialogPanel {
   spec: DialogSpec = new DialogSpec();
 
   build() {
-    Column({ space: 10 }) {
-      Row({ space: 8 }) {
+    Column({ space: ThemeSpace.XL }) {
+      Row({ space: ThemeSpace.LG }) {
         Text(this.spec.title)
-          .fontSize(17)
+          .fontSize(ThemeFont.HEADLINE)
           .fontWeight(FontWeight.Medium)
-          .fontColor('#E6F0FF')
+          .fontColor(ThemeColor.TEXT_PRIMARY)
           .layoutWeight(1)
         Text(`L${this.spec.level}`)
-          .fontSize(11)
-          .fontColor('#FFD27A')
-          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-          .border({ width: 1, color: '#5A4A22' })
-          .borderRadius(6)
+          .fontSize(ThemeFont.MICRO)
+          .fontColor(ThemeColor.ACCENT)
+          .padding({ left: ThemeSpace.MD, right: ThemeSpace.MD, top: ThemeSpace.XS, bottom: ThemeSpace.XS })
+          .border({ width: 1, color: ThemeColor.BORDER_ACCENT })
+          .borderRadius(ThemeRadius.SM)
       }
       .width('100%')
 
       Text(this.spec.message)
-        .fontSize(13)
-        .fontColor('#B8CBE4')
+        .fontSize(ThemeFont.LABEL)
+        .fontColor(ThemeColor.TEXT_SECONDARY)
         .width('100%')
         .lineHeight(19)
 
       Text(this.spec.dismissOnMask ? 'dismissOnMask = true · 点击遮罩关闭' :
         'dismissOnMask = false · 点击遮罩被拦截')
-        .fontSize(11)
-        .fontColor(this.spec.dismissOnMask ? '#A9E5C0' : '#FFB4A2')
+        .fontSize(ThemeFont.MICRO)
+        .fontColor(this.spec.dismissOnMask ? ThemeColor.SUCCESS : ThemeColor.DANGER)
         .width('100%')
 
       Text('同一时刻仅最上层可交互；关闭顺序＝内容 → 遮罩')
-        .fontSize(11)
-        .fontColor('#7F94AE')
+        .fontSize(ThemeFont.MICRO)
+        .fontColor(ThemeColor.TEXT_FAINT)
         .width('100%')
 
-      Row({ space: 8 }) {
+      Row({ space: ThemeSpace.LG }) {
         if (this.spec.hasSecondary) {
           Button(this.spec.secondaryText)
             .height(36)
-            .fontSize(13)
-            .backgroundColor('#22314A')
-            .fontColor('#E6F0FF')
+            .fontSize(ThemeFont.LABEL)
+            .backgroundColor(ThemeColor.BG_CONTROL)
+            .fontColor(ThemeColor.TEXT_PRIMARY)
             .layoutWeight(1)
             .onClick(() => {
               this.spec.onSecondary();
@@ -146,9 +147,9 @@ struct DialogPanel {
         if (this.spec.allowNested) {
           Button('叠加')
             .height(36)
-            .fontSize(13)
-            .backgroundColor('#3A2F12')
-            .fontColor('#FFD27A')
+            .fontSize(ThemeFont.LABEL)
+            .backgroundColor(ThemeColor.BG_ACCENT_SOFT)
+            .fontColor(ThemeColor.ACCENT)
             .layoutWeight(1)
             .onClick(() => {
               this.spec.onNested();
@@ -156,9 +157,9 @@ struct DialogPanel {
         }
         Button(this.spec.primaryText)
           .height(36)
-          .fontSize(13)
-          .backgroundColor('#2E7D5B')
-          .fontColor('#EAF7F0')
+          .fontSize(ThemeFont.LABEL)
+          .backgroundColor(ThemeColor.PRIMARY)
+          .fontColor(ThemeColor.TEXT_ON_PRIMARY)
           .layoutWeight(1)
           .onClick(() => {
             this.spec.onPrimary();
@@ -167,10 +168,10 @@ struct DialogPanel {
       .width('100%')
     }
     .width('100%')
-    .padding(16)
-    .backgroundColor('#141F33')
-    .borderRadius(14)
-    .border({ width: 1, color: '#2A3B55' })
+    .padding(ThemeSpace.SECTION)
+    .backgroundColor(ThemeColor.BG_RAISED)
+    .borderRadius(ThemeRadius.LG)
+    .border({ width: 1, color: ThemeColor.BORDER })
   }
 }
 

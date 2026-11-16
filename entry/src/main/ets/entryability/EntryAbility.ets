@@ -1,6 +1,11 @@
 ﻿import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
+import { DataService } from '../core/DataService';
+import { SCHEMA_VERSION } from '../data/Dto';
+import { LocalRepository } from '../data/LocalRepository';
+import { openPreferencesStore, PreferencesStore } from '../data/PreferencesStore';
+import { IDataRepository } from '../data/RepositoryPort';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -8,34 +13,62 @@ const TAG: string = 'GOD';
 export default class EntryAbility extends UIAbility {
   // init once per process
   private static initLogged: boolean = false;
+  // M1：启动时装配 Repository；onBackground 强制 flush。
+  private repository: IDataRepository | null = null;
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     if (!EntryAbility.initLogged) {
       EntryAbility.initLogged = true;
-      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] app init once');
+      hilog.info(DOMAIN, TAG, '[GOD] app init once schema=%{public}d', SCHEMA_VERSION);
     }
   }
 
   onDestroy(): void {
     hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] ability destroy');
+    const repo: IDataRepository | null = this.repository;
+    if (repo !== null) {
+      repo.flush().catch((err: Error) => {
+        hilog.error(DOMAIN, TAG, '[GOD] destroy flush failed: %{public}s', err.message);
+      });
+    }
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
     hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] window stage create');
-
-    windowStage.loadContent('pages/Probe3DRoot', (err) => {
-      if (err.code) {
-        hilog.error(DOMAIN, TAG, '[GOD] load content failed: %{public}s', JSON.stringify(err));
-        return;
-      }
-      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] load content succeeded');
-    });
 
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     } catch (err) {
       hilog.error(DOMAIN, TAG, '[GOD] set color mode failed: %{public}s', JSON.stringify(err));
     }
+
+    this.bootstrapData().then((): void => {
+      this.loadRoot(windowStage);
+    });
+  }
+
+  /** 数据装配失败不阻塞 UI：页面按 DataService 为空降级显示。 */
+  private async bootstrapData(): Promise<void> {
+    try {
+      const store: PreferencesStore = await openPreferencesStore(this.context);
+      const repo: IDataRepository = new LocalRepository(store);
+      await repo.init(Date.now());
+      this.repository = repo;
+      DataService.setRepository(repo);
+      hilog.info(DOMAIN, TAG, '[GOD] repository ready meta=%{public}d', repo.getMeta().schemaVersion);
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, '[GOD] repository init failed: %{public}s', (err as Error).message);
+    }
+  }
+
+  private loadRoot(windowStage: window.WindowStage): void {
+    windowStage.loadContent('pages/Index', (err) => {
+      if (err.code) {
+        hilog.error(DOMAIN, TAG, '[GOD] load content failed: %{public}s', JSON.stringify(err));
+        return;
+      }
+      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] load content succeeded');
+    });
   }
 
   onWindowStageDestroy(): void {
@@ -48,5 +81,11 @@ export default class EntryAbility extends UIAbility {
 
   onBackground(): void {
     hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] ability background');
+    const repo: IDataRepository | null = this.repository;
+    if (repo !== null) {
+      repo.flush().catch((err: Error) => {
+        hilog.error(DOMAIN, TAG, '[GOD] background flush failed: %{public}s', err.message);
+      });
+    }
   }
 }

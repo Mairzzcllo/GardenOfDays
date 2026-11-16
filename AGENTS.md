@@ -4,10 +4,11 @@
 
 1. `docs/技术路线与约束.md`：唯一技术事实来源。
 2. `docs/开发路线拆解.md`：执行顺序、门禁与验证。
-3. `docs/渲染与美术管线.md`：Blender → glTF 管线。
-4. `docs/M0-构建与验证Runbook.md`：人工构建/验证步骤。
-5. `docs/ADR-001-放弃Cocos改为原生HarmonyOS渲染.md`：架构决策记录。
-6. 本文件：Agent 协作规则与红线。
+3. `docs/M1-工程骨架接口.md`：M1 接口契约（Theme/Route/DTO/Repository/Garden3D）。
+4. `docs/渲染与美术管线.md`：Blender → glTF 管线。
+5. `docs/M0-构建与验证Runbook.md`：人工构建/验证步骤。
+6. `docs/ADR-001-放弃Cocos改为原生HarmonyOS渲染.md`：架构决策记录。
+7. 本文件：Agent 协作规则与红线。
 
 发生冲突时以 `docs/技术路线与约束.md` 为准。改架构、范围或验收标准，先改文档，再改代码。
 
@@ -17,7 +18,7 @@
 - 工程：HarmonyOS NEXT 原生应用，ArkTS/ArkUI，竖屏手机。
 - 3D：ArkGraphics3D（`Component3D` + `Scene`）优先；XComponent + OpenGL ES 3 兜底。
 - 美术：Blender → glTF 2.0 / GLB。
-- 当前状态：文档 v2.1 生效；M0 进行中：独立根页面 `Probe3DRoot` 已显示 GLB 单花并播放 `grow`；G2 365/LOD/raycast 与 G3 待补。
+- 当前状态：M1 骨架完成（Navigation/DialogManager/虚拟列表/Repository/Theme/SafeArea/Garden3D 接口）；入口 `pages/Index`，冒烟页 `ProbeM1`；M0 G2 365/LOD/raycast 与真机结论仍待补。
 
 ## 2. 不可违反的路线
 
@@ -33,7 +34,7 @@
 10. **数据唯一入口**：Repository + Preferences；UI 不得直接读写存储。
 11. **生长动画**：glTF clip 3000–5000ms，不可跳过、不可缩短；速度扩展点预留，V1 不暴露。
 12. **演示口径**：模拟器 x86_64 为主；结论可量化并标注环境；真机结论单独标注。
-13. **测试双轨**：Vitest 只测纯领域；hypium 负责集成/UI/3D 冒烟。
+13. **测试双轨**：Vitest 只测纯逻辑（`domain/` 与 `data/` 中无系统依赖的纯模块）；hypium 负责集成/UI/3D 冒烟。
 
 ## 3. V1 范围（已确认）
 
@@ -70,6 +71,7 @@ entry/src/main/resources/
   rawfile/textures/    *.png
 entry/src/ohosTest/    hypium 测试
 tests/domain/          Vitest（仓库根，不在 entry 内）
+tests/data/            Vitest（data/ 纯模块，无系统依赖）
 docs/
 ```
 
@@ -126,7 +128,7 @@ $env:DEVECO_SDK_HOME='D:\apps\Huawei\DevEco Studio\sdk'
 领域测试：
 
 ```powershell
-npm test          # Vitest（领域）
+npm test          # Vitest（领域 + 纯逻辑）
 npm run test:watch
 ```
 
@@ -160,7 +162,10 @@ npm run test:watch
 - 单花 GLB、`grow`、doubleSided/emissive 已可见；365/分块/LOD/raycast 待接根页面探针。
 - 365 朵克隆的节点/帧时长/内存预算未校准。
 - GLES 兜底的触发阈值未定义（待 M0 指标）。
-- Vitest 已接入（30/30）；hypium 集成冒烟待补。
+- Vitest 已接入（72/72）；hypium 冒烟已跑通（4/4，Repository 3 + 模板 1）。
+- M1：`ProbeM1` 已验证导航/弹窗/列表/数据/Noop3D；`DialogManager` 尚未暴露确认回调（M4 前补）。
+- M1 平台坑：成员 `@Builder` 内容不随 `@State` 刷新（本机 API 26 实测）；页面状态展示用内联 UI 或子组件 `@Prop`。
+- M2 前待定：note 长度、ledger 流水上限、超 5 项截断策略；系统备份开关（`allowToBackupRestore`）产品口径。
 - 真机缺席：M0-B 与“3D + Navigation 同页”真机结论待补。
 
 ## 11. Agent 工作流
