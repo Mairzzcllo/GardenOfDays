@@ -12,3 +12,5 @@
 /.appanalyzer
 __pycache__/
 *.pyc
+/coverage/
+/output/

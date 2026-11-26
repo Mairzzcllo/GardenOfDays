@@ -1,0 +1,1834 @@
+{
+  "blender": "5.3.0",
+  "fps": 24,
+  "clips": {
+    "grow": 4.0,
+    "idle": 3.0,
+    "withered": 1.0
+  },
+  "budgets": {
+    "flower": {
+      "0": 300,
+      "1": 150,
+      "2": 60
+    },
+    "env": {
+      "lawn": [
+        96,
+        48,
+        12
+      ],
+      "bed": [
+        100,
+        60,
+        40
+      ],
+      "tuft": [
+        72,
+        48,
+        12
+      ],
+      "stone": [
+        64,
+        48,
+        32
+      ],
+      "marker": [
+        26,
+        26,
+        26
+      ],
+      "ridge": [
+        48,
+        48,
+        48
+      ]
+    }
+  },
+  "textures": {
+    "flower": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\textures\\flower_daisy_atlas.png",
+    "garden": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\textures\\garden_atlas.png",
+    "flower_sha256": "03523ff3335be7d67d3c1daefd7cbdd36fd09ebe3b5f490c59b8e02879c3df0b",
+    "garden_sha256": "70f30c7da52f7b501a14e2834376bd4d7a6ed9300b26521add83074c75f9cbb8"
+  },
+  "files": {
+    "flower_daisy_c0_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c0_lod0.glb",
+      "bytes": 270372,
+      "sha256": "e65595f550c8ee64304579beed676e2916d52e5612b4ba0ca4c03cf2d97a9cd9",
+      "tris": 270,
+      "budget_tris": 345,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c0_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_c0_stage0.png",
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_c0_stage1.png",
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_c0_stage2.png"
+      ]
+    },
+    "flower_daisy_c0_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c0_lod1.glb",
+      "bytes": 267036,
+      "sha256": "4155f996d4a8bde3a75c235af13c9f4c207afd54f55f11672f02a8f9f94d1336",
+      "tris": 142,
+      "budget_tris": 172,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c0_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c0_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c0_lod2.glb",
+      "bytes": 264312,
+      "sha256": "cfbe6c99979da9aa7e9acf7a9c904d635d523efe36e876da221eb8999d816584",
+      "tris": 56,
+      "budget_tris": 69,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c0_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c1_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c1_lod0.glb",
+      "bytes": 270372,
+      "sha256": "b4dd3695630984a1e45c3661dd5ff4ad19f45825b5613895c40ad9254e7f5c94",
+      "tris": 270,
+      "budget_tris": 345,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c1_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_c1_stage0.png",
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_c1_stage1.png",
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_c1_stage2.png"
+      ]
+    },
+    "flower_daisy_c1_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c1_lod1.glb",
+      "bytes": 267036,
+      "sha256": "e417116be3b29c37dfc43af0e5c3471be27763b18e0df652ec196a3bef411cf5",
+      "tris": 142,
+      "budget_tris": 172,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c1_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c1_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c1_lod2.glb",
+      "bytes": 264312,
+      "sha256": "69856e3524f9c96f1eb5a49de964eacffed4585ea8b69b9e29478543f9de5dff",
+      "tris": 56,
+      "budget_tris": 69,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c1_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c2_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c2_lod0.glb",
+      "bytes": 270372,
+      "sha256": "f8bafb2e76c3b7c7c9db20ebf730d6dc892149a78499fbcaf3e359be5dcecc9b",
+      "tris": 270,
+      "budget_tris": 345,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c2_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_c2_stage0.png",
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_c2_stage1.png",
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_c2_stage2.png"
+      ]
+    },
+    "flower_daisy_c2_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c2_lod1.glb",
+      "bytes": 267036,
+      "sha256": "1a40577aa336495dc18299411ef3e8698b00ad5e2d4c1a5ec6043d2325743786",
+      "tris": 142,
+      "budget_tris": 172,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c2_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c2_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c2_lod2.glb",
+      "bytes": 264312,
+      "sha256": "cdafaeab051dd2b94b559660c921dec8eb18c514fd2b18fe1cad057ce1b1f19a",
+      "tris": 56,
+      "budget_tris": 69,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c2_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_withered_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_withered_lod0.glb",
+      "bytes": 272180,
+      "sha256": "73bedb158f0191855f34d5e99c7ace9e82b60c44ce0295cfa8296f1067879789",
+      "tris": 270,
+      "budget_tris": 345,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_withered_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 37,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_withered_stage0.png",
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_withered_stage1.png",
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\flower_daisy_withered_stage2.png"
+      ]
+    },
+    "flower_daisy_withered_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_withered_lod1.glb",
+      "bytes": 268840,
+      "sha256": "2d28dd8b3bf7d3d57d6eb446c50f93cfef13580734e10a207ed07b5623a2a30b",
+      "tris": 142,
+      "budget_tris": 172,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_withered_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 37,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_withered_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_withered_lod2.glb",
+      "bytes": 266128,
+      "sha256": "b9c9f4e4ae9be2f6b6ce5bf66f7343277f4041ad3f4e023f91eac363b910d1fd",
+      "tris": 56,
+      "budget_tris": 69,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_withered_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.25200000572204573,
+            0.2939999858140947,
+            0.3499999940395355
+          ],
+          "baseColorFactor": [
+            0.8999999761581421,
+            0.9399999976158142,
+            1,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 37,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "garden_lawn_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_lawn_lod0.glb",
+      "bytes": 222940,
+      "sha256": "2988be1b5697b6112480a1a3609149755c25c884465c98f701c1e6b8c889dda8",
+      "tris": 70,
+      "budget_tris": 96,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_lawn"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_grass",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\garden_lawn_lod0.png"
+      ],
+      "preview_engine": "BLENDER_EEVEE"
+    },
+    "garden_lawn_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_lawn_lod1.glb",
+      "bytes": 219680,
+      "sha256": "90f48c7506177a067f407f7554ddbf44c4b8dd0787c13aed4b50ecc5eed61828",
+      "tris": 24,
+      "budget_tris": 48,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_lawn"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_grass",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_lawn_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_lawn_lod2.glb",
+      "bytes": 218300,
+      "sha256": "23c4d827f292402fe681abc95c8dc6fcc2bb07c39772f7d6918a29609e98dabf",
+      "tris": 4,
+      "budget_tris": 12,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_lawn"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_grass",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_bed_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_bed_lod0.glb",
+      "bytes": 220568,
+      "sha256": "ceb1cc052cd6395f74dafb3e9c974cdb4b92150aa21d7af2e13dfa55bea58deb",
+      "tris": 100,
+      "budget_tris": 100,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_bed"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_soil",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\garden_bed_lod0.png"
+      ],
+      "preview_engine": "BLENDER_EEVEE"
+    },
+    "garden_bed_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_bed_lod1.glb",
+      "bytes": 219560,
+      "sha256": "08d3d96839cdafa137d2d23d92704bd9fd04f295bbb27034484fd7c6c4df4517",
+      "tris": 60,
+      "budget_tris": 60,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_bed"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_soil",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_bed_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_bed_lod2.glb",
+      "bytes": 219052,
+      "sha256": "b59167acfb206b7f0a30372b35a102ace4870ab3fa41ef36a95722327da285ca",
+      "tris": 40,
+      "budget_tris": 40,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_bed"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_soil",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_tuft_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_tuft_lod0.glb",
+      "bytes": 221040,
+      "sha256": "387c832a5bd7d0a1f77c85300a62509a585d713ce19758c1876e9cd1b581de20",
+      "tris": 60,
+      "budget_tris": 72,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_tuft"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_grass",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\garden_tuft_lod0.png"
+      ],
+      "preview_engine": "BLENDER_EEVEE"
+    },
+    "garden_tuft_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_tuft_lod1.glb",
+      "bytes": 219632,
+      "sha256": "e537341c2edd2e6777f8e3fed882718ebffb40173de89c76e18c9539df5b0f9a",
+      "tris": 28,
+      "budget_tris": 48,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_tuft"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_grass",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_tuft_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_tuft_lod2.glb",
+      "bytes": 218816,
+      "sha256": "858b339af48e1b0a3c47be722077a90247db41cc17c8fd6752f5d5a04bec6f91",
+      "tris": 10,
+      "budget_tris": 12,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_tuft"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_grass",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_stone_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_stone_lod0.glb",
+      "bytes": 219712,
+      "sha256": "1aeda817a62c8d0d3bdfecf1690ac644679cdaec39767f194602e326978365b8",
+      "tris": 64,
+      "budget_tris": 64,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_stone"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_stone",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\garden_stone_lod0.png"
+      ],
+      "preview_engine": "BLENDER_EEVEE"
+    },
+    "garden_stone_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_stone_lod1.glb",
+      "bytes": 219356,
+      "sha256": "06b0e3d32ce344da0fcbe1b2d85176e3cebd5e175d384eb535ec32e797c6de5b",
+      "tris": 48,
+      "budget_tris": 48,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_stone"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_stone",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_stone_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_stone_lod2.glb",
+      "bytes": 219004,
+      "sha256": "828f3e3e064c495d173e5529663a3fc2e6566922feb8a05727411af66d96ea37",
+      "tris": 32,
+      "budget_tris": 32,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_stone"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_stone",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_marker_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_marker_lod0.glb",
+      "bytes": 219860,
+      "sha256": "8c5deaa9fab5afea512700b0090490abbeb22a966f0c770b50771031332ca9cb",
+      "tris": 26,
+      "budget_tris": 26,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_marker"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_wood",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_garden_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.32759997775554694,
+            0.3863999949455259,
+            0.2772000023603436
+          ],
+          "baseColorFactor": [
+            0.9200000166893005,
+            0.9599999785423279,
+            0.8799999952316284,
+            0.550000011920929
+          ],
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\garden_marker_lod0.png"
+      ],
+      "preview_engine": "BLENDER_EEVEE"
+    },
+    "garden_marker_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_marker_lod1.glb",
+      "bytes": 219860,
+      "sha256": "8c5deaa9fab5afea512700b0090490abbeb22a966f0c770b50771031332ca9cb",
+      "tris": 26,
+      "budget_tris": 26,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_marker"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_wood",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_garden_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.32759997775554694,
+            0.3863999949455259,
+            0.2772000023603436
+          ],
+          "baseColorFactor": [
+            0.9200000166893005,
+            0.9599999785423279,
+            0.8799999952316284,
+            0.550000011920929
+          ],
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_marker_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_marker_lod2.glb",
+      "bytes": 219860,
+      "sha256": "8c5deaa9fab5afea512700b0090490abbeb22a966f0c770b50771031332ca9cb",
+      "tris": 26,
+      "budget_tris": 26,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_marker"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_wood",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_garden_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.32759997775554694,
+            0.3863999949455259,
+            0.2772000023603436
+          ],
+          "baseColorFactor": [
+            0.9200000166893005,
+            0.9599999785423279,
+            0.8799999952316284,
+            0.550000011920929
+          ],
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true
+    },
+    "garden_ridge_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\env\\garden_ridge_lod0.glb",
+      "bytes": 3312,
+      "sha256": "7e9a72990082141162a7d63d5e8dff167dffc5250ec41baaa63337b816c3b56e",
+      "tris": 48,
+      "budget_tris": 48,
+      "tris_within_budget": true,
+      "node_count": 1,
+      "nodes": [
+        "garden_ridge"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_garden_ridge",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.047999999642372115,
+            0.05639999859631062,
+            0.062399996316433004
+          ],
+          "baseColorFactor": [
+            0.41999998688697815,
+            0.4699999988079071,
+            0.46000000834465027,
+            1
+          ],
+          "extensions": []
+        }
+      ],
+      "animations": [],
+      "problems": [],
+      "ok": true,
+      "previews": [
+        "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\garden_ridge_lod0.png"
+      ],
+      "preview_engine": "BLENDER_EEVEE"
+    }
+  },
+  "composite": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M5\\env\\garden_composite.png",
+  "summary": {
+    "files": 28,
+    "ok": true,
+    "failed": []
+  }
+}

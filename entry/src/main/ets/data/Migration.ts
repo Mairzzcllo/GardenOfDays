@@ -15,6 +15,7 @@ import {
   isDayMode,
   isDayStatus,
   isValidStage,
+  LIST_MAX_COUNT,
   Meta,
   MoodOption,
   SCHEMA_VERSION,
@@ -23,9 +24,10 @@ import {
   WalletEntry
 } from './Dto';
 import { assertDayKey } from '../domain/dateKey';
+import { normalizeNote, trimLedger } from '../domain/text';
 import { REPO_ERR_INVALID_DTO, RepositoryError } from './RepositoryPort';
 
-const MAX_LIST_ITEMS: number = 5;
+const MAX_LIST_ITEMS: number = LIST_MAX_COUNT;
 
 function isPlainObject(value: Object): boolean {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -188,7 +190,7 @@ export function sanitizeDayRecord(input: DayRecord): DayRecord {
     totalCount: asNonNegativeInt(input.totalCount, 0),
     completedIds: asStringArray(input.completedIds),
     moodId: moodId,
-    note: asString(input.note),
+    note: normalizeNote(asString(input.note)),
     createdAt: asNonNegativeInt(input.createdAt, 0),
     updatedAt: asNonNegativeInt(input.updatedAt, 0)
   };
@@ -212,7 +214,7 @@ export function sanitizeWallet(input: Wallet): Wallet {
   }
   const out: Wallet = {
     fertilizer: asNonNegativeInt(input.fertilizer, 0),
-    ledger: ledger
+    ledger: trimLedger(ledger)
   };
   return out;
 }

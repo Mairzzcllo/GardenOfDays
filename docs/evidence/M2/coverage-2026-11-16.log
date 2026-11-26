@@ -1,0 +1,45 @@
+﻿
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mE:/code/huawei/GardenOfDays[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m鉁?[39m tests/domain/text.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m鉁?[39m tests/domain/dateKey.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m鉁?[39m tests/domain/fertilizer.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m鉁?[39m tests/domain/dayRollover.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m鉁?[39m tests/data/migration.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m鉁?[39m tests/domain/mood.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m鉁?[39m tests/domain/planting.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m鉁?[39m tests/domain/unlock.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m鉁?[39m tests/domain/streak.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m鉁?[39m tests/domain/repair.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m鉁?[39m tests/data/localRepository.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m鉁?[39m tests/domain/boundaries.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m247 passed[39m[22m[90m (247)[39m
+[2m   Start at [22m 16:45:31
+[2m   Duration [22m 3.66s[2m (transform 2.99s, setup 0ms, collect 5.47s, tests 269ms, environment 6ms, prepare 4.94s)[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |    87.5 |    90.89 |   91.97 |    87.5 |                   
+ data              |    79.4 |    85.03 |   87.05 |    79.4 |                   
+  Dto.ts           |   85.18 |      100 |   77.77 |   85.18 | 181-191,195       
+  ...Repository.ts |   71.93 |    77.86 |   82.35 |   71.93 | ...86-687,692-693 
+  Migration.ts     |   91.72 |     91.5 |     100 |   91.72 | ...75-276,301-302 
+  ...sitoryPort.ts |     100 |      100 |     100 |     100 |                   
+ domain            |   97.68 |    96.33 |     100 |   97.68 |                   
+  dateKey.ts       |   97.64 |    97.87 |     100 |   97.64 | 104-105           
+  dayRollover.ts   |      95 |     90.9 |     100 |      95 | 35-36             
+  fertilizer.ts    |     100 |      100 |     100 |     100 |                   
+  mood.ts          |   90.16 |    88.88 |     100 |   90.16 | 23-24,27-28,45-46 
+  planting.ts      |   96.51 |    94.36 |     100 |   96.51 | ...09-210,213-214 
+  record.ts        |     100 |      100 |     100 |     100 |                   
+  repair.ts        |     100 |      100 |     100 |     100 |                   
+  streak.ts        |     100 |      100 |     100 |     100 |                   
+  text.ts          |     100 |      100 |     100 |     100 |                   
+  unlock.ts        |   96.42 |    95.65 |     100 |   96.42 | 22-23             
+  unlockRules.ts   |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------

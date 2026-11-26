@@ -319,3 +319,29 @@ describe('encodeJson', () => {
     expect(encodeJson(value)).toBe('{"a":1,"b":["x"]}');
   });
 });
+
+describe('sanitizeDayRecord note 归一（M2 决议）', () => {
+  it('折行为单空格、去首尾空白', () => {
+    const out = sanitizeDayRecord({ ...baseDay(), note: '  今天\n很\r\n好  ' });
+    expect(out.note).toBe('今天 很 好');
+  });
+
+  it('超过 100 字符截断', () => {
+    const out = sanitizeDayRecord({ ...baseDay(), note: 'a'.repeat(150) });
+    expect(out.note.length).toBe(100);
+    expect(out.note).toBe('a'.repeat(100));
+  });
+});
+
+describe('sanitizeWallet 流水上限（M2 决议）', () => {
+  it('超过 200 条保留最近 200 条', () => {
+    const ledger = [];
+    for (let i = 0; i < 250; i++) {
+      ledger.push({ at: i, delta: -1, reason: `r${i}` });
+    }
+    const out = sanitizeWallet({ fertilizer: 10, ledger });
+    expect(out.ledger.length).toBe(200);
+    expect(out.ledger[0].at).toBe(50);
+    expect(out.ledger[199].at).toBe(249);
+  });
+});

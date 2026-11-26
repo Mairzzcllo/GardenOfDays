@@ -114,6 +114,13 @@ export const STAGE_MAX: number = STAGE_BLOOM;
 /** 当前存储 schema 版本；不兼容变更必须递增并补 Migration。 */
 export const SCHEMA_VERSION: number = 1;
 
+/** 备注为单行短文本，超长截断（M2 决议）。 */
+export const NOTE_MAX_LENGTH: number = 100;
+/** 花肥流水只保留最近 200 条，超出丢弃最旧（M2 决议）。 */
+export const LEDGER_MAX_ENTRIES: number = 200;
+/** 习惯/任务配置上限 5 项，超出按 order 截断（M2 决议）。 */
+export const LIST_MAX_COUNT: number = 5;
+
 /** 存储键统一 `god:` 前缀。 */
 export class StorageKey {
   static readonly PREFIX: string = 'god:';

@@ -1,0 +1,458 @@
+{
+  "failures": [],
+  "files": [
+    {
+      "variant": "base",
+      "lod": 0,
+      "tris": 244,
+      "budget": 300,
+      "tolerance": 345,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_center",
+        "mat_placeholder_leaf",
+        "mat_placeholder_petal",
+        "mat_placeholder_stem"
+      ],
+      "glow_alpha": null,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 34
+        }
+      },
+      "bytes": 57884,
+      "sha256": "d1d630127e3c0710abe437ec5b8d679c31b94ebaa2927865654a69e1a5c9cc43"
+    },
+    {
+      "variant": "base",
+      "lod": 1,
+      "tris": 140,
+      "budget": 150,
+      "tolerance": 172,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_center",
+        "mat_placeholder_leaf",
+        "mat_placeholder_petal",
+        "mat_placeholder_stem"
+      ],
+      "glow_alpha": null,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 34
+        }
+      },
+      "bytes": 55636,
+      "sha256": "c2f7907a71fb71fb22c76b1276122375af8d3d565c803d0ab2267ec463ef0a54"
+    },
+    {
+      "variant": "base",
+      "lod": 2,
+      "tris": 54,
+      "budget": 60,
+      "tolerance": 69,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_center",
+        "mat_placeholder_leaf",
+        "mat_placeholder_petal",
+        "mat_placeholder_stem"
+      ],
+      "glow_alpha": null,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 34
+        }
+      },
+      "bytes": 54064,
+      "sha256": "0b91c51793ebf0677aa5039975b29fa5d5388afd92c5ad3c52ff2415d9154106"
+    },
+    {
+      "variant": "c0",
+      "lod": 0,
+      "tris": 246,
+      "budget": 300,
+      "tolerance": 345,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_c0_center",
+        "mat_placeholder_c0_leaf",
+        "mat_placeholder_c0_petal",
+        "mat_placeholder_c0_stem",
+        "mat_placeholder_glow"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 101608,
+      "sha256": "de4fe0cb9851662c11022f96fab6700dd26d128927491064f18360b371b627ff"
+    },
+    {
+      "variant": "c0",
+      "lod": 1,
+      "tris": 142,
+      "budget": 150,
+      "tolerance": 172,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_c0_center",
+        "mat_placeholder_c0_leaf",
+        "mat_placeholder_c0_petal",
+        "mat_placeholder_c0_stem",
+        "mat_placeholder_glow"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 99356,
+      "sha256": "93463b4c5b2f19fec15e2566642c1ea0bac671fc227881c70fab5fc425bc4d87"
+    },
+    {
+      "variant": "c0",
+      "lod": 2,
+      "tris": 56,
+      "budget": 60,
+      "tolerance": 69,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_c0_center",
+        "mat_placeholder_c0_leaf",
+        "mat_placeholder_c0_petal",
+        "mat_placeholder_c0_stem",
+        "mat_placeholder_glow"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 97788,
+      "sha256": "0d6f5e82cbd690eb26f84af2ffd8be7381c02135afaf5baf243842505e16f75b"
+    },
+    {
+      "variant": "c1",
+      "lod": 0,
+      "tris": 246,
+      "budget": 300,
+      "tolerance": 345,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_c1_center",
+        "mat_placeholder_c1_leaf",
+        "mat_placeholder_c1_petal",
+        "mat_placeholder_c1_stem",
+        "mat_placeholder_glow"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 101608,
+      "sha256": "721e3a8af6e8ae093cac917c77b640dded007e4cd4879d327b14ff9bb34be338"
+    },
+    {
+      "variant": "c1",
+      "lod": 1,
+      "tris": 142,
+      "budget": 150,
+      "tolerance": 172,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_c1_center",
+        "mat_placeholder_c1_leaf",
+        "mat_placeholder_c1_petal",
+        "mat_placeholder_c1_stem",
+        "mat_placeholder_glow"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 99356,
+      "sha256": "71d8590c9a4941eea3a5ff97f14db1b0ccd18c5276dd15a803f501b40e484407"
+    },
+    {
+      "variant": "c1",
+      "lod": 2,
+      "tris": 56,
+      "budget": 60,
+      "tolerance": 69,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_c1_center",
+        "mat_placeholder_c1_leaf",
+        "mat_placeholder_c1_petal",
+        "mat_placeholder_c1_stem",
+        "mat_placeholder_glow"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 97788,
+      "sha256": "78a67d7f3db3d7678faa30f48fef1d7f9e478a379054ccf7770436fe1ef8bfac"
+    },
+    {
+      "variant": "c2",
+      "lod": 0,
+      "tris": 246,
+      "budget": 300,
+      "tolerance": 345,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_c2_center",
+        "mat_placeholder_c2_leaf",
+        "mat_placeholder_c2_petal",
+        "mat_placeholder_c2_stem",
+        "mat_placeholder_glow"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 101592,
+      "sha256": "66f980c628eab416933da028a27279e9a736acc106975a5b0d8d6f98a35096c8"
+    },
+    {
+      "variant": "c2",
+      "lod": 1,
+      "tris": 142,
+      "budget": 150,
+      "tolerance": 172,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_c2_center",
+        "mat_placeholder_c2_leaf",
+        "mat_placeholder_c2_petal",
+        "mat_placeholder_c2_stem",
+        "mat_placeholder_glow"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 99336,
+      "sha256": "1e2998d5bca6152463f5ac955669234ae2d00f15a7fe7591e1f752f715209bac"
+    },
+    {
+      "variant": "c2",
+      "lod": 2,
+      "tris": 56,
+      "budget": 60,
+      "tolerance": 69,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_c2_center",
+        "mat_placeholder_c2_leaf",
+        "mat_placeholder_c2_petal",
+        "mat_placeholder_c2_stem",
+        "mat_placeholder_glow"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 97772,
+      "sha256": "0030b7403638e38d352140fa2419d1c8880972e4d2c0e539a4cca1b9f1b5752f"
+    },
+    {
+      "variant": "withered",
+      "lod": 0,
+      "tris": 246,
+      "budget": 300,
+      "tolerance": 345,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_glow",
+        "mat_placeholder_withered_center",
+        "mat_placeholder_withered_leaf",
+        "mat_placeholder_withered_petal",
+        "mat_placeholder_withered_stem"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 37
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 103456,
+      "sha256": "abb3ea75744d2b92315e375cfb3dd95eb361d3aa1b7c830563f4d7b690ba6ce2"
+    },
+    {
+      "variant": "withered",
+      "lod": 1,
+      "tris": 142,
+      "budget": 150,
+      "tolerance": 172,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_glow",
+        "mat_placeholder_withered_center",
+        "mat_placeholder_withered_leaf",
+        "mat_placeholder_withered_petal",
+        "mat_placeholder_withered_stem"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 37
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 101192,
+      "sha256": "d80b6ba432f0a3370c3c7e3fe9d975f806f37fe1f757ef8db95ca2c8e31ca134"
+    },
+    {
+      "variant": "withered",
+      "lod": 2,
+      "tris": 56,
+      "budget": 60,
+      "tolerance": 69,
+      "status": "ok",
+      "materials": [
+        "mat_placeholder_glow",
+        "mat_placeholder_withered_center",
+        "mat_placeholder_withered_leaf",
+        "mat_placeholder_withered_petal",
+        "mat_placeholder_withered_stem"
+      ],
+      "glow_alpha": 0.25,
+      "clips": {
+        "grow": {
+          "duration_s": 4.0,
+          "channels": 37
+        },
+        "idle": {
+          "duration_s": 3.0,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1.0,
+          "channels": 22
+        }
+      },
+      "bytes": 99636,
+      "sha256": "85a1cd184d17a51295f149a4a9c1c864e76149e7bceabd293e159c045e790c4c"
+    }
+  ]
+}

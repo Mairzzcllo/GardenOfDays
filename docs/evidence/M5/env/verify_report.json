@@ -1,0 +1,1013 @@
+{
+  "failures": [],
+  "files": {
+    "flower_daisy_c0_lod0": {
+      "nodes": 14,
+      "tris": 270,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_c0_center",
+        "mat_daisy_glow",
+        "mat_daisy_c0_leaf",
+        "mat_daisy_c0_petal",
+        "mat_daisy_c0_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.024150000885128975,
+          -0.10499999672174454
+        ],
+        [
+          0.05000000074505806,
+          0.3799999952316284,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.4041,
+      "petals": 8,
+      "sha256": "e65595f550c8ee64304579beed676e2916d52e5612b4ba0ca4c03cf2d97a9cd9",
+      "bytes": 270372
+    },
+    "flower_daisy_c0_lod1": {
+      "nodes": 14,
+      "tris": 142,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_c0_center",
+        "mat_daisy_glow",
+        "mat_daisy_c0_leaf",
+        "mat_daisy_c0_petal",
+        "mat_daisy_c0_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.024150000885128975,
+          -0.10499999672174454
+        ],
+        [
+          0.05000000074505806,
+          0.3799999952316284,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.4041,
+      "petals": 8,
+      "sha256": "4155f996d4a8bde3a75c235af13c9f4c207afd54f55f11672f02a8f9f94d1336",
+      "bytes": 267036
+    },
+    "flower_daisy_c0_lod2": {
+      "nodes": 14,
+      "tris": 56,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_c0_center",
+        "mat_daisy_glow",
+        "mat_daisy_c0_leaf",
+        "mat_daisy_c0_petal",
+        "mat_daisy_c0_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.024150000885128975,
+          -0.10499999672174454
+        ],
+        [
+          0.05000000074505806,
+          0.3799999952316284,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.4041,
+      "petals": 8,
+      "sha256": "cfbe6c99979da9aa7e9acf7a9c904d635d523efe36e876da221eb8999d816584",
+      "bytes": 264312
+    },
+    "flower_daisy_c1_lod0": {
+      "nodes": 14,
+      "tris": 270,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_c1_center",
+        "mat_daisy_glow",
+        "mat_daisy_c1_leaf",
+        "mat_daisy_c1_petal",
+        "mat_daisy_c1_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.024150000885128975,
+          -0.10499999672174454
+        ],
+        [
+          0.05000000074505806,
+          0.3799999952316284,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.4041,
+      "petals": 8,
+      "sha256": "b4dd3695630984a1e45c3661dd5ff4ad19f45825b5613895c40ad9254e7f5c94",
+      "bytes": 270372
+    },
+    "flower_daisy_c1_lod1": {
+      "nodes": 14,
+      "tris": 142,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_c1_center",
+        "mat_daisy_glow",
+        "mat_daisy_c1_leaf",
+        "mat_daisy_c1_petal",
+        "mat_daisy_c1_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.024150000885128975,
+          -0.10499999672174454
+        ],
+        [
+          0.05000000074505806,
+          0.3799999952316284,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.4041,
+      "petals": 8,
+      "sha256": "e417116be3b29c37dfc43af0e5c3471be27763b18e0df652ec196a3bef411cf5",
+      "bytes": 267036
+    },
+    "flower_daisy_c1_lod2": {
+      "nodes": 14,
+      "tris": 56,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_c1_center",
+        "mat_daisy_glow",
+        "mat_daisy_c1_leaf",
+        "mat_daisy_c1_petal",
+        "mat_daisy_c1_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.024150000885128975,
+          -0.10499999672174454
+        ],
+        [
+          0.05000000074505806,
+          0.3799999952316284,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.4041,
+      "petals": 8,
+      "sha256": "69856e3524f9c96f1eb5a49de964eacffed4585ea8b69b9e29478543f9de5dff",
+      "bytes": 264312
+    },
+    "flower_daisy_c2_lod0": {
+      "nodes": 14,
+      "tris": 270,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_c2_center",
+        "mat_daisy_glow",
+        "mat_daisy_c2_leaf",
+        "mat_daisy_c2_petal",
+        "mat_daisy_c2_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.024150000885128975,
+          -0.10499999672174454
+        ],
+        [
+          0.05000000074505806,
+          0.3799999952316284,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.4041,
+      "petals": 8,
+      "sha256": "f8bafb2e76c3b7c7c9db20ebf730d6dc892149a78499fbcaf3e359be5dcecc9b",
+      "bytes": 270372
+    },
+    "flower_daisy_c2_lod1": {
+      "nodes": 14,
+      "tris": 142,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_c2_center",
+        "mat_daisy_glow",
+        "mat_daisy_c2_leaf",
+        "mat_daisy_c2_petal",
+        "mat_daisy_c2_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.024150000885128975,
+          -0.10499999672174454
+        ],
+        [
+          0.05000000074505806,
+          0.3799999952316284,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.4041,
+      "petals": 8,
+      "sha256": "1a40577aa336495dc18299411ef3e8698b00ad5e2d4c1a5ec6043d2325743786",
+      "bytes": 267036
+    },
+    "flower_daisy_c2_lod2": {
+      "nodes": 14,
+      "tris": 56,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_c2_center",
+        "mat_daisy_glow",
+        "mat_daisy_c2_leaf",
+        "mat_daisy_c2_petal",
+        "mat_daisy_c2_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 36
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.024150000885128975,
+          -0.10499999672174454
+        ],
+        [
+          0.05000000074505806,
+          0.3799999952316284,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.4041,
+      "petals": 8,
+      "sha256": "cdafaeab051dd2b94b559660c921dec8eb18c514fd2b18fe1cad057ce1b1f19a",
+      "bytes": 264312
+    },
+    "flower_daisy_withered_lod0": {
+      "nodes": 14,
+      "tris": 270,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_withered_center",
+        "mat_daisy_glow",
+        "mat_daisy_withered_leaf",
+        "mat_daisy_withered_petal",
+        "mat_daisy_withered_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 37
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.019500000402331352,
+          -0.07800000160932541
+        ],
+        [
+          0.1669943630695343,
+          0.17126908898353577,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.1908,
+      "petals": 8,
+      "sha256": "73bedb158f0191855f34d5e99c7ace9e82b60c44ce0295cfa8296f1067879789",
+      "bytes": 272180
+    },
+    "flower_daisy_withered_lod1": {
+      "nodes": 14,
+      "tris": 142,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_withered_center",
+        "mat_daisy_glow",
+        "mat_daisy_withered_leaf",
+        "mat_daisy_withered_petal",
+        "mat_daisy_withered_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 37
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.019500000402331352,
+          -0.07800000160932541
+        ],
+        [
+          0.1669943630695343,
+          0.16803576052188873,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.1875,
+      "petals": 8,
+      "sha256": "2d28dd8b3bf7d3d57d6eb446c50f93cfef13580734e10a207ed07b5623a2a30b",
+      "bytes": 268840
+    },
+    "flower_daisy_withered_lod2": {
+      "nodes": 14,
+      "tris": 56,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_daisy_withered_center",
+        "mat_daisy_glow",
+        "mat_daisy_withered_leaf",
+        "mat_daisy_withered_petal",
+        "mat_daisy_withered_stem"
+      ],
+      "clips": {
+        "grow": {
+          "duration_s": 4,
+          "channels": 37
+        },
+        "idle": {
+          "duration_s": 3,
+          "channels": 22
+        },
+        "withered": {
+          "duration_s": 1,
+          "channels": 22
+        }
+      },
+      "bounds": [
+        [
+          -0.05000000074505806,
+          -0.019500000402331352,
+          -0.07800000160932541
+        ],
+        [
+          0.1669943630695343,
+          0.16803576052188873,
+          0.05000000074505806
+        ]
+      ],
+      "height_m": 0.1875,
+      "petals": 8,
+      "sha256": "b9c9f4e4ae9be2f6b6ce5bf66f7343277f4041ad3f4e023f91eac363b910d1fd",
+      "bytes": 266128
+    },
+    "garden_lawn_lod0": {
+      "nodes": 1,
+      "tris": 70,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_grass"
+      ],
+      "clips": {},
+      "node_name": "garden_lawn",
+      "bounds": [
+        [
+          -1.149999976158142,
+          -0.0014687157236039639,
+          -1.375
+        ],
+        [
+          1.149999976158142,
+          0.0009560885955579579,
+          1.375
+        ]
+      ],
+      "size_m": [
+        2.3,
+        0.002,
+        2.75
+      ],
+      "sha256": "2988be1b5697b6112480a1a3609149755c25c884465c98f701c1e6b8c889dda8",
+      "bytes": 222940
+    },
+    "garden_lawn_lod1": {
+      "nodes": 1,
+      "tris": 24,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_grass"
+      ],
+      "clips": {},
+      "node_name": "garden_lawn",
+      "bounds": [
+        [
+          -1.149999976158142,
+          -0.0019653153140097857,
+          -1.375
+        ],
+        [
+          1.149999976158142,
+          0.0005638966686092317,
+          1.375
+        ]
+      ],
+      "size_m": [
+        2.3,
+        0.003,
+        2.75
+      ],
+      "sha256": "90f48c7506177a067f407f7554ddbf44c4b8dd0787c13aed4b50ecc5eed61828",
+      "bytes": 219680
+    },
+    "garden_lawn_lod2": {
+      "nodes": 1,
+      "tris": 4,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_grass"
+      ],
+      "clips": {},
+      "node_name": "garden_lawn",
+      "bounds": [
+        [
+          -1.149999976158142,
+          -0.0006629530107602477,
+          -1.375
+        ],
+        [
+          1.149999976158142,
+          0.00047535490011796355,
+          1.375
+        ]
+      ],
+      "size_m": [
+        2.3,
+        0.001,
+        2.75
+      ],
+      "sha256": "23c4d827f292402fe681abc95c8dc6fcc2bb07c39772f7d6918a29609e98dabf",
+      "bytes": 218300
+    },
+    "garden_bed_lod0": {
+      "nodes": 1,
+      "tris": 100,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_soil"
+      ],
+      "clips": {},
+      "node_name": "garden_bed",
+      "bounds": [
+        [
+          -0.9200000166893005,
+          -0.054999999701976776,
+          -1.3550000190734863
+        ],
+        [
+          0.9200000166893005,
+          0,
+          1.3550000190734863
+        ]
+      ],
+      "size_m": [
+        1.84,
+        0.055,
+        2.71
+      ],
+      "sha256": "ceb1cc052cd6395f74dafb3e9c974cdb4b92150aa21d7af2e13dfa55bea58deb",
+      "bytes": 220568
+    },
+    "garden_bed_lod1": {
+      "nodes": 1,
+      "tris": 60,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_soil"
+      ],
+      "clips": {},
+      "node_name": "garden_bed",
+      "bounds": [
+        [
+          -0.9200000166893005,
+          -0.04500000178813934,
+          -1.3550000190734863
+        ],
+        [
+          0.9200000166893005,
+          0,
+          1.3550000190734863
+        ]
+      ],
+      "size_m": [
+        1.84,
+        0.045,
+        2.71
+      ],
+      "sha256": "08d3d96839cdafa137d2d23d92704bd9fd04f295bbb27034484fd7c6c4df4517",
+      "bytes": 219560
+    },
+    "garden_bed_lod2": {
+      "nodes": 1,
+      "tris": 40,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_soil"
+      ],
+      "clips": {},
+      "node_name": "garden_bed",
+      "bounds": [
+        [
+          -0.9200000166893005,
+          -0.03500000014901161,
+          -1.3550000190734863
+        ],
+        [
+          0.9200000166893005,
+          0,
+          1.3550000190734863
+        ]
+      ],
+      "size_m": [
+        1.84,
+        0.035,
+        2.71
+      ],
+      "sha256": "b59167acfb206b7f0a30372b35a102ace4870ab3fa41ef36a95722327da285ca",
+      "bytes": 219052
+    },
+    "garden_tuft_lod0": {
+      "nodes": 1,
+      "tris": 60,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_grass"
+      ],
+      "clips": {},
+      "node_name": "garden_tuft",
+      "bounds": [
+        [
+          -0.17399723827838898,
+          -0.04959382861852646,
+          -0.19309985637664795
+        ],
+        [
+          0.15967386960983276,
+          0.02651081420481205,
+          0.22095535695552826
+        ]
+      ],
+      "size_m": [
+        0.334,
+        0.076,
+        0.414
+      ],
+      "sha256": "387c832a5bd7d0a1f77c85300a62509a585d713ce19758c1876e9cd1b581de20",
+      "bytes": 221040
+    },
+    "garden_tuft_lod1": {
+      "nodes": 1,
+      "tris": 28,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_grass"
+      ],
+      "clips": {},
+      "node_name": "garden_tuft",
+      "bounds": [
+        [
+          -0.19900375604629517,
+          -0.05272377282381058,
+          -0.13676026463508606
+        ],
+        [
+          0.20025505125522614,
+          0.026627738028764725,
+          0.24520456790924072
+        ]
+      ],
+      "size_m": [
+        0.399,
+        0.079,
+        0.382
+      ],
+      "sha256": "e537341c2edd2e6777f8e3fed882718ebffb40173de89c76e18c9539df5b0f9a",
+      "bytes": 219632
+    },
+    "garden_tuft_lod2": {
+      "nodes": 1,
+      "tris": 10,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_grass"
+      ],
+      "clips": {},
+      "node_name": "garden_tuft",
+      "bounds": [
+        [
+          -0.20278747379779816,
+          -0.041061315685510635,
+          -0.14734341204166412
+        ],
+        [
+          0.1642385870218277,
+          0.010683134198188782,
+          0.09970308095216751
+        ]
+      ],
+      "size_m": [
+        0.367,
+        0.052,
+        0.247
+      ],
+      "sha256": "858b339af48e1b0a3c47be722077a90247db41cc17c8fd6752f5d5a04bec6f91",
+      "bytes": 218816
+    },
+    "garden_stone_lod0": {
+      "nodes": 1,
+      "tris": 64,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_stone"
+      ],
+      "clips": {},
+      "node_name": "garden_stone",
+      "bounds": [
+        [
+          -0.1333237588405609,
+          -0.048896923661231995,
+          -0.22473376989364624
+        ],
+        [
+          0.06798086315393448,
+          0.047141287475824356,
+          0.07740625739097595
+        ]
+      ],
+      "size_m": [
+        0.201,
+        0.096,
+        0.302
+      ],
+      "sha256": "1aeda817a62c8d0d3bdfecf1690ac644679cdaec39767f194602e326978365b8",
+      "bytes": 219712
+    },
+    "garden_stone_lod1": {
+      "nodes": 1,
+      "tris": 48,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_stone"
+      ],
+      "clips": {},
+      "node_name": "garden_stone",
+      "bounds": [
+        [
+          -0.1690155416727066,
+          -0.05333426594734192,
+          -0.13137422502040863
+        ],
+        [
+          0.12743620574474335,
+          0.05202236399054527,
+          0.15778595209121704
+        ]
+      ],
+      "size_m": [
+        0.296,
+        0.105,
+        0.289
+      ],
+      "sha256": "06b0e3d32ce344da0fcbe1b2d85176e3cebd5e175d384eb535ec32e797c6de5b",
+      "bytes": 219356
+    },
+    "garden_stone_lod2": {
+      "nodes": 1,
+      "tris": 32,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_stone"
+      ],
+      "clips": {},
+      "node_name": "garden_stone",
+      "bounds": [
+        [
+          -0.22827191650867462,
+          -0.04218966141343117,
+          -0.14464303851127625
+        ],
+        [
+          0.09401527792215347,
+          0.038371842354536057,
+          0.15167522430419922
+        ]
+      ],
+      "size_m": [
+        0.322,
+        0.081,
+        0.296
+      ],
+      "sha256": "828f3e3e064c495d173e5529663a3fc2e6566922feb8a05727411af66d96ea37",
+      "bytes": 219004
+    },
+    "garden_marker_lod0": {
+      "nodes": 1,
+      "tris": 26,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_wood",
+        "mat_garden_glow"
+      ],
+      "clips": {},
+      "node_name": "garden_marker",
+      "bounds": [
+        [
+          -0.10000000149011612,
+          0,
+          -0.017500000074505806
+        ],
+        [
+          0.10000000149011612,
+          0.33000001311302185,
+          0.017500000074505806
+        ]
+      ],
+      "size_m": [
+        0.2,
+        0.33,
+        0.035
+      ],
+      "sha256": "8c5deaa9fab5afea512700b0090490abbeb22a966f0c770b50771031332ca9cb",
+      "bytes": 219860
+    },
+    "garden_marker_lod1": {
+      "nodes": 1,
+      "tris": 26,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_wood",
+        "mat_garden_glow"
+      ],
+      "clips": {},
+      "node_name": "garden_marker",
+      "bounds": [
+        [
+          -0.10000000149011612,
+          0,
+          -0.017500000074505806
+        ],
+        [
+          0.10000000149011612,
+          0.33000001311302185,
+          0.017500000074505806
+        ]
+      ],
+      "size_m": [
+        0.2,
+        0.33,
+        0.035
+      ],
+      "sha256": "8c5deaa9fab5afea512700b0090490abbeb22a966f0c770b50771031332ca9cb",
+      "bytes": 219860
+    },
+    "garden_marker_lod2": {
+      "nodes": 1,
+      "tris": 26,
+      "extensions": [],
+      "images": 1,
+      "materials": [
+        "mat_garden_wood",
+        "mat_garden_glow"
+      ],
+      "clips": {},
+      "node_name": "garden_marker",
+      "bounds": [
+        [
+          -0.10000000149011612,
+          0,
+          -0.017500000074505806
+        ],
+        [
+          0.10000000149011612,
+          0.33000001311302185,
+          0.017500000074505806
+        ]
+      ],
+      "size_m": [
+        0.2,
+        0.33,
+        0.035
+      ],
+      "sha256": "8c5deaa9fab5afea512700b0090490abbeb22a966f0c770b50771031332ca9cb",
+      "bytes": 219860
+    },
+    "garden_ridge_lod0": {
+      "nodes": 1,
+      "tris": 48,
+      "extensions": [],
+      "images": 0,
+      "materials": [
+        "mat_garden_ridge"
+      ],
+      "clips": {},
+      "node_name": "garden_ridge",
+      "bounds": [
+        [
+          -30,
+          -0.800000011920929,
+          0.10000000149011612
+        ],
+        [
+          30,
+          2.702732801437378,
+          0.6000000238418579
+        ]
+      ],
+      "size_m": [
+        60,
+        3.503,
+        0.5
+      ],
+      "sha256": "7e9a72990082141162a7d63d5e8dff167dffc5250ec41baaa63337b816c3b56e",
+      "bytes": 3312
+    },
+    "flower_daisy_atlas.png": {
+      "bytes": 164391,
+      "sha256": "03523ff3335be7d67d3c1daefd7cbdd36fd09ebe3b5f490c59b8e02879c3df0b"
+    },
+    "garden_atlas.png": {
+      "bytes": 216616,
+      "sha256": "70f30c7da52f7b501a14e2834376bd4d7a6ed9300b26521add83074c75f9cbb8"
+    }
+  },
+  "ok": true
+}

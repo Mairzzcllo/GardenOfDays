@@ -1,0 +1,808 @@
+[env] blender=5.3.0
+[run] variants=base,c0,c1,c2,withered lods=0,1,2 render=True
+======================================================================
+[base lod 0] build + export
+E:\code\huawei\GardenOfDays\tools\blender\gen_flower.py:229: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+INFO Draco is available, use library at D:\apps\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at D:\apps\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+18:41:44 | INFO: Starting glTF 2.0 export
+18:41:44 | INFO: Extracting primitive: center
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: leaf_01
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: leaf_02
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: petal_01
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: petal_02
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: petal_03
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: petal_04
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: petal_05
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: petal_06
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: petal_07
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: petal_08
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Extracting primitive: stem
+18:41:44 | INFO: Primitives created: 1
+18:41:44 | INFO: Finished glTF 2.0 export in 0.12006020545959473 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_lod0.glb (57884 bytes)
+18:41:44 | INFO: Data are loaded, start creating Blender stuff
+18:41:44 | INFO: Blender create Mesh node center
+18:41:44 | INFO: Blender create Mesh node leaf_01
+18:41:44 | INFO: Blender create Mesh node leaf_02
+18:41:44 | INFO: Blender create Mesh node petal_01
+18:41:44 | INFO: Blender create Mesh node petal_02
+18:41:44 | INFO: Blender create Mesh node petal_03
+18:41:44 | INFO: Blender create Mesh node petal_04
+18:41:44 | INFO: Blender create Mesh node petal_05
+18:41:44 | INFO: Blender create Mesh node petal_06
+18:41:44 | INFO: Blender create Mesh node petal_07
+18:41:44 | INFO: Blender create Mesh node petal_08
+18:41:44 | INFO: Blender create Mesh node stem
+18:41:44 | INFO: glTF import finished in 0.03s
+E:\code\huawei\GardenOfDays\tools\blender\gen_flower.py:229: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:02.547  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_lod0.png'
+[render] flower_placeholder_lod0.png <- frame 96 (engine=BLENDER_EEVEE)
+00:03.156  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_grow_f024.png'
+[render] flower_placeholder_grow_f024.png <- frame 24 (engine=BLENDER_EEVEE)
+00:03.781  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_grow_f048.png'
+[render] flower_placeholder_grow_f048.png <- frame 48 (engine=BLENDER_EEVEE)
+00:04.391  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_grow_f072.png'
+[render] flower_placeholder_grow_f072.png <- frame 72 (engine=BLENDER_EEVEE)
+[base lod 0] tris(json)=244 tris(reimport)=244 bytes=57884 clips=[('grow', 4)] budget=True
+======================================================================
+[base lod 1] build + export
+18:41:48 | INFO: Starting glTF 2.0 export
+18:41:48 | INFO: Extracting primitive: center
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: leaf_01
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: leaf_02
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_01
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_02
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_03
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_04
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_05
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_06
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_07
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_08
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: stem
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Finished glTF 2.0 export in 0.07884764671325684 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_lod1.glb (55636 bytes)
+18:41:48 | INFO: Data are loaded, start creating Blender stuff
+18:41:48 | INFO: Blender create Mesh node center
+18:41:48 | INFO: Blender create Mesh node leaf_01
+18:41:48 | INFO: Blender create Mesh node leaf_02
+18:41:48 | INFO: Blender create Mesh node petal_01
+18:41:48 | INFO: Blender create Mesh node petal_02
+18:41:48 | INFO: Blender create Mesh node petal_03
+18:41:48 | INFO: Blender create Mesh node petal_04
+18:41:48 | INFO: Blender create Mesh node petal_05
+18:41:48 | INFO: Blender create Mesh node petal_06
+18:41:48 | INFO: Blender create Mesh node petal_07
+18:41:48 | INFO: Blender create Mesh node petal_08
+18:41:48 | INFO: Blender create Mesh node stem
+18:41:48 | INFO: glTF import finished in 0.02s
+00:05.250  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_lod1.png'
+[render] flower_placeholder_lod1.png <- frame 96 (engine=BLENDER_EEVEE)
+[base lod 1] tris(json)=140 tris(reimport)=140 bytes=55636 clips=[('grow', 4)] budget=True
+======================================================================
+[base lod 2] build + export
+18:41:48 | INFO: Starting glTF 2.0 export
+18:41:48 | INFO: Extracting primitive: center
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: leaf_01
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: leaf_02
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_01
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_02
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_03
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_04
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_05
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_06
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_07
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: petal_08
+18:41:48 | INFO: Primitives created: 1
+18:41:48 | INFO: Extracting primitive: stem
+18:41:48 | INFO: Primitives created: 1
+18:41:49 | INFO: Finished glTF 2.0 export in 0.08891415596008301 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_lod2.glb (54064 bytes)
+18:41:49 | INFO: Data are loaded, start creating Blender stuff
+18:41:49 | INFO: Blender create Mesh node center
+18:41:49 | INFO: Blender create Mesh node leaf_01
+18:41:49 | INFO: Blender create Mesh node leaf_02
+18:41:49 | INFO: Blender create Mesh node petal_01
+18:41:49 | INFO: Blender create Mesh node petal_02
+18:41:49 | INFO: Blender create Mesh node petal_03
+18:41:49 | INFO: Blender create Mesh node petal_04
+18:41:49 | INFO: Blender create Mesh node petal_05
+18:41:49 | INFO: Blender create Mesh node petal_06
+18:41:49 | INFO: Blender create Mesh node petal_07
+18:41:49 | INFO: Blender create Mesh node petal_08
+18:41:49 | INFO: Blender create Mesh node stem
+18:41:49 | INFO: glTF import finished in 0.02s
+00:06.141  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_lod2.png'
+[render] flower_placeholder_lod2.png <- frame 96 (engine=BLENDER_EEVEE)
+[base lod 2] tris(json)=54 tris(reimport)=54 bytes=54064 clips=[('grow', 4)] budget=True
+======================================================================
+[c0 lod 0] build + export（pink（沿用 M0 粉色））
+18:41:49 | INFO: Starting glTF 2.0 export
+18:41:49 | INFO: Extracting primitive: center
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: glow
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: leaf_01
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: leaf_02
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: petal_01
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: petal_02
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: petal_03
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: petal_04
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: petal_05
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: petal_06
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: petal_07
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: petal_08
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | INFO: Extracting primitive: stem
+18:41:49 | INFO: Primitives created: 1
+18:41:49 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:41:49 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:41:50 | INFO: Finished glTF 2.0 export in 0.530773401260376 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_c0_lod0.glb (101608 bytes)
+00:07.375  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_c0_lod0.png'
+[render] flower_placeholder_c0_lod0.png <- frame 96 (engine=BLENDER_EEVEE)
+00:08.453  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_c0_idle.png'
+[render] flower_placeholder_c0_idle.png <- frame 36 (engine=BLENDER_EEVEE)
+00:09.484  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_c0_withered.png'
+[render] flower_placeholder_c0_withered.png <- frame 24 (engine=BLENDER_EEVEE)
+18:41:53 | INFO: Data are loaded, start creating Blender stuff
+18:41:53 | INFO: Blender create Mesh node center
+18:41:53 | INFO: Blender create Mesh node glow
+18:41:53 | INFO: Blender create Mesh node leaf_01
+18:41:53 | INFO: Blender create Mesh node leaf_02
+18:41:53 | INFO: Blender create Mesh node petal_01
+18:41:53 | INFO: Blender create Mesh node petal_02
+18:41:53 | INFO: Blender create Mesh node petal_03
+18:41:53 | INFO: Blender create Mesh node petal_04
+18:41:53 | INFO: Blender create Mesh node petal_05
+18:41:53 | INFO: Blender create Mesh node petal_06
+18:41:53 | INFO: Blender create Mesh node petal_07
+18:41:53 | INFO: Blender create Mesh node petal_08
+18:41:53 | INFO: Blender create Mesh node stem
+18:41:53 | INFO: glTF import finished in 0.04s
+[c0 lod 0] tris(json)=246 tris(reimport)=246 bytes=101608 glow=True budget=True
+[c0 lod 0] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[c0 lod 0] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[c0 lod 1] build + export（pink（沿用 M0 粉色））
+18:41:53 | INFO: Starting glTF 2.0 export
+18:41:53 | INFO: Extracting primitive: center
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: glow
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: leaf_01
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: leaf_02
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: petal_01
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: petal_02
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: petal_03
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: petal_04
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: petal_05
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: petal_06
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: petal_07
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: petal_08
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | INFO: Extracting primitive: stem
+18:41:53 | INFO: Primitives created: 1
+18:41:53 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:41:53 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:41:53 | INFO: Finished glTF 2.0 export in 0.47485876083374023 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_c0_lod1.glb (99356 bytes)
+18:41:53 | INFO: Data are loaded, start creating Blender stuff
+18:41:53 | INFO: Blender create Mesh node center
+18:41:53 | INFO: Blender create Mesh node glow
+18:41:53 | INFO: Blender create Mesh node leaf_01
+18:41:53 | INFO: Blender create Mesh node leaf_02
+18:41:53 | INFO: Blender create Mesh node petal_01
+18:41:53 | INFO: Blender create Mesh node petal_02
+18:41:53 | INFO: Blender create Mesh node petal_03
+18:41:53 | INFO: Blender create Mesh node petal_04
+18:41:53 | INFO: Blender create Mesh node petal_05
+18:41:53 | INFO: Blender create Mesh node petal_06
+18:41:53 | INFO: Blender create Mesh node petal_07
+18:41:53 | INFO: Blender create Mesh node petal_08
+18:41:53 | INFO: Blender create Mesh node stem
+18:41:53 | INFO: glTF import finished in 0.04s
+[c0 lod 1] tris(json)=142 tris(reimport)=142 bytes=99356 glow=True budget=True
+[c0 lod 1] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[c0 lod 1] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[c0 lod 2] build + export（pink（沿用 M0 粉色））
+18:41:54 | INFO: Starting glTF 2.0 export
+18:41:54 | INFO: Extracting primitive: center
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: glow
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: leaf_01
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: leaf_02
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_01
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_02
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_03
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_04
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_05
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_06
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_07
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_08
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: stem
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:41:54 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:41:54 | INFO: Finished glTF 2.0 export in 0.4645514488220215 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_c0_lod2.glb (97788 bytes)
+18:41:54 | INFO: Data are loaded, start creating Blender stuff
+18:41:54 | INFO: Blender create Mesh node center
+18:41:54 | INFO: Blender create Mesh node glow
+18:41:54 | INFO: Blender create Mesh node leaf_01
+18:41:54 | INFO: Blender create Mesh node leaf_02
+18:41:54 | INFO: Blender create Mesh node petal_01
+18:41:54 | INFO: Blender create Mesh node petal_02
+18:41:54 | INFO: Blender create Mesh node petal_03
+18:41:54 | INFO: Blender create Mesh node petal_04
+18:41:54 | INFO: Blender create Mesh node petal_05
+18:41:54 | INFO: Blender create Mesh node petal_06
+18:41:54 | INFO: Blender create Mesh node petal_07
+18:41:54 | INFO: Blender create Mesh node petal_08
+18:41:54 | INFO: Blender create Mesh node stem
+18:41:54 | INFO: glTF import finished in 0.04s
+[c0 lod 2] tris(json)=56 tris(reimport)=56 bytes=97788 glow=True budget=True
+[c0 lod 2] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[c0 lod 2] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[c1 lod 0] build + export（violet（紫罗兰））
+18:41:54 | INFO: Starting glTF 2.0 export
+18:41:54 | INFO: Extracting primitive: center
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: glow
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: leaf_01
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: leaf_02
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_01
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_02
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_03
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_04
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_05
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_06
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_07
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: petal_08
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | INFO: Extracting primitive: stem
+18:41:54 | INFO: Primitives created: 1
+18:41:54 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:41:54 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:41:55 | INFO: Finished glTF 2.0 export in 0.4360947608947754 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_c1_lod0.glb (101608 bytes)
+00:12.578  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_c1_lod0.png'
+[render] flower_placeholder_c1_lod0.png <- frame 96 (engine=BLENDER_EEVEE)
+00:13.687  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_c1_idle.png'
+[render] flower_placeholder_c1_idle.png <- frame 36 (engine=BLENDER_EEVEE)
+00:14.766  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_c1_withered.png'
+[render] flower_placeholder_c1_withered.png <- frame 24 (engine=BLENDER_EEVEE)
+18:41:58 | INFO: Data are loaded, start creating Blender stuff
+18:41:58 | INFO: Blender create Mesh node center
+18:41:58 | INFO: Blender create Mesh node glow
+18:41:58 | INFO: Blender create Mesh node leaf_01
+18:41:58 | INFO: Blender create Mesh node leaf_02
+18:41:58 | INFO: Blender create Mesh node petal_01
+18:41:58 | INFO: Blender create Mesh node petal_02
+18:41:58 | INFO: Blender create Mesh node petal_03
+18:41:58 | INFO: Blender create Mesh node petal_04
+18:41:58 | INFO: Blender create Mesh node petal_05
+18:41:58 | INFO: Blender create Mesh node petal_06
+18:41:58 | INFO: Blender create Mesh node petal_07
+18:41:58 | INFO: Blender create Mesh node petal_08
+18:41:58 | INFO: Blender create Mesh node stem
+18:41:58 | INFO: glTF import finished in 0.04s
+[c1 lod 0] tris(json)=246 tris(reimport)=246 bytes=101608 glow=True budget=True
+[c1 lod 0] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[c1 lod 0] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[c1 lod 1] build + export（violet（紫罗兰））
+18:41:58 | INFO: Starting glTF 2.0 export
+18:41:58 | INFO: Extracting primitive: center
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: glow
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: leaf_01
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: leaf_02
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: petal_01
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: petal_02
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: petal_03
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: petal_04
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: petal_05
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: petal_06
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: petal_07
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: petal_08
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | INFO: Extracting primitive: stem
+18:41:58 | INFO: Primitives created: 1
+18:41:58 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:41:58 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:41:59 | INFO: Finished glTF 2.0 export in 0.49665188789367676 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_c1_lod1.glb (99356 bytes)
+18:41:59 | INFO: Data are loaded, start creating Blender stuff
+18:41:59 | INFO: Blender create Mesh node center
+18:41:59 | INFO: Blender create Mesh node glow
+18:41:59 | INFO: Blender create Mesh node leaf_01
+18:41:59 | INFO: Blender create Mesh node leaf_02
+18:41:59 | INFO: Blender create Mesh node petal_01
+18:41:59 | INFO: Blender create Mesh node petal_02
+18:41:59 | INFO: Blender create Mesh node petal_03
+18:41:59 | INFO: Blender create Mesh node petal_04
+18:41:59 | INFO: Blender create Mesh node petal_05
+18:41:59 | INFO: Blender create Mesh node petal_06
+18:41:59 | INFO: Blender create Mesh node petal_07
+18:41:59 | INFO: Blender create Mesh node petal_08
+18:41:59 | INFO: Blender create Mesh node stem
+18:41:59 | INFO: glTF import finished in 0.04s
+[c1 lod 1] tris(json)=142 tris(reimport)=142 bytes=99356 glow=True budget=True
+[c1 lod 1] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[c1 lod 1] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[c1 lod 2] build + export（violet（紫罗兰））
+18:41:59 | INFO: Starting glTF 2.0 export
+18:41:59 | INFO: Extracting primitive: center
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: glow
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: leaf_01
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: leaf_02
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: petal_01
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: petal_02
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: petal_03
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: petal_04
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: petal_05
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: petal_06
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: petal_07
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: petal_08
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | INFO: Extracting primitive: stem
+18:41:59 | INFO: Primitives created: 1
+18:41:59 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:41:59 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:41:59 | INFO: Finished glTF 2.0 export in 0.47058844566345215 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_c1_lod2.glb (97788 bytes)
+18:41:59 | INFO: Data are loaded, start creating Blender stuff
+18:41:59 | INFO: Blender create Mesh node center
+18:41:59 | INFO: Blender create Mesh node glow
+18:41:59 | INFO: Blender create Mesh node leaf_01
+18:41:59 | INFO: Blender create Mesh node leaf_02
+18:41:59 | INFO: Blender create Mesh node petal_01
+18:41:59 | INFO: Blender create Mesh node petal_02
+18:41:59 | INFO: Blender create Mesh node petal_03
+18:41:59 | INFO: Blender create Mesh node petal_04
+18:41:59 | INFO: Blender create Mesh node petal_05
+18:41:59 | INFO: Blender create Mesh node petal_06
+18:41:59 | INFO: Blender create Mesh node petal_07
+18:41:59 | INFO: Blender create Mesh node petal_08
+18:41:59 | INFO: Blender create Mesh node stem
+18:41:59 | INFO: glTF import finished in 0.05s
+[c1 lod 2] tris(json)=56 tris(reimport)=56 bytes=97788 glow=True budget=True
+[c1 lod 2] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[c1 lod 2] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[c2 lod 0] build + export（sky（天蓝））
+18:42:00 | INFO: Starting glTF 2.0 export
+18:42:00 | INFO: Extracting primitive: center
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: glow
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: leaf_01
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: leaf_02
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: petal_01
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: petal_02
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: petal_03
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: petal_04
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: petal_05
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: petal_06
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: petal_07
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: petal_08
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | INFO: Extracting primitive: stem
+18:42:00 | INFO: Primitives created: 1
+18:42:00 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:42:00 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:42:00 | INFO: Finished glTF 2.0 export in 0.45975804328918457 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_c2_lod0.glb (101592 bytes)
+00:17.953  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_c2_lod0.png'
+[render] flower_placeholder_c2_lod0.png <- frame 96 (engine=BLENDER_EEVEE)
+00:19.047  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_c2_idle.png'
+[render] flower_placeholder_c2_idle.png <- frame 36 (engine=BLENDER_EEVEE)
+00:20.031  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_c2_withered.png'
+[render] flower_placeholder_c2_withered.png <- frame 24 (engine=BLENDER_EEVEE)
+18:42:03 | INFO: Data are loaded, start creating Blender stuff
+18:42:03 | INFO: Blender create Mesh node center
+18:42:03 | INFO: Blender create Mesh node glow
+18:42:03 | INFO: Blender create Mesh node leaf_01
+18:42:03 | INFO: Blender create Mesh node leaf_02
+18:42:03 | INFO: Blender create Mesh node petal_01
+18:42:03 | INFO: Blender create Mesh node petal_02
+18:42:03 | INFO: Blender create Mesh node petal_03
+18:42:03 | INFO: Blender create Mesh node petal_04
+18:42:03 | INFO: Blender create Mesh node petal_05
+18:42:03 | INFO: Blender create Mesh node petal_06
+18:42:03 | INFO: Blender create Mesh node petal_07
+18:42:03 | INFO: Blender create Mesh node petal_08
+18:42:03 | INFO: Blender create Mesh node stem
+18:42:03 | INFO: glTF import finished in 0.03s
+[c2 lod 0] tris(json)=246 tris(reimport)=246 bytes=101592 glow=True budget=True
+[c2 lod 0] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[c2 lod 0] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[c2 lod 1] build + export（sky（天蓝））
+18:42:03 | INFO: Starting glTF 2.0 export
+18:42:03 | INFO: Extracting primitive: center
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: glow
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: leaf_01
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: leaf_02
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: petal_01
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: petal_02
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: petal_03
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: petal_04
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: petal_05
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: petal_06
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: petal_07
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: petal_08
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | INFO: Extracting primitive: stem
+18:42:03 | INFO: Primitives created: 1
+18:42:03 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:42:03 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:42:04 | INFO: Finished glTF 2.0 export in 0.42853522300720215 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_c2_lod1.glb (99336 bytes)
+18:42:04 | INFO: Data are loaded, start creating Blender stuff
+18:42:04 | INFO: Blender create Mesh node center
+18:42:04 | INFO: Blender create Mesh node glow
+18:42:04 | INFO: Blender create Mesh node leaf_01
+18:42:04 | INFO: Blender create Mesh node leaf_02
+18:42:04 | INFO: Blender create Mesh node petal_01
+18:42:04 | INFO: Blender create Mesh node petal_02
+18:42:04 | INFO: Blender create Mesh node petal_03
+18:42:04 | INFO: Blender create Mesh node petal_04
+18:42:04 | INFO: Blender create Mesh node petal_05
+18:42:04 | INFO: Blender create Mesh node petal_06
+18:42:04 | INFO: Blender create Mesh node petal_07
+18:42:04 | INFO: Blender create Mesh node petal_08
+18:42:04 | INFO: Blender create Mesh node stem
+18:42:04 | INFO: glTF import finished in 0.05s
+[c2 lod 1] tris(json)=142 tris(reimport)=142 bytes=99336 glow=True budget=True
+[c2 lod 1] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[c2 lod 1] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[c2 lod 2] build + export（sky（天蓝））
+18:42:04 | INFO: Starting glTF 2.0 export
+18:42:04 | INFO: Extracting primitive: center
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: glow
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: leaf_01
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: leaf_02
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: petal_01
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: petal_02
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: petal_03
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: petal_04
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: petal_05
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: petal_06
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: petal_07
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: petal_08
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | INFO: Extracting primitive: stem
+18:42:04 | INFO: Primitives created: 1
+18:42:04 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:42:04 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:42:05 | INFO: Finished glTF 2.0 export in 0.5145676136016846 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_c2_lod2.glb (97772 bytes)
+18:42:05 | INFO: Data are loaded, start creating Blender stuff
+18:42:05 | INFO: Blender create Mesh node center
+18:42:05 | INFO: Blender create Mesh node glow
+18:42:05 | INFO: Blender create Mesh node leaf_01
+18:42:05 | INFO: Blender create Mesh node leaf_02
+18:42:05 | INFO: Blender create Mesh node petal_01
+18:42:05 | INFO: Blender create Mesh node petal_02
+18:42:05 | INFO: Blender create Mesh node petal_03
+18:42:05 | INFO: Blender create Mesh node petal_04
+18:42:05 | INFO: Blender create Mesh node petal_05
+18:42:05 | INFO: Blender create Mesh node petal_06
+18:42:05 | INFO: Blender create Mesh node petal_07
+18:42:05 | INFO: Blender create Mesh node petal_08
+18:42:05 | INFO: Blender create Mesh node stem
+18:42:05 | INFO: glTF import finished in 0.04s
+[c2 lod 2] tris(json)=56 tris(reimport)=56 bytes=97772 glow=True budget=True
+[c2 lod 2] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[c2 lod 2] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[withered lod 0] build + export（withered（断签枯萎：低饱和暗色 + 茎下垂 + 花瓣闭合））
+18:42:05 | INFO: Starting glTF 2.0 export
+18:42:05 | INFO: Extracting primitive: center
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: glow
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: leaf_01
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: leaf_02
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: petal_01
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: petal_02
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: petal_03
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: petal_04
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: petal_05
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: petal_06
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: petal_07
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: petal_08
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | INFO: Extracting primitive: stem
+18:42:05 | INFO: Primitives created: 1
+18:42:05 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:42:05 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:42:05 | INFO: Finished glTF 2.0 export in 0.45598411560058594 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_withered_lod0.glb (103456 bytes)
+00:23.078  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_withered_lod0.png'
+[render] flower_placeholder_withered_lod0.png <- frame 96 (engine=BLENDER_EEVEE)
+00:24.141  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_withered_idle.png'
+[render] flower_placeholder_withered_idle.png <- frame 36 (engine=BLENDER_EEVEE)
+00:25.187  render           | Saved: 'E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\flower_placeholder_withered_withered.png'
+[render] flower_placeholder_withered_withered.png <- frame 24 (engine=BLENDER_EEVEE)
+18:42:08 | INFO: Data are loaded, start creating Blender stuff
+18:42:08 | INFO: Blender create Mesh node center
+18:42:08 | INFO: Blender create Mesh node glow
+18:42:08 | INFO: Blender create Mesh node leaf_01
+18:42:08 | INFO: Blender create Mesh node leaf_02
+18:42:08 | INFO: Blender create Mesh node petal_01
+18:42:08 | INFO: Blender create Mesh node petal_02
+18:42:08 | INFO: Blender create Mesh node petal_03
+18:42:08 | INFO: Blender create Mesh node petal_04
+18:42:08 | INFO: Blender create Mesh node petal_05
+18:42:08 | INFO: Blender create Mesh node petal_06
+18:42:08 | INFO: Blender create Mesh node petal_07
+18:42:08 | INFO: Blender create Mesh node petal_08
+18:42:08 | INFO: Blender create Mesh node stem
+18:42:08 | INFO: glTF import finished in 0.05s
+[withered lod 0] tris(json)=246 tris(reimport)=246 bytes=103456 glow=True budget=True
+[withered lod 0] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[withered lod 0] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[withered lod 1] build + export（withered（断签枯萎：低饱和暗色 + 茎下垂 + 花瓣闭合））
+18:42:09 | INFO: Starting glTF 2.0 export
+18:42:09 | INFO: Extracting primitive: center
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: glow
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: leaf_01
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: leaf_02
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_01
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_02
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_03
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_04
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_05
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_06
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_07
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_08
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: stem
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:42:09 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:42:09 | INFO: Finished glTF 2.0 export in 0.48905205726623535 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_withered_lod1.glb (101192 bytes)
+18:42:09 | INFO: Data are loaded, start creating Blender stuff
+18:42:09 | INFO: Blender create Mesh node center
+18:42:09 | INFO: Blender create Mesh node glow
+18:42:09 | INFO: Blender create Mesh node leaf_01
+18:42:09 | INFO: Blender create Mesh node leaf_02
+18:42:09 | INFO: Blender create Mesh node petal_01
+18:42:09 | INFO: Blender create Mesh node petal_02
+18:42:09 | INFO: Blender create Mesh node petal_03
+18:42:09 | INFO: Blender create Mesh node petal_04
+18:42:09 | INFO: Blender create Mesh node petal_05
+18:42:09 | INFO: Blender create Mesh node petal_06
+18:42:09 | INFO: Blender create Mesh node petal_07
+18:42:09 | INFO: Blender create Mesh node petal_08
+18:42:09 | INFO: Blender create Mesh node stem
+18:42:09 | INFO: glTF import finished in 0.04s
+[withered lod 1] tris(json)=142 tris(reimport)=142 bytes=101192 glow=True budget=True
+[withered lod 1] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[withered lod 1] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+======================================================================
+[withered lod 2] build + export（withered（断签枯萎：低饱和暗色 + 茎下垂 + 花瓣闭合））
+18:42:09 | INFO: Starting glTF 2.0 export
+18:42:09 | INFO: Extracting primitive: center
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: glow
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: leaf_01
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: leaf_02
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_01
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_02
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_03
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_04
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_05
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_06
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_07
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: petal_08
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | INFO: Extracting primitive: stem
+18:42:09 | INFO: Primitives created: 1
+18:42:09 | WARNING: Strip 'idle' on track 'idle' has no action slot assigned, and will be ignored.
+18:42:09 | WARNING: Strip 'withered' on track 'withered' has no action slot assigned, and will be ignored.
+18:42:10 | INFO: Finished glTF 2.0 export in 0.48593711853027344 s
+
+[export] E:\code\huawei\GardenOfDays\entry\src\main\resources\rawfile\models\flower_placeholder_withered_lod2.glb (99636 bytes)
+18:42:10 | INFO: Data are loaded, start creating Blender stuff
+18:42:10 | INFO: Blender create Mesh node center
+18:42:10 | INFO: Blender create Mesh node glow
+18:42:10 | INFO: Blender create Mesh node leaf_01
+18:42:10 | INFO: Blender create Mesh node leaf_02
+18:42:10 | INFO: Blender create Mesh node petal_01
+18:42:10 | INFO: Blender create Mesh node petal_02
+18:42:10 | INFO: Blender create Mesh node petal_03
+18:42:10 | INFO: Blender create Mesh node petal_04
+18:42:10 | INFO: Blender create Mesh node petal_05
+18:42:10 | INFO: Blender create Mesh node petal_06
+18:42:10 | INFO: Blender create Mesh node petal_07
+18:42:10 | INFO: Blender create Mesh node petal_08
+18:42:10 | INFO: Blender create Mesh node stem
+18:42:10 | INFO: glTF import finished in 0.05s
+[withered lod 2] tris(json)=56 tris(reimport)=56 bytes=99636 glow=True budget=True
+[withered lod 2] clips=[('grow', 4), ('idle', 3), ('withered', 1)]
+[withered lod 2] reimport actions=['grow', 'idle', 'withered'] nodes=14 extensions=[]
+[report] E:\code\huawei\GardenOfDays\docs\evidence\M3\blender\validation.json
+DONE
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

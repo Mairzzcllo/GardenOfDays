@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addDays,
   assertDayKey,
   compareDayKey,
+  daysBetweenDayKeys,
   isFutureDay,
+  nextDayKey,
+  prevDayKey,
   toDayKey
 } from '../../entry/src/main/ets/domain/dateKey';
 
@@ -131,5 +135,63 @@ describe('isFutureDay', () => {
   it('非法日期键抛错', () => {
     expect(() => isFutureDay('2024-02-30', now)).toThrow(/Invalid dayKey/);
     expect(() => isFutureDay('tomorrow', now)).toThrow(/Invalid dayKey/);
+  });
+});
+
+describe('addDays / nextDayKey / prevDayKey', () => {
+  it('按自然日推进，跨月/跨年/闰年正确', () => {
+    expect(addDays('2024-01-31', 1)).toBe('2024-02-01');
+    expect(addDays('2024-02-28', 1)).toBe('2024-02-29');
+    expect(addDays('2023-02-28', 1)).toBe('2023-03-01');
+    expect(addDays('2024-12-31', 1)).toBe('2025-01-01');
+    expect(addDays('2024-01-01', -1)).toBe('2023-12-31');
+    expect(addDays('2024-03-01', -1)).toBe('2024-02-29');
+  });
+
+  it('0 与多日偏移', () => {
+    expect(addDays('2024-05-06', 0)).toBe('2024-05-06');
+    expect(addDays('2024-05-06', 365)).toBe('2025-05-06');
+    expect(addDays('2024-05-06', -365)).toBe('2023-05-07');
+  });
+
+  it('next/prev 互为逆操作', () => {
+    expect(nextDayKey('2024-02-29')).toBe('2024-03-01');
+    expect(prevDayKey('2024-03-01')).toBe('2024-02-29');
+    expect(prevDayKey(nextDayKey('2024-12-31'))).toBe('2024-12-31');
+  });
+
+  it('非法键或非整数偏移抛错', () => {
+    expect(() => addDays('2024-02-30', 1)).toThrow(/Invalid dayKey/);
+    expect(() => addDays('tomorrow', 1)).toThrow(/Invalid dayKey/);
+    expect(() => addDays('2024-01-01', 1.5)).toThrow(RangeError);
+    expect(() => addDays('2024-01-01', Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe('daysBetweenDayKeys', () => {
+  it('同日 0，相邻 1，顺序颠倒为负', () => {
+    expect(daysBetweenDayKeys('2024-03-30', '2024-03-30')).toBe(0);
+    expect(daysBetweenDayKeys('2024-03-30', '2024-03-31')).toBe(1);
+    expect(daysBetweenDayKeys('2024-03-31', '2024-03-30')).toBe(-1);
+  });
+
+  it('跨月/跨年/闰年按自然日计算', () => {
+    expect(daysBetweenDayKeys('2024-03-30', '2024-04-02')).toBe(3);
+    expect(daysBetweenDayKeys('2024-02-28', '2024-03-01')).toBe(2);
+    expect(daysBetweenDayKeys('2023-02-28', '2023-03-01')).toBe(1);
+    expect(daysBetweenDayKeys('2024-12-31', '2025-01-01')).toBe(1);
+    expect(daysBetweenDayKeys('2024-01-01', '2025-01-01')).toBe(366);
+    expect(daysBetweenDayKeys('2023-01-01', '2024-01-01')).toBe(365);
+  });
+
+  it('与 addDays 一致', () => {
+    for (let n = -30; n <= 30; n += 7) {
+      expect(daysBetweenDayKeys('2024-01-15', addDays('2024-01-15', n))).toBe(n);
+    }
+  });
+
+  it('非法键抛错', () => {
+    expect(() => daysBetweenDayKeys('2024-02-30', '2024-03-01')).toThrow(/Invalid dayKey/);
+    expect(() => daysBetweenDayKeys('2024-03-01', 'nope')).toThrow(/Invalid dayKey/);
   });
 });

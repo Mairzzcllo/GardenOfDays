@@ -1,0 +1,906 @@
+// M4 种花页：四模式创建（每日唯一）+ 今日已种花 + 进度推进 + 备注编辑。
+// 只读 Repository 接口；写盘只经 planPlantSubmit / planNoteEdit 的计划结果。
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { AppButton, ButtonVariant } from '../../components/AppButton';
+import { EmptyState } from '../../components/EmptyState';
+import { DataService } from '../../core/DataService';
+import { DialogManager, DialogOptions } from '../../core/DialogManager';
+import { NavigationController } from '../../core/NavigationController';
+import { RouteName } from '../../core/RouteTable';
+import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
+import { ThemeColor, ThemeDuration, ThemeFont, ThemeRadius, ThemeSpace } from '../../core/Theme';
+import {
+  CatalogEntry,
+  DailyTask,
+  DayMode,
+  DayRecord,
+  DayStatus,
+  DEFAULT_MOOD_PALETTE,
+  Habit,
+  LIST_MAX_COUNT,
+  MoodOption,
+  NOTE_MAX_LENGTH,
+  Settings,
+  Wallet,
+  createDefaultSettings
+} from '../../data/Dto';
+import { FlowerContentDef, flowerContentOf } from '../../data/FlowerDefs';
+import { IDataRepository } from '../../data/RepositoryPort';
+import { toDayKey } from '../../domain/dateKey';
+import { PlantError } from '../../domain/planting';
+import { normalizeNote } from '../../domain/text';
+import { GrowRequest } from '../shell/pure/growRequest';
+import {
+  colorIdForPlant,
+  flowerIdForMode,
+  PLANT_COLOR_DEFAULT,
+  PlantContext,
+  PlantSubmitPlan,
+  planNoteEdit,
+  planPlantSubmit
+} from './pure/plantFlow';
+import {
+  PlantCheckItem,
+  PlantCheckRow,
+  PlantExistingCard,
+  PlantMoodRow,
+  PlantSectionLabel,
+  PlantStageMark,
+  plantModeLabel,
+  plantStatusLabel
+} from './PlantWidgets';
+
+const DOMAIN: number = 0x0000;
+const TAG: string = 'GOD';
+const DIALOG_TOKEN: string = 'plant';
+
+const TEXT_TITLE: string = '今日种花';
+const TEXT_BACK: string = '返回';
+const TEXT_PLANT: string = '今日种花';
+const TEXT_UPDATE: string = '更新进度';
+const TEXT_SAVE_NOTE: string = '保存';
+const TEXT_NOTE_SECTION: string = '备注';
+const TEXT_NOTE_HINT: string = '备注改动需要点「保存」';
+const NOTE_PLACEHOLDER: string = '写一句今天的话（可选）';
+const TEXT_RECORDED: string = '已记录';
+const TEXT_NOTE_SAVED: string = '已保存';
+const TEXT_NOTE_UNCHANGED: string = '备注未变化';
+const TEXT_SAVE_FAILED: string = '保存失败，请重试';
+const TEXT_NO_PROGRESS: string = '至少完成 1 项才能种花';
+const TEXT_EMPTY_SNAPSHOT: string = '请先在设置中添加习惯/任务';
+const TEXT_STALE_DAY: string = '日期已变化，请返回重试';
+const TEXT_CHECKIN_HINT: string = '点下方按钮，种下今天的一朵花。';
+const TEXT_ADD_FIRST: string = '先添加 1 项配置，再回来种花';
+const TEXT_GOTO_SETTINGS: string = '去设置';
+const TEXT_EMPTY_HABIT: string = '还没有启用的习惯';
+const TEXT_EMPTY_TASK: string = '还没有启用的任务';
+const TEXT_REMOVED_HABIT: string = '已移除的习惯';
+const TEXT_REMOVED_TASK: string = '已移除的任务';
+const TEXT_HABIT_SECTION: string = '选择今日完成的习惯';
+const TEXT_TASK_SECTION: string = '选择今日完成的任务';
+const TEXT_MOOD_SECTION: string = '今天的心情';
+const DIALOG_TITLE: string = '提示';
+const DIALOG_CONFIRM: string = '好';
+
+function copyIds(ids: string[]): string[] {
+  const out: string[] = [];
+  for (const id of ids) {
+    out.push(id);
+  }
+  return out;
+}
+
+function containsId(ids: string[], id: string): boolean {
+  return ids.indexOf(id) >= 0;
+}
+
+function removeId(ids: string[], id: string): string[] {
+  const out: string[] = [];
+  for (const item of ids) {
+    if (item !== id) {
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+/**
+ * 种花页：按 settings.currentMode 创建当日花；已有记录时锁定模式，
+ * 只允许推进快照进度与编辑备注，绝不创建第二朵。
+ */
+@Component
+export struct PlantPage {
+  @State settings: Settings = createDefaultSettings();
+  @State existing: DayRecord | null = null;
+  @State completedIds: string[] = [];
+  @State moodId: string = '';
+  @State note: string = '';
+  @State fertilizer: number = 0;
+  @State busy: boolean = false;
+  @State hint: string = '';
+  @State insets: SafeAreaInsets = new SafeAreaInsets();
+
+  onGrowRequest: (request: GrowRequest) => void = (_request: GrowRequest): void => {
+  };
+
+  private readonly dialog: DialogManager = DialogManager.getInstance();
+  private readonly nav: NavigationController = NavigationController.getInstance();
+  private noticeSeq: number = 0;
+
+  aboutToAppear(): void {
+    this.dialog.attach(this.getUIContext(), DIALOG_TOKEN);
+    this.measureSafeArea();
+    this.loadAll(true);
+    hilog.info(DOMAIN, TAG, '[GOD] plant page attach token=%{public}s', DIALOG_TOKEN);
+  }
+
+  aboutToDisappear(): void {
+    // 页面销毁时不得留下无主弹窗（与花园/探针页同一收口）。
+    this.dialog.dismissAll();
+    this.dialog.detach(DIALOG_TOKEN);
+    hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] plant page unmount');
+  }
+
+  private async measureSafeArea(): Promise<void> {
+    this.insets = await SafeArea.measure(this.getUIContext());
+  }
+
+  // ---------------------------------------------------------------- 数据读取
+
+  private loadAll(initial: boolean): void {
+    const repo: IDataRepository | null = DataService.getRepository();
+    if (repo === null) {
+      this.hint = TEXT_SAVE_FAILED;
+      hilog.warn(DOMAIN, TAG, '%{public}s', '[GOD] plant load skipped, repository missing');
+      return;
+    }
+    this.settings = repo.getSettings();
+    this.fertilizer = repo.getWallet().fertilizer;
+    const todayKey: string = toDayKey(new Date());
+    const loaded: DayRecord | null = repo.getDay(todayKey);
+    const previousIdentity: string = this.existingIdentity();
+    this.existing = loaded;
+    if (initial || previousIdentity !== this.existingIdentity()) {
+      this.resetInputs();
+    }
+    hilog.info(DOMAIN, TAG,
+      '[GOD] plant load day=%{public}s mode=%{public}s existing=%{public}s records=%{public}d catalog=%{public}d',
+      todayKey, this.settings.currentMode, `${loaded !== null}`, repo.listDays().length,
+      repo.getCatalog().length);
+  }
+
+  private existingIdentity(): string {
+    const existing: DayRecord | null = this.existing;
+    if (existing === null) {
+      return '';
+    }
+    return `${existing.dateKey}:${existing.createdAt}:${existing.mode}`;
+  }
+
+  /** 初始化/换日时按既有记录重置输入；同一条记录返回页面时保留用户草稿。 */
+  private resetInputs(): void {
+    const existing: DayRecord | null = this.existing;
+    if (existing === null) {
+      this.completedIds = [];
+      this.moodId = this.firstMoodId();
+      this.note = '';
+      return;
+    }
+    this.completedIds = copyIds(existing.completedIds);
+    this.moodId = existing.moodId === null ? this.firstMoodId() : existing.moodId;
+    this.note = existing.note;
+  }
+
+  private palette(): MoodOption[] {
+    return this.settings.moodPalette.length > 0 ? this.settings.moodPalette : DEFAULT_MOOD_PALETTE;
+  }
+
+  private firstMoodId(): string {
+    const palette: MoodOption[] = this.palette();
+    return palette.length > 0 ? palette[0].id : DEFAULT_MOOD_PALETTE[0].id;
+  }
+
+  // ---------------------------------------------------------------- 展示派生
+
+  private formMode(): DayMode {
+    const existing: DayRecord | null = this.existing;
+    return existing === null ? this.settings.currentMode : existing.mode;
+  }
+
+  private isProgressMode(): boolean {
+    const existing: DayRecord | null = this.existing;
+    if (existing === null) {
+      return false;
+    }
+    return existing.mode === 'habit' || existing.mode === 'task';
+  }
+
+  private recordFlowerName(): string {
+    const existing: DayRecord | null = this.existing;
+    return existing === null ? '' : flowerContentOf(existing.flowerId).name;
+  }
+
+  private recordFlowerMeaning(): string {
+    const existing: DayRecord | null = this.existing;
+    return existing === null ? '' : flowerContentOf(existing.flowerId).meaning;
+  }
+
+  private recordModeLabel(): string {
+    return plantModeLabel(this.formMode());
+  }
+
+  private recordStage(): number {
+    const existing: DayRecord | null = this.existing;
+    return existing === null ? 0 : existing.stage;
+  }
+
+  private recordStatus(): DayStatus {
+    const existing: DayRecord | null = this.existing;
+    return existing === null ? 'growing' : existing.status;
+  }
+
+  private recordStatusLabel(): string {
+    return plantStatusLabel(this.recordStatus());
+  }
+
+  private recordColorId(): string {
+    const existing: DayRecord | null = this.existing;
+    return existing === null ? PLANT_COLOR_DEFAULT : existing.colorId;
+  }
+
+  private recordNote(): string {
+    const existing: DayRecord | null = this.existing;
+    return existing === null ? '' : existing.note;
+  }
+
+  private recordProgressText(): string {
+    const existing: DayRecord | null = this.existing;
+    if (existing === null) {
+      return '';
+    }
+    if (existing.mode !== 'habit' && existing.mode !== 'task') {
+      return '';
+    }
+    return `${existing.completedIds.length}/${existing.totalCount}`;
+  }
+
+  private progressTotal(): number {
+    const existing: DayRecord | null = this.existing;
+    return existing === null ? 0 : existing.totalCount;
+  }
+
+  private progressSectionTitle(): string {
+    return this.formMode() === 'habit' ? TEXT_HABIT_SECTION : TEXT_TASK_SECTION;
+  }
+
+  private creationFlower(): FlowerContentDef {
+    return flowerContentOf(flowerIdForMode(this.settings.currentMode));
+  }
+
+  private creationTitle(): string {
+    const flower: FlowerContentDef = this.creationFlower();
+    return `${flower.name} · ${flower.meaning}`;
+  }
+
+  private creationSubtitle(): string {
+    const mode: DayMode = this.settings.currentMode;
+    if (mode === 'habit') {
+      return '勾选今天完成的习惯，种子会按进度长大。';
+    }
+    if (mode === 'task') {
+      return '勾选今天完成的任务，种子会按进度长大。';
+    }
+    if (mode === 'mood') {
+      return '选一种心情，开出属于它的颜色。';
+    }
+    return TEXT_CHECKIN_HINT;
+  }
+
+  private creationMoodId(): string | null {
+    if (this.settings.currentMode !== 'mood') {
+      return null;
+    }
+    return this.moodId.length > 0 ? this.moodId : null;
+  }
+
+  private creationColorId(): string {
+    return colorIdForPlant(this.settings.currentMode, this.settings, this.completedIds,
+      this.creationMoodId());
+  }
+
+  private creationSectionTitle(): string {
+    return this.settings.currentMode === 'habit' ? TEXT_HABIT_SECTION : TEXT_TASK_SECTION;
+  }
+
+  private creationEmptyTitle(): string {
+    return this.settings.currentMode === 'habit' ? TEXT_EMPTY_HABIT : TEXT_EMPTY_TASK;
+  }
+
+  private isCompleted(id: string): boolean {
+    return containsId(this.completedIds, id);
+  }
+
+  /** 当前可见条目里的完成数：避免设置变更后出现 5/4 这类越界读数。 */
+  private selectedCount(items: PlantCheckItem[]): number {
+    let count: number = 0;
+    for (const item of items) {
+      if (this.isCompleted(item.id)) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  private isLockedCompleted(id: string): boolean {
+    const existing: DayRecord | null = this.existing;
+    if (existing === null || !this.isCompleted(id)) {
+      return false;
+    }
+    return containsId(existing.completedIds, id);
+  }
+
+  // ---------------------------------------------------------------- 条目快照
+
+  /** 创建态：当前模式启用项按 order 升序，最多 LIST_MAX_COUNT 项。 */
+  private creationItems(): PlantCheckItem[] {
+    const items: PlantCheckItem[] = [];
+    const mode: DayMode = this.settings.currentMode;
+    if (mode === 'habit') {
+      const habits: Habit[] = [];
+      for (const habit of this.settings.habits) {
+        habits.push(habit);
+      }
+      habits.sort((a: Habit, b: Habit): number => a.order - b.order);
+      for (const habit of habits) {
+        if (!habit.enabled) {
+          continue;
+        }
+        if (items.length >= LIST_MAX_COUNT) {
+          break;
+        }
+        items.push(new PlantCheckItem(habit.id, habit.name, habit.colorId));
+      }
+      return items;
+    }
+    if (mode === 'task') {
+      const tasks: DailyTask[] = [];
+      for (const task of this.settings.tasks) {
+        tasks.push(task);
+      }
+      tasks.sort((a: DailyTask, b: DailyTask): number => a.order - b.order);
+      for (const task of tasks) {
+        if (!task.enabled) {
+          continue;
+        }
+        if (items.length >= LIST_MAX_COUNT) {
+          break;
+        }
+        items.push(new PlantCheckItem(task.id, task.name, task.colorId));
+      }
+    }
+    return items;
+  }
+
+  /** 既有记录：展示其锁定快照，不再读当前设置中的启用项。 */
+  private progressItems(): PlantCheckItem[] {
+    const existing: DayRecord | null = this.existing;
+    if (existing === null) {
+      return [];
+    }
+    const ids: string[] = existing.mode === 'habit' ? existing.habitIds : existing.taskIds;
+    const items: PlantCheckItem[] = [];
+    for (const id of ids) {
+      items.push(this.checkItemForId(existing.mode, id));
+    }
+    return items;
+  }
+
+  private checkItemForId(mode: DayMode, id: string): PlantCheckItem {
+    if (mode === 'habit') {
+      for (const habit of this.settings.habits) {
+        if (habit.id === id) {
+          return new PlantCheckItem(id, habit.name, habit.colorId);
+        }
+      }
+      return new PlantCheckItem(id, TEXT_REMOVED_HABIT, PLANT_COLOR_DEFAULT);
+    }
+    for (const task of this.settings.tasks) {
+      if (task.id === id) {
+        return new PlantCheckItem(id, task.name, task.colorId);
+      }
+    }
+    return new PlantCheckItem(id, TEXT_REMOVED_TASK, PLANT_COLOR_DEFAULT);
+  }
+
+  // ---------------------------------------------------------------- 交互
+
+  private toggleItem(id: string): void {
+    if (this.busy) {
+      return;
+    }
+    // 既有记录的完成集只增不减（domain/planting.advanceDay 取并集）。
+    if (this.isLockedCompleted(id)) {
+      return;
+    }
+    if (this.isCompleted(id)) {
+      this.completedIds = removeId(this.completedIds, id);
+      return;
+    }
+    const next: string[] = copyIds(this.completedIds);
+    next.push(id);
+    this.completedIds = next;
+    hilog.info(DOMAIN, TAG, '[GOD] plant pick id=%{public}s count=%{public}d', id, next.length);
+  }
+
+  private canSubmit(): boolean {
+    if (this.busy || this.existing !== null) {
+      return false;
+    }
+    const mode: DayMode = this.settings.currentMode;
+    if (mode === 'checkin' || mode === 'mood') {
+      return true;
+    }
+    return this.selectedCount(this.creationItems()) > 0;
+  }
+
+  private hasNewCompletion(): boolean {
+    const existing: DayRecord | null = this.existing;
+    if (existing === null) {
+      return false;
+    }
+    for (const id of this.completedIds) {
+      if (!containsId(existing.completedIds, id)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private canUpdateProgress(): boolean {
+    if (this.busy || this.existing === null) {
+      return false;
+    }
+    return this.completedIds.length > 0 && this.hasNewCompletion();
+  }
+
+  private noteChanged(): boolean {
+    const existing: DayRecord | null = this.existing;
+    if (existing === null) {
+      return false;
+    }
+    return normalizeNote(this.note) !== existing.note;
+  }
+
+  private goBack(): void {
+    hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] plant back to previous');
+    this.nav.pop();
+  }
+
+  private openSettings(): void {
+    hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] plant go settings');
+    this.nav.push(RouteName.SETTINGS);
+  }
+
+  private showNotice(message: string): void {
+    this.noticeSeq += 1;
+    const options: DialogOptions = new DialogOptions();
+    options.key = `plant-notice-${this.noticeSeq}-${Date.now()}`;
+    options.title = DIALOG_TITLE;
+    options.message = message;
+    options.primaryText = DIALOG_CONFIRM;
+    options.hasSecondary = false;
+    options.dismissOnMask = true;
+    this.dialog.show(options);
+  }
+
+  private describeError(err: Error): string {
+    const code: string = err instanceof PlantError ? err.code : '';
+    if (code === 'no-progress') {
+      return TEXT_NO_PROGRESS;
+    }
+    if (code === 'empty-snapshot') {
+      return TEXT_EMPTY_SNAPSHOT;
+    }
+    if (code === 'stale-day') {
+      return TEXT_STALE_DAY;
+    }
+    return TEXT_SAVE_FAILED;
+  }
+
+  // ---------------------------------------------------------------- 提交
+
+  private async submit(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
+    const repo: IDataRepository | null = DataService.getRepository();
+    if (repo === null) {
+      this.hint = TEXT_SAVE_FAILED;
+      this.showNotice(TEXT_SAVE_FAILED);
+      return;
+    }
+    this.busy = true;
+    this.hint = '';
+    const nowMs: number = Date.now();
+    const todayKey: string = toDayKey(new Date(nowMs));
+    hilog.info(DOMAIN, TAG,
+      '[GOD] plant submit start day=%{public}s mode=%{public}s existing=%{public}s',
+      todayKey, this.formMode(), `${this.existing !== null}`);
+    try {
+      const ctx: PlantContext = {
+        settings: this.settings,
+        existing: this.existing,
+        completedIds: copyIds(this.completedIds),
+        moodId: this.creationMoodId(),
+        note: this.note,
+        nowMs: nowMs
+      };      const wallet: Wallet = repo.getWallet();
+      const catalog: CatalogEntry[] = repo.getCatalog();
+      const records: DayRecord[] = repo.listDays();
+      const plan: PlantSubmitPlan = planPlantSubmit(ctx, wallet, catalog, records);
+
+      if (plan.nextWallet !== null) {
+        await repo.saveWallet(plan.nextWallet);
+      }
+      if (plan.catalog !== null) {
+        await repo.saveCatalog(plan.catalog);
+      }
+      const wroteRecord: boolean = plan.result.created || plan.result.changed;
+      if (wroteRecord) {
+        await repo.saveDay(plan.result.record);
+      }
+      // 立即落盘：写盘失败时 Repository 回滚内存，页面不能继续播生长。
+      await repo.flush();
+      if (wroteRecord) {
+        const saved: DayRecord = plan.result.record;
+        this.existing = saved;
+        this.completedIds = copyIds(saved.completedIds);
+        this.note = saved.note;
+        if (saved.moodId !== null) {
+          this.moodId = saved.moodId;
+        }
+      }
+      this.fertilizer = repo.getWallet().fertilizer;
+      this.busy = false;
+      hilog.info(DOMAIN, TAG,
+        '[GOD] plant submit ok day=%{public}s stage=%{public}d status=%{public}s grow=%{public}s',
+        plan.result.record.dateKey, plan.result.record.stage, plan.result.record.status,
+        plan.grow === null ? 'none' : plan.grow.mode);
+      if (plan.grow !== null) {
+        this.onGrowRequest(plan.grow);
+        return;
+      }
+      this.hint = TEXT_RECORDED;
+      this.showNotice(TEXT_RECORDED);
+    } catch (err) {
+      this.busy = false;
+      const message: string = this.describeError(err as Error);
+      hilog.error(DOMAIN, TAG, '[GOD] plant submit failed: %{public}s', (err as Error).message);
+      this.loadAll(false);
+      this.hint = message;
+      this.showNotice(message);
+    }
+  }
+
+  private async saveNote(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
+    const existing: DayRecord | null = this.existing;
+    const repo: IDataRepository | null = DataService.getRepository();
+    if (existing === null || repo === null) {
+      this.hint = TEXT_SAVE_FAILED;
+      this.showNotice(TEXT_SAVE_FAILED);
+      return;
+    }
+    const next: DayRecord | null = planNoteEdit(existing, this.note, Date.now());
+    if (next === null) {
+      this.hint = TEXT_NOTE_UNCHANGED;
+      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] plant note unchanged, skip write');
+      return;
+    }
+    this.busy = true;
+    try {
+      await repo.saveDay(next);
+      await repo.flush();
+      this.existing = next;
+      this.note = next.note;
+      this.hint = '';
+      this.busy = false;
+      hilog.info(DOMAIN, TAG, '[GOD] plant note saved day=%{public}s', next.dateKey);
+      this.showNotice(TEXT_NOTE_SAVED);
+    } catch (err) {
+      this.busy = false;
+      hilog.error(DOMAIN, TAG, '[GOD] plant note save failed: %{public}s', (err as Error).message);
+      this.hint = TEXT_SAVE_FAILED;
+      this.showNotice(TEXT_SAVE_FAILED);
+    }
+  }
+
+  private handleBack(): boolean {
+    if (this.dialog.isOpen()) {
+      this.dialog.dismissTop('返回键');
+      return true;
+    }
+    this.nav.pop();
+    return true;
+  }
+
+  // ---------------------------------------------------------------- 布局
+
+  build() {
+    NavDestination() {
+      Column() {
+        Row({ space: ThemeSpace.LG }) {
+          AppButton({
+            label: TEXT_BACK,
+            compact: true,
+            variant: ButtonVariant.GHOST,
+            onTap: (): void => {
+              this.goBack();
+            }
+          })
+          Text(TEXT_TITLE)
+            .fontSize(ThemeFont.TITLE)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(ThemeColor.TEXT_PRIMARY)
+            .layoutWeight(1)
+          Text(`花肥 ${this.fertilizer}`)
+            .fontSize(ThemeFont.MICRO)
+            .fontColor(ThemeColor.TEXT_TERTIARY)
+        }
+        .width('100%')
+        .padding({ left: ThemeSpace.PAGE, right: ThemeSpace.PAGE, top: ThemeSpace.LG })
+
+        Scroll() {
+          Column({ space: ThemeSpace.SECTION }) {
+            Text(`当前模式 · ${plantModeLabel(this.formMode())}`)
+              .fontSize(ThemeFont.CAPTION)
+              .fontColor(ThemeColor.TEXT_MUTED)
+              .width('100%')
+
+            if (this.existing === null) {
+              Column({ space: ThemeSpace.MD }) {
+                Row({ space: ThemeSpace.LG }) {
+                  PlantStageMark({ stage: 0, colorId: this.creationColorId() })
+                  Column({ space: ThemeSpace.XS }) {
+                    Text(this.creationTitle())
+                      .fontSize(ThemeFont.BODY)
+                      .fontColor(ThemeColor.TEXT_PRIMARY)
+                      .width('100%')
+                    Text(this.creationSubtitle())
+                      .fontSize(ThemeFont.CAPTION)
+                      .fontColor(ThemeColor.TEXT_MUTED)
+                      .width('100%')
+                  }
+                  .layoutWeight(1)
+                  .alignItems(HorizontalAlign.Start)
+                }
+                .width('100%')
+              }
+              .width('100%')
+              .padding(ThemeSpace.SECTION)
+              .backgroundColor(ThemeColor.BG_SURFACE)
+              .borderRadius(ThemeRadius.MD)
+              .border({ width: 1, color: ThemeColor.BORDER })
+            } else {
+              PlantExistingCard({
+                flowerName: this.recordFlowerName(),
+                flowerMeaning: this.recordFlowerMeaning(),
+                modeLabel: this.recordModeLabel(),
+                stage: this.recordStage(),
+                statusLabel: this.recordStatusLabel(),
+                colorId: this.recordColorId(),
+                progressText: this.recordProgressText(),
+                note: this.recordNote()
+              })
+            }
+
+            if (this.existing !== null && this.formMode() !== this.settings.currentMode) {
+              // 设置里的模式切换只影响之后创建的花，今日花保持种下时的模式。
+              Text(`今日已按「${plantModeLabel(this.formMode())}」种下，设置改动从明天生效`)
+                .fontSize(ThemeFont.MICRO)
+                .fontColor(ThemeColor.TEXT_FAINT)
+                .width('100%')
+            }
+
+            if (this.existing === null) {
+              if (this.settings.currentMode === 'habit' || this.settings.currentMode === 'task') {
+                if (this.creationItems().length === 0) {
+                  EmptyState({
+                    title: this.creationEmptyTitle(),
+                    description: TEXT_ADD_FIRST,
+                    actionLabel: TEXT_GOTO_SETTINGS,
+                    onAction: (): void => {
+                      this.openSettings();
+                    }
+                  })
+                } else {
+                  PlantSectionLabel({
+                    text: this.creationSectionTitle(),
+                    hint: `${this.selectedCount(this.creationItems())}/${this.creationItems().length}`
+                  })
+                  Column({ space: ThemeSpace.SM }) {
+                    ForEach(this.creationItems(), (item: PlantCheckItem) => {
+                      PlantCheckRow({
+                        title: item.name,
+                        colorId: item.colorId,
+                        selected: this.isCompleted(item.id),
+                        onToggle: (): void => {
+                          this.toggleItem(item.id);
+                        }
+                      })
+                    }, (item: PlantCheckItem) => `${item.id}:${this.isCompleted(item.id)}`)
+                  }
+                  .width('100%')
+                  if (this.selectedCount(this.creationItems()) === 0) {
+                    Text(TEXT_NO_PROGRESS)
+                      .fontSize(ThemeFont.MICRO)
+                      .fontColor(ThemeColor.TEXT_FAINT)
+                      .width('100%')
+                  }
+                }
+              } else if (this.settings.currentMode === 'mood') {
+                PlantSectionLabel({ text: TEXT_MOOD_SECTION })
+                Column({ space: ThemeSpace.SM }) {
+                  ForEach(this.palette(), (mood: MoodOption) => {
+                    PlantMoodRow({
+                      title: mood.name,
+                      colorId: mood.colorId,
+                      selected: this.moodId === mood.id,
+                      onSelect: (): void => {
+                        this.moodId = mood.id;
+                      }
+                    })
+                  }, (mood: MoodOption) => `${mood.id}:${this.moodId === mood.id}`)
+                }
+                .width('100%')
+                PlantSectionLabel({ text: TEXT_NOTE_SECTION })
+                TextInput({ text: this.note, placeholder: NOTE_PLACEHOLDER })
+                  .maxLength(NOTE_MAX_LENGTH)
+                  .height(42)
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.TEXT_PRIMARY)
+                  .caretColor(ThemeColor.ACCENT)
+                  .placeholderColor(ThemeColor.TEXT_DIM)
+                  .backgroundColor(ThemeColor.BG_CONTROL)
+                  .borderRadius(ThemeRadius.MD)
+                  .padding({ left: ThemeSpace.XL, right: ThemeSpace.XL })
+                  .onChange((value: string): void => {
+                    this.note = value;
+                  })
+              } else {
+                Text(TEXT_CHECKIN_HINT)
+                  .fontSize(ThemeFont.CAPTION)
+                  .fontColor(ThemeColor.TEXT_MUTED)
+                  .width('100%')
+              }
+
+              AppButton({
+                label: TEXT_PLANT,
+                isEnabled: this.canSubmit(),
+                onTap: (): void => {
+                  this.submit();
+                }
+              })
+                .width('100%')
+            } else {
+              if (this.isProgressMode()) {
+                PlantSectionLabel({
+                  text: this.progressSectionTitle(),
+                  hint: `${this.completedIds.length}/${this.progressTotal()}`
+                })
+                Column({ space: ThemeSpace.SM }) {
+                  ForEach(this.progressItems(), (item: PlantCheckItem) => {
+                    PlantCheckRow({
+                      title: item.name,
+                      colorId: item.colorId,
+                      selected: this.isCompleted(item.id),
+                      locked: this.isLockedCompleted(item.id),
+                      onToggle: (): void => {
+                        this.toggleItem(item.id);
+                      }
+                    })
+                  }, (item: PlantCheckItem) => `${item.id}:${this.isCompleted(item.id)}`)
+                }
+                .width('100%')
+                AppButton({
+                  label: TEXT_UPDATE,
+                  isEnabled: this.canUpdateProgress(),
+                  onTap: (): void => {
+                    this.submit();
+                  }
+                })
+                  .width('100%')
+              }
+
+              PlantSectionLabel({ text: TEXT_NOTE_SECTION })
+              Row({ space: ThemeSpace.LG }) {
+                TextInput({ text: this.note, placeholder: NOTE_PLACEHOLDER })
+                  .maxLength(NOTE_MAX_LENGTH)
+                  .height(42)
+                  .layoutWeight(1)
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.TEXT_PRIMARY)
+                  .caretColor(ThemeColor.ACCENT)
+                  .placeholderColor(ThemeColor.TEXT_DIM)
+                  .backgroundColor(ThemeColor.BG_CONTROL)
+                  .borderRadius(ThemeRadius.MD)
+                  .padding({ left: ThemeSpace.XL, right: ThemeSpace.XL })
+                  .onChange((value: string): void => {
+                    this.note = value;
+                  })
+                AppButton({
+                  label: TEXT_SAVE_NOTE,
+                  compact: true,
+                  isEnabled: this.noteChanged() && !this.busy,
+                  onTap: (): void => {
+                    this.saveNote();
+                  }
+                })
+                  .width(76)
+              }
+              .width('100%')
+              .alignItems(VerticalAlign.Center)
+              if (this.noteChanged()) {
+                Text(TEXT_NOTE_HINT)
+                  .fontSize(ThemeFont.MICRO)
+                  .fontColor(ThemeColor.TEXT_FAINT)
+                  .width('100%')
+              }
+            }
+
+            if (this.hint.length > 0) {
+              Text(this.hint)
+                .fontSize(ThemeFont.CAPTION)
+                .fontColor(ThemeColor.TEXT_SECONDARY)
+                .width('100%')
+                .padding({
+                  left: ThemeSpace.XL,
+                  right: ThemeSpace.XL,
+                  top: ThemeSpace.LG,
+                  bottom: ThemeSpace.LG
+                })
+                .backgroundColor(ThemeColor.BG_SURFACE_ALT)
+                .borderRadius(ThemeRadius.SM)
+            }
+          }
+          .width('100%')
+          .padding({
+            left: ThemeSpace.PAGE,
+            right: ThemeSpace.PAGE,
+            top: ThemeSpace.XXL,
+            bottom: ThemeSpace.PAGE
+          })
+          .alignItems(HorizontalAlign.Start)
+        }
+        .layoutWeight(1)
+        .width('100%')
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+      }
+      .width('100%')
+      .height('100%')
+      .backgroundColor(ThemeColor.BG_ROOT)
+      .padding({ top: this.insets.top, bottom: this.insets.bottom })
+    }
+    .hideTitleBar(true)
+    .customTransition((_operation: NavigationOperation,
+      _isEnter: boolean): NavDestinationTransition[] => {
+      const effect: NavDestinationTransition = {
+        duration: ThemeDuration.NAV_TRANSITION_MS,
+        curve: Curve.EaseInOut,
+        delay: 0,
+        event: (): void => {
+        }
+      };
+      return [effect];
+    })
+    .onShown((): void => {
+      this.loadAll(false);
+    })
+    .onBackPressed((): boolean => {
+      return this.handleBack();
+    })
+  }
+}

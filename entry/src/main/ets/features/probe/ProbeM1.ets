@@ -13,6 +13,7 @@ import { DayRecord, Wallet, WalletEntry } from '../../data/Dto';
 import { toDayKey } from '../../domain/dateKey';
 import { FlowerVisual, Garden3D, GardenFlowerInput } from '../../three/Garden3D';
 import { createGarden3D } from '../../three/NoopGarden3D';
+import { runM2DomainSmoke } from './M2DomainSmoke';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -102,6 +103,7 @@ export struct ProbeM1 {
   @State fertilizer: number = 0;
   @State lastAction: string = '无';
   @State gardenText: string = '未加载';
+  @State m2Text: string = runM2DomainSmoke(new Date(2026, 10, 16, 9, 0, 0).getTime());
 
   private readonly nav: NavigationController = NavigationController.getInstance();
   private readonly dialog: DialogManager = DialogManager.getInstance();
@@ -437,6 +439,18 @@ export struct ProbeM1 {
                   } }).layoutWeight(1)
               }
               .width('100%')
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .padding(ThemeSpace.XXL)
+            .backgroundColor(ThemeColor.BG_SURFACE)
+            .borderRadius(ThemeRadius.MD)
+
+            Column({ space: ThemeSpace.MD }) {
+              SectionTitle({ text: '8 · M2 领域规则（纯函数）' })
+              InfoLine({ text: this.m2Text, color: ThemeColor.SUCCESS })
+              InfoLine({ text: '日期/每日唯一/阶段/连续天数/花肥/解锁/心情映射',
+                color: ThemeColor.TEXT_FAINT })
             }
             .width('100%')
             .alignItems(HorizontalAlign.Start)

@@ -15,6 +15,10 @@ const CLOSE_FALLBACK_MS: number = MASK_CLOSE_MS + 400;
 const CLOSE_RETRY_MS: number = 120;
 const BASE_LEVEL: number = 100;
 const MASK_COLOR: string = ThemeColor.MASK;
+const CALLBACK_NONE: string = '';
+const CALLBACK_CONFIRM: string = 'confirm';
+const CALLBACK_CANCEL: string = 'cancel';
+const DEFAULT_CONTEXT_TOKEN: string = 'default';
 
 /** 每次打开构建独立对象，避免并发多层的弹窗共享同一 TransitionEffect 实例。 */
 function contentTransition(): TransitionEffect {
@@ -40,6 +44,10 @@ export class DialogOptions {
   hasSecondary: boolean = true;
   dismissOnMask: boolean = true;
   allowNested: boolean = false;
+  /** 主按钮：弹窗完全关闭（已出栈且内容 dispose）后回调一次。 */
+  onConfirm: (() => void) | null = null;
+  /** 副按钮 / 返回键 / 遮罩：弹窗完全关闭后回调一次。 */
+  onCancel: (() => void) | null = null;
 }
 
 /**
@@ -84,13 +92,28 @@ class DialogEntry {
   readonly level: number;
   readonly options: DialogOptions;
   content: ComponentContent<DialogSpec> | null = null;
+  /** 打开该层时的 UIContext：关闭/重试始终用它，页面 detach 后仍能完成退场。 */
+  uiContext: UIContext | null = null;
   closing: boolean = false;
   closeRetries: number = 0;
+  /** 关闭完成后待执行的回调类型；空串表示不回调（打开失败 / 全部关闭 / 解绑）。 */
+  pendingCallback: string = CALLBACK_NONE;
 
   constructor(id: number, level: number, options: DialogOptions) {
     this.id = id;
     this.level = level;
     this.options = options;
+  }
+}
+
+/** token → UIContext 栈项；重复 attach 同 token 只保留栈顶一份。 */
+class AttachedContext {
+  readonly token: string;
+  readonly uiContext: UIContext;
+
+  constructor(token: string, uiContext: UIContext) {
+    this.token = token;
+    this.uiContext = uiContext;
   }
 }
 
@@ -100,37 +123,17 @@ struct DialogPanel {
 
   build() {
     Column({ space: ThemeSpace.XL }) {
-      Row({ space: ThemeSpace.LG }) {
-        Text(this.spec.title)
-          .fontSize(ThemeFont.HEADLINE)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(ThemeColor.TEXT_PRIMARY)
-          .layoutWeight(1)
-        Text(`L${this.spec.level}`)
-          .fontSize(ThemeFont.MICRO)
-          .fontColor(ThemeColor.ACCENT)
-          .padding({ left: ThemeSpace.MD, right: ThemeSpace.MD, top: ThemeSpace.XS, bottom: ThemeSpace.XS })
-          .border({ width: 1, color: ThemeColor.BORDER_ACCENT })
-          .borderRadius(ThemeRadius.SM)
-      }
-      .width('100%')
+      Text(this.spec.title)
+        .fontSize(ThemeFont.HEADLINE)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(ThemeColor.TEXT_PRIMARY)
+        .width('100%')
 
       Text(this.spec.message)
         .fontSize(ThemeFont.LABEL)
         .fontColor(ThemeColor.TEXT_SECONDARY)
         .width('100%')
         .lineHeight(19)
-
-      Text(this.spec.dismissOnMask ? 'dismissOnMask = true · 点击遮罩关闭' :
-        'dismissOnMask = false · 点击遮罩被拦截')
-        .fontSize(ThemeFont.MICRO)
-        .fontColor(this.spec.dismissOnMask ? ThemeColor.SUCCESS : ThemeColor.DANGER)
-        .width('100%')
-
-      Text('同一时刻仅最上层可交互；关闭顺序＝内容 → 遮罩')
-        .fontSize(ThemeFont.MICRO)
-        .fontColor(ThemeColor.TEXT_FAINT)
-        .width('100%')
 
       Row({ space: ThemeSpace.LG }) {
         if (this.spec.hasSecondary) {
@@ -195,15 +198,15 @@ const DIALOG_BUILDER: WrappedBuilder<[DialogSpec]> = wrapBuilder(buildDialogPane
  */
 export class DialogManager {
   private static sharedInstance: DialogManager | null = null;
-  private uiContext: UIContext | null = null;
+  private attached: AttachedContext[] = [];
   private entries: DialogEntry[] = [];
   private nextId: number = 1;
   private lastOpenKey: string = '';
   private lastOpenAtMs: number = 0;
   private stateListener: ((state: DialogState) => void) | null = null;
   private counters: DialogState = new DialogState();
-  private closeAllPending: boolean = false;
-  private detachPending: boolean = false;
+  /** 只关闭 dismissAll 调用时已存在的层；之后新开的弹窗不受影响。 */
+  private dismissAllPending: Map<number, boolean> = new Map<number, boolean>();
 
   static getInstance(): DialogManager {
     if (DialogManager.sharedInstance === null) {
@@ -212,23 +215,28 @@ export class DialogManager {
     return DialogManager.sharedInstance;
   }
 
-  attach(uiContext: UIContext): void {
-    this.uiContext = uiContext;
-    this.detachPending = false;
-    hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] dialog manager attached');
+  attach(uiContext: UIContext, token: string = DEFAULT_CONTEXT_TOKEN): void {
+    this.dropToken(token);
+    this.attached.push(new AttachedContext(token, uiContext));
+    hilog.info(DOMAIN, TAG, '[GOD] dialog manager attached token=%{public}s depth=%{public}d',
+      token, this.attached.length);
     this.emit();
   }
 
-  detach(): void {
-    if (this.entries.length > 0) {
-      // 还有内容未退场：先保留 UIContext 让关闭流程/重试能继续，全部清空后再解绑。
-      this.detachPending = true;
-      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] dialog manager detach deferred');
+  detach(token: string = DEFAULT_CONTEXT_TOKEN): void {
+    const index: number = this.indexOfToken(token);
+    if (index < 0) {
+      hilog.warn(DOMAIN, TAG, '[GOD] dialog detach ignored, unknown token: %{public}s', token);
       return;
     }
-    this.uiContext = null;
-    this.detachPending = false;
-    hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] dialog manager detached');
+    this.attached.splice(index, 1);
+    hilog.info(DOMAIN, TAG, '[GOD] dialog manager detached token=%{public}s depth=%{public}d',
+      token, this.attached.length);
+    // 所有页面解绑后不得留下无主弹窗：静默关闭（不触发 onConfirm/onCancel）。
+    if (this.attached.length === 0 && this.entries.length > 0) {
+      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] dialog manager closing orphans after detach');
+      this.dismissAll();
+    }
   }
 
   setStateListener(listener: ((state: DialogState) => void) | null): void {
@@ -248,7 +256,7 @@ export class DialogManager {
    * 打开一层弹窗。返回 false 表示被未注册 UIContext 或重复点击窗口拦下。
    */
   show(options: DialogOptions): boolean {
-    const ctx: UIContext | null = this.uiContext;
+    const ctx: UIContext | null = this.activeContext();
     if (ctx === null) {
       hilog.warn(DOMAIN, TAG, '%{public}s', '[GOD] dialog open ignored: ui context missing');
       this.pushEvent('未注册 UIContext');
@@ -280,10 +288,10 @@ export class DialogManager {
     spec.allowNested = options.allowNested;
     spec.dismissOnMask = options.dismissOnMask;
     spec.onPrimary = (): void => {
-      this.requestClose(entry.id, '确认');
+      this.requestClose(entry.id, '确认', CALLBACK_CONFIRM);
     };
     spec.onSecondary = (): void => {
-      this.requestClose(entry.id, '取消');
+      this.requestClose(entry.id, '取消', CALLBACK_CANCEL);
     };
     spec.onNested = (): void => {
       this.showNested(entry);
@@ -308,6 +316,7 @@ export class DialogManager {
     const content: ComponentContent<DialogSpec> =
       new ComponentContent<DialogSpec>(ctx, DIALOG_BUILDER, spec);
     entry.content = content;
+    entry.uiContext = ctx;
     this.entries.push(entry);
     hilog.info(DOMAIN, TAG, '[GOD] dialog open id=%{public}d level=%{public}d mask=%{public}d',
       entry.id, entry.level, options.dismissOnMask ? 1 : 0);
@@ -333,24 +342,33 @@ export class DialogManager {
       this.pushEvent('无弹窗可关闭');
       return;
     }
-    this.requestClose(top.id, reason);
+    // 外部以“返回键/遮罩”关闭时按取消语义回调；其余主动关闭不触发用户回调。
+    const callback: string = reason === '返回键' || reason === '遮罩' ? CALLBACK_CANCEL : CALLBACK_NONE;
+    this.requestClose(top.id, reason, callback);
   }
 
   dismissAll(): void {
-    this.closeAllPending = true;
+    this.dismissAllPending = new Map<number, boolean>();
+    for (const entry of this.entries) {
+      this.dismissAllPending.set(entry.id, true);
+    }
     this.closeNextForDismissAll();
   }
 
   private closeNextForDismissAll(): void {
-    const top: DialogEntry | null = this.topEntry();
-    if (top === null) {
-      this.closeAllPending = false;
+    for (let i = this.entries.length - 1; i >= 0; i -= 1) {
+      const entry: DialogEntry = this.entries[i];
+      if (this.dismissAllPending.get(entry.id) !== true) {
+        continue;
+      }
+      if (entry.closing) {
+        return;
+      }
+      this.requestClose(entry.id, '全部关闭');
       return;
     }
-    if (top.closing) {
-      return;
-    }
-    this.requestClose(top.id, '全部关闭');
+    // 待关闭项已全部出栈（或从未能成为最上层）：清空队列。
+    this.dismissAllPending.clear();
   }
 
   private showNested(parent: DialogEntry): void {
@@ -385,6 +403,7 @@ export class DialogManager {
         return;
       }
       entry.closing = true;
+      entry.pendingCallback = CALLBACK_CANCEL;
       this.counters.maskDismissed += 1;
       hilog.info(DOMAIN, TAG, '[GOD] dialog mask dismiss id=%{public}d level=%{public}d',
         entry.id, entry.level);
@@ -395,6 +414,7 @@ export class DialogManager {
     }
     if (reason === DismissReason.PRESS_BACK) {
       entry.closing = true;
+      entry.pendingCallback = CALLBACK_CANCEL;
       this.counters.backClosed += 1;
       hilog.info(DOMAIN, TAG, '[GOD] dialog back dismiss id=%{public}d level=%{public}d',
         entry.id, entry.level);
@@ -409,7 +429,7 @@ export class DialogManager {
     this.scheduleFallback(entry, '系统·超时兜底');
   }
 
-  private requestClose(id: number, reason: string): void {
+  private requestClose(id: number, reason: string, callback: string = CALLBACK_NONE): void {
     const top: DialogEntry | null = this.topEntry();
     if (top === null || top.id !== id) {
       this.counters.ignored += 1;
@@ -421,6 +441,7 @@ export class DialogManager {
       return;
     }
     top.closing = true;
+    top.pendingCallback = callback;
     if (reason === '遮罩') {
       this.counters.maskDismissed += 1;
     }
@@ -431,7 +452,7 @@ export class DialogManager {
       top.id, reason);
     this.pushEvent(`关闭内容 L${top.level}（${reason}）`);
 
-    const ctx: UIContext | null = this.uiContext;
+    const ctx: UIContext | null = top.uiContext;
     const content: ComponentContent<DialogSpec> | null = top.content;
     if (ctx === null || content === null) {
       this.finishEntry(top, reason);
@@ -486,6 +507,7 @@ export class DialogManager {
     this.entries.splice(index, 1);
     const content: ComponentContent<DialogSpec> | null = entry.content;
     entry.content = null;
+    entry.uiContext = null;
     if (content !== null && !content.isDisposed()) {
       content.dispose();
     }
@@ -496,13 +518,49 @@ export class DialogManager {
       '[GOD] dialog closed id=%{public}d level=%{public}d via=%{public}s depth=%{public}d',
       entry.id, entry.level, via, this.entries.length);
     this.pushEvent(`关闭完成 L${entry.level}（${via}）`);
-    if (this.closeAllPending) {
+    // 回调在出栈 + dispose 之后执行：允许回调内安全打开下一层弹窗。
+    this.invokeCallback(entry);
+    this.dismissAllPending.delete(entry.id);
+    if (this.dismissAllPending.size > 0) {
       this.closeNextForDismissAll();
     }
-    if (this.detachPending && this.entries.length === 0) {
-      this.detachPending = false;
-      this.uiContext = null;
-      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] dialog manager detached after close');
+  }
+
+  private invokeCallback(entry: DialogEntry): void {
+    const kind: string = entry.pendingCallback;
+    entry.pendingCallback = CALLBACK_NONE;
+    if (kind === CALLBACK_NONE) {
+      return;
+    }
+    const callback: (() => void) | null = kind === CALLBACK_CONFIRM ?
+      entry.options.onConfirm : entry.options.onCancel;
+    if (callback === null) {
+      return;
+    }
+    try {
+      callback();
+    } catch (err) {
+      // 回调异常只记日志，关闭与后续弹窗不受影响。
+      hilog.error(DOMAIN, TAG, '[GOD] dialog callback failed id=%{public}d kind=%{public}s: %{public}s',
+        entry.id, kind, (err as Error).message);
+    }
+  }
+
+  private activeContext(): UIContext | null {
+    if (this.attached.length === 0) {
+      return null;
+    }
+    return this.attached[this.attached.length - 1].uiContext;
+  }
+
+  private indexOfToken(token: string): number {
+    return this.attached.findIndex((item: AttachedContext) => item.token === token);
+  }
+
+  private dropToken(token: string): void {
+    const index: number = this.indexOfToken(token);
+    if (index >= 0) {
+      this.attached.splice(index, 1);
     }
   }
 

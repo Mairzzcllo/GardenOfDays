@@ -1,0 +1,4002 @@
+{
+  "blender": "5.3.0",
+  "fps": 24,
+  "grow_frames": 96,
+  "idle_frames": 72,
+  "withered_frames": 24,
+  "clip": "grow",
+  "clip_specs_s": {
+    "grow": [
+      3.0,
+      5.0
+    ],
+    "idle": [
+      2.4,
+      4.0
+    ],
+    "withered": [
+      0.0,
+      2.0
+    ]
+  },
+  "budget_tris": {
+    "0": 300,
+    "1": 150,
+    "2": 60
+  },
+  "budget_tolerance": 1.15,
+  "models_dir": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models",
+  "export_options": {
+    "export_format": "GLB",
+    "use_selection": true,
+    "export_apply": true,
+    "export_yup": true,
+    "export_materials": "EXPORT",
+    "export_image_format": "AUTO",
+    "export_normals": true,
+    "export_texcoords": true,
+    "export_animations": true,
+    "export_animation_mode": "ACTIONS",
+    "export_frame_range": false,
+    "export_force_sampling": true,
+    "export_anim_slide_to_zero": true,
+    "export_optimize_animation_size": false,
+    "export_draco_mesh_compression_enable": false,
+    "export_cameras": false,
+    "export_lights": false,
+    "export_extras": false
+  },
+  "lods": {
+    "0": {
+      "glb": {
+        "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_lod0.glb",
+        "bytes": 57884,
+        "sha256": "d1d630127e3c0710abe437ec5b8d679c31b94ebaa2927865654a69e1a5c9cc43",
+        "glb_version": 2,
+        "tris": 244,
+        "tri_count_json": 244,
+        "nodes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem",
+          "flower"
+        ],
+        "node_count": 13,
+        "has_glow_node": false,
+        "meshes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "materials": [
+          {
+            "name": "mat_placeholder_center",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.6499999761581421,
+              0.4029999883174895,
+              0.1170000003576277
+            ],
+            "baseColorFactor": [
+              0.949999988079071,
+              0.7200000286102295,
+              0.30000001192092896,
+              1
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_leaf",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.01800000031292437,
+              0.03600000062584874,
+              0.023999999821186058
+            ],
+            "baseColorFactor": [
+              0.25999999046325684,
+              0.5199999809265137,
+              0.3400000035762787,
+              1
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_petal",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.5225000047683714,
+              0.1980000121593477,
+              0.3189999977350233
+            ],
+            "baseColorFactor": [
+              0.8799999952316284,
+              0.41999998688697815,
+              0.6200000047683716,
+              1
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_stem",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.027000002145767255,
+              0.05100000256299975,
+              0.033000001132488244
+            ],
+            "baseColorFactor": [
+              0.3199999928474426,
+              0.5600000023841858,
+              0.36000001430511475,
+              1
+            ],
+            "extensions": []
+          }
+        ],
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "animations": [
+          {
+            "name": "grow",
+            "channels": 34,
+            "time_min_s": 0,
+            "time_max_s": 4,
+            "duration_s": 4
+          }
+        ]
+      },
+      "reimport": {
+        "tris_reimport": 244,
+        "tris_per_object": {
+          "center": 36,
+          "leaf_01": 16,
+          "leaf_02": 16,
+          "petal_01": 12,
+          "petal_02": 12,
+          "petal_03": 12,
+          "petal_04": 12,
+          "petal_05": 12,
+          "petal_06": 12,
+          "petal_07": 12,
+          "petal_08": 12,
+          "stem": 80
+        },
+        "objects": [
+          "center",
+          "flower",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "hierarchy": {
+          "flower": [
+            "center",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ]
+        },
+        "actions": [
+          {
+            "name": "grow",
+            "frame_start": 0.0,
+            "frame_end": 96.0,
+            "duration_s": 4.0
+          }
+        ]
+      },
+      "clips": {
+        "expected": [
+          "grow"
+        ],
+        "missing": [],
+        "details": {
+          "grow": {
+            "duration_s": 4,
+            "channels": 34,
+            "spec_s": [
+              3.0,
+              5.0
+            ],
+            "ok": true
+          }
+        },
+        "ok": true
+      },
+      "budget_tris": 300,
+      "budget_tolerance_tris": 345,
+      "tris_within_budget": true,
+      "tris_within_tolerance": true,
+      "render": {
+        "engine": "BLENDER_EEVEE",
+        "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_lod0.png",
+        "growth_stills": [
+          "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_grow_f024.png",
+          "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_grow_f048.png",
+          "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_grow_f072.png"
+        ]
+      }
+    },
+    "1": {
+      "glb": {
+        "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_lod1.glb",
+        "bytes": 55636,
+        "sha256": "c2f7907a71fb71fb22c76b1276122375af8d3d565c803d0ab2267ec463ef0a54",
+        "glb_version": 2,
+        "tris": 140,
+        "tri_count_json": 140,
+        "nodes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem",
+          "flower"
+        ],
+        "node_count": 13,
+        "has_glow_node": false,
+        "meshes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "materials": [
+          {
+            "name": "mat_placeholder_center",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.6499999761581421,
+              0.4029999883174895,
+              0.1170000003576277
+            ],
+            "baseColorFactor": [
+              0.949999988079071,
+              0.7200000286102295,
+              0.30000001192092896,
+              1
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_leaf",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.01800000031292437,
+              0.03600000062584874,
+              0.023999999821186058
+            ],
+            "baseColorFactor": [
+              0.25999999046325684,
+              0.5199999809265137,
+              0.3400000035762787,
+              1
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_petal",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.5225000047683714,
+              0.1980000121593477,
+              0.3189999977350233
+            ],
+            "baseColorFactor": [
+              0.8799999952316284,
+              0.41999998688697815,
+              0.6200000047683716,
+              1
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_stem",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.027000002145767255,
+              0.05100000256299975,
+              0.033000001132488244
+            ],
+            "baseColorFactor": [
+              0.3199999928474426,
+              0.5600000023841858,
+              0.36000001430511475,
+              1
+            ],
+            "extensions": []
+          }
+        ],
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "animations": [
+          {
+            "name": "grow",
+            "channels": 34,
+            "time_min_s": 0,
+            "time_max_s": 4,
+            "duration_s": 4
+          }
+        ]
+      },
+      "reimport": {
+        "tris_reimport": 140,
+        "tris_per_object": {
+          "center": 24,
+          "leaf_01": 8,
+          "leaf_02": 8,
+          "petal_01": 8,
+          "petal_02": 8,
+          "petal_03": 8,
+          "petal_04": 8,
+          "petal_05": 8,
+          "petal_06": 8,
+          "petal_07": 8,
+          "petal_08": 8,
+          "stem": 36
+        },
+        "objects": [
+          "center",
+          "flower",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "hierarchy": {
+          "flower": [
+            "center",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ]
+        },
+        "actions": [
+          {
+            "name": "grow",
+            "frame_start": 0.0,
+            "frame_end": 96.0,
+            "duration_s": 4.0
+          }
+        ]
+      },
+      "clips": {
+        "expected": [
+          "grow"
+        ],
+        "missing": [],
+        "details": {
+          "grow": {
+            "duration_s": 4,
+            "channels": 34,
+            "spec_s": [
+              3.0,
+              5.0
+            ],
+            "ok": true
+          }
+        },
+        "ok": true
+      },
+      "budget_tris": 150,
+      "budget_tolerance_tris": 172,
+      "tris_within_budget": true,
+      "tris_within_tolerance": true,
+      "render": {
+        "engine": "BLENDER_EEVEE",
+        "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_lod1.png"
+      }
+    },
+    "2": {
+      "glb": {
+        "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_lod2.glb",
+        "bytes": 54064,
+        "sha256": "0b91c51793ebf0677aa5039975b29fa5d5388afd92c5ad3c52ff2415d9154106",
+        "glb_version": 2,
+        "tris": 54,
+        "tri_count_json": 54,
+        "nodes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem",
+          "flower"
+        ],
+        "node_count": 13,
+        "has_glow_node": false,
+        "meshes": [
+          "center",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "materials": [
+          {
+            "name": "mat_placeholder_center",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.6499999761581421,
+              0.4029999883174895,
+              0.1170000003576277
+            ],
+            "baseColorFactor": [
+              0.949999988079071,
+              0.7200000286102295,
+              0.30000001192092896,
+              1
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_leaf",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.01800000031292437,
+              0.03600000062584874,
+              0.023999999821186058
+            ],
+            "baseColorFactor": [
+              0.25999999046325684,
+              0.5199999809265137,
+              0.3400000035762787,
+              1
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_petal",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.5225000047683714,
+              0.1980000121593477,
+              0.3189999977350233
+            ],
+            "baseColorFactor": [
+              0.8799999952316284,
+              0.41999998688697815,
+              0.6200000047683716,
+              1
+            ],
+            "extensions": []
+          },
+          {
+            "name": "mat_placeholder_stem",
+            "doubleSided": true,
+            "alphaMode": "OPAQUE",
+            "emissiveFactor": [
+              0.027000002145767255,
+              0.05100000256299975,
+              0.033000001132488244
+            ],
+            "baseColorFactor": [
+              0.3199999928474426,
+              0.5600000023841858,
+              0.36000001430511475,
+              1
+            ],
+            "extensions": []
+          }
+        ],
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "animations": [
+          {
+            "name": "grow",
+            "channels": 34,
+            "time_min_s": 0,
+            "time_max_s": 4,
+            "duration_s": 4
+          }
+        ]
+      },
+      "reimport": {
+        "tris_reimport": 54,
+        "tris_per_object": {
+          "center": 18,
+          "leaf_01": 2,
+          "leaf_02": 2,
+          "petal_01": 2,
+          "petal_02": 2,
+          "petal_03": 2,
+          "petal_04": 2,
+          "petal_05": 2,
+          "petal_06": 2,
+          "petal_07": 2,
+          "petal_08": 2,
+          "stem": 16
+        },
+        "objects": [
+          "center",
+          "flower",
+          "leaf_01",
+          "leaf_02",
+          "petal_01",
+          "petal_02",
+          "petal_03",
+          "petal_04",
+          "petal_05",
+          "petal_06",
+          "petal_07",
+          "petal_08",
+          "stem"
+        ],
+        "hierarchy": {
+          "flower": [
+            "center",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ]
+        },
+        "actions": [
+          {
+            "name": "grow",
+            "frame_start": 0.0,
+            "frame_end": 96.0,
+            "duration_s": 4.0
+          }
+        ]
+      },
+      "clips": {
+        "expected": [
+          "grow"
+        ],
+        "missing": [],
+        "details": {
+          "grow": {
+            "duration_s": 4,
+            "channels": 34,
+            "spec_s": [
+              3.0,
+              5.0
+            ],
+            "ok": true
+          }
+        },
+        "ok": true
+      },
+      "budget_tris": 60,
+      "budget_tolerance_tris": 69,
+      "tris_within_budget": true,
+      "tris_within_tolerance": true,
+      "render": {
+        "engine": "BLENDER_EEVEE",
+        "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_lod2.png"
+      }
+    }
+  },
+  "variants": {
+    "c0": {
+      "0": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_c0_lod0.glb",
+          "bytes": 101608,
+          "sha256": "de4fe0cb9851662c11022f96fab6700dd26d128927491064f18360b371b627ff",
+          "glb_version": 2,
+          "tris": 246,
+          "tri_count_json": 246,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_c0_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.6499999761581421,
+                0.4029999883174895,
+                0.1170000003576277
+              ],
+              "baseColorFactor": [
+                0.949999988079071,
+                0.7200000286102295,
+                0.30000001192092896,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.20639999881982796,
+                0.08640000150203697,
+                0.14400000250339495
+              ],
+              "baseColorFactor": [
+                0.9200000166893005,
+                0.4399999976158142,
+                0.6600000262260437,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c0_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.01800000031292437,
+                0.03600000062584874,
+                0.023999999821186058
+              ],
+              "baseColorFactor": [
+                0.25999999046325684,
+                0.5199999809265137,
+                0.3400000035762787,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c0_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.5225000047683714,
+                0.1980000121593477,
+                0.3189999977350233
+              ],
+              "baseColorFactor": [
+                0.8799999952316284,
+                0.41999998688697815,
+                0.6200000047683716,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c0_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.027000002145767255,
+                0.05100000256299975,
+                0.033000001132488244
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.5600000023841858,
+                0.36000001430511475,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 36,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "c0",
+        "lod": 0,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 36,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 300,
+        "budget_tolerance_tris": 345,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "render": {
+          "engine": "BLENDER_EEVEE",
+          "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_c0_lod0.png",
+          "idle_still": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_c0_idle.png",
+          "withered_still": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_c0_withered.png"
+        },
+        "reimport": {
+          "tris_reimport": 246,
+          "tris_per_object": {
+            "center": 36,
+            "glow": 2,
+            "leaf_01": 16,
+            "leaf_02": 16,
+            "petal_01": 12,
+            "petal_02": 12,
+            "petal_03": 12,
+            "petal_04": 12,
+            "petal_05": 12,
+            "petal_06": 12,
+            "petal_07": 12,
+            "petal_08": 12,
+            "stem": 80
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      },
+      "1": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_c0_lod1.glb",
+          "bytes": 99356,
+          "sha256": "93463b4c5b2f19fec15e2566642c1ea0bac671fc227881c70fab5fc425bc4d87",
+          "glb_version": 2,
+          "tris": 142,
+          "tri_count_json": 142,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_c0_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.6499999761581421,
+                0.4029999883174895,
+                0.1170000003576277
+              ],
+              "baseColorFactor": [
+                0.949999988079071,
+                0.7200000286102295,
+                0.30000001192092896,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.20639999881982796,
+                0.08640000150203697,
+                0.14400000250339495
+              ],
+              "baseColorFactor": [
+                0.9200000166893005,
+                0.4399999976158142,
+                0.6600000262260437,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c0_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.01800000031292437,
+                0.03600000062584874,
+                0.023999999821186058
+              ],
+              "baseColorFactor": [
+                0.25999999046325684,
+                0.5199999809265137,
+                0.3400000035762787,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c0_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.5225000047683714,
+                0.1980000121593477,
+                0.3189999977350233
+              ],
+              "baseColorFactor": [
+                0.8799999952316284,
+                0.41999998688697815,
+                0.6200000047683716,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c0_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.027000002145767255,
+                0.05100000256299975,
+                0.033000001132488244
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.5600000023841858,
+                0.36000001430511475,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 36,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "c0",
+        "lod": 1,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 36,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 150,
+        "budget_tolerance_tris": 172,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "reimport": {
+          "tris_reimport": 142,
+          "tris_per_object": {
+            "center": 24,
+            "glow": 2,
+            "leaf_01": 8,
+            "leaf_02": 8,
+            "petal_01": 8,
+            "petal_02": 8,
+            "petal_03": 8,
+            "petal_04": 8,
+            "petal_05": 8,
+            "petal_06": 8,
+            "petal_07": 8,
+            "petal_08": 8,
+            "stem": 36
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      },
+      "2": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_c0_lod2.glb",
+          "bytes": 97788,
+          "sha256": "0d6f5e82cbd690eb26f84af2ffd8be7381c02135afaf5baf243842505e16f75b",
+          "glb_version": 2,
+          "tris": 56,
+          "tri_count_json": 56,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_c0_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.6499999761581421,
+                0.4029999883174895,
+                0.1170000003576277
+              ],
+              "baseColorFactor": [
+                0.949999988079071,
+                0.7200000286102295,
+                0.30000001192092896,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.20639999881982796,
+                0.08640000150203697,
+                0.14400000250339495
+              ],
+              "baseColorFactor": [
+                0.9200000166893005,
+                0.4399999976158142,
+                0.6600000262260437,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c0_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.01800000031292437,
+                0.03600000062584874,
+                0.023999999821186058
+              ],
+              "baseColorFactor": [
+                0.25999999046325684,
+                0.5199999809265137,
+                0.3400000035762787,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c0_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.5225000047683714,
+                0.1980000121593477,
+                0.3189999977350233
+              ],
+              "baseColorFactor": [
+                0.8799999952316284,
+                0.41999998688697815,
+                0.6200000047683716,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c0_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.027000002145767255,
+                0.05100000256299975,
+                0.033000001132488244
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.5600000023841858,
+                0.36000001430511475,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 36,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "c0",
+        "lod": 2,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 36,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 60,
+        "budget_tolerance_tris": 69,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "reimport": {
+          "tris_reimport": 56,
+          "tris_per_object": {
+            "center": 18,
+            "glow": 2,
+            "leaf_01": 2,
+            "leaf_02": 2,
+            "petal_01": 2,
+            "petal_02": 2,
+            "petal_03": 2,
+            "petal_04": 2,
+            "petal_05": 2,
+            "petal_06": 2,
+            "petal_07": 2,
+            "petal_08": 2,
+            "stem": 16
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "c1": {
+      "0": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_c1_lod0.glb",
+          "bytes": 101608,
+          "sha256": "721e3a8af6e8ae093cac917c77b640dded007e4cd4879d327b14ff9bb34be338",
+          "glb_version": 2,
+          "tris": 246,
+          "tri_count_json": 246,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_c1_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.36300002229213746,
+                0.28599999570846535,
+                0.550000011920929
+              ],
+              "baseColorFactor": [
+                0.8600000143051147,
+                0.800000011920929,
+                0.9800000190734863,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.12479999263286601,
+                0.08159999903440474,
+                0.22559999438524247
+              ],
+              "baseColorFactor": [
+                0.5799999833106995,
+                0.41999998688697815,
+                0.9399999976158142,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c1_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.01800000031292437,
+                0.03600000062584874,
+                0.023999999821186058
+              ],
+              "baseColorFactor": [
+                0.25999999046325684,
+                0.5199999809265137,
+                0.3400000035762787,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c1_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.3189999977350233,
+                0.1980000121593477,
+                0.5390000221729281
+              ],
+              "baseColorFactor": [
+                0.6200000047683716,
+                0.4399999976158142,
+                0.8999999761581421,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c1_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.027000002145767255,
+                0.05100000256299975,
+                0.033000001132488244
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.5600000023841858,
+                0.36000001430511475,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 36,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "c1",
+        "lod": 0,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 36,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 300,
+        "budget_tolerance_tris": 345,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "render": {
+          "engine": "BLENDER_EEVEE",
+          "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_c1_lod0.png",
+          "idle_still": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_c1_idle.png",
+          "withered_still": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_c1_withered.png"
+        },
+        "reimport": {
+          "tris_reimport": 246,
+          "tris_per_object": {
+            "center": 36,
+            "glow": 2,
+            "leaf_01": 16,
+            "leaf_02": 16,
+            "petal_01": 12,
+            "petal_02": 12,
+            "petal_03": 12,
+            "petal_04": 12,
+            "petal_05": 12,
+            "petal_06": 12,
+            "petal_07": 12,
+            "petal_08": 12,
+            "stem": 80
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      },
+      "1": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_c1_lod1.glb",
+          "bytes": 99356,
+          "sha256": "71d8590c9a4941eea3a5ff97f14db1b0ccd18c5276dd15a803f501b40e484407",
+          "glb_version": 2,
+          "tris": 142,
+          "tri_count_json": 142,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_c1_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.36300002229213746,
+                0.28599999570846535,
+                0.550000011920929
+              ],
+              "baseColorFactor": [
+                0.8600000143051147,
+                0.800000011920929,
+                0.9800000190734863,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.12479999263286601,
+                0.08159999903440474,
+                0.22559999438524247
+              ],
+              "baseColorFactor": [
+                0.5799999833106995,
+                0.41999998688697815,
+                0.9399999976158142,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c1_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.01800000031292437,
+                0.03600000062584874,
+                0.023999999821186058
+              ],
+              "baseColorFactor": [
+                0.25999999046325684,
+                0.5199999809265137,
+                0.3400000035762787,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c1_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.3189999977350233,
+                0.1980000121593477,
+                0.5390000221729281
+              ],
+              "baseColorFactor": [
+                0.6200000047683716,
+                0.4399999976158142,
+                0.8999999761581421,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c1_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.027000002145767255,
+                0.05100000256299975,
+                0.033000001132488244
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.5600000023841858,
+                0.36000001430511475,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 36,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "c1",
+        "lod": 1,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 36,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 150,
+        "budget_tolerance_tris": 172,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "reimport": {
+          "tris_reimport": 142,
+          "tris_per_object": {
+            "center": 24,
+            "glow": 2,
+            "leaf_01": 8,
+            "leaf_02": 8,
+            "petal_01": 8,
+            "petal_02": 8,
+            "petal_03": 8,
+            "petal_04": 8,
+            "petal_05": 8,
+            "petal_06": 8,
+            "petal_07": 8,
+            "petal_08": 8,
+            "stem": 36
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      },
+      "2": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_c1_lod2.glb",
+          "bytes": 97788,
+          "sha256": "78a67d7f3db3d7678faa30f48fef1d7f9e478a379054ccf7770436fe1ef8bfac",
+          "glb_version": 2,
+          "tris": 56,
+          "tri_count_json": 56,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_c1_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.36300002229213746,
+                0.28599999570846535,
+                0.550000011920929
+              ],
+              "baseColorFactor": [
+                0.8600000143051147,
+                0.800000011920929,
+                0.9800000190734863,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.12479999263286601,
+                0.08159999903440474,
+                0.22559999438524247
+              ],
+              "baseColorFactor": [
+                0.5799999833106995,
+                0.41999998688697815,
+                0.9399999976158142,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c1_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.01800000031292437,
+                0.03600000062584874,
+                0.023999999821186058
+              ],
+              "baseColorFactor": [
+                0.25999999046325684,
+                0.5199999809265137,
+                0.3400000035762787,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c1_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.3189999977350233,
+                0.1980000121593477,
+                0.5390000221729281
+              ],
+              "baseColorFactor": [
+                0.6200000047683716,
+                0.4399999976158142,
+                0.8999999761581421,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c1_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.027000002145767255,
+                0.05100000256299975,
+                0.033000001132488244
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.5600000023841858,
+                0.36000001430511475,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 36,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "c1",
+        "lod": 2,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 36,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 60,
+        "budget_tolerance_tris": 69,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "reimport": {
+          "tris_reimport": 56,
+          "tris_per_object": {
+            "center": 18,
+            "glow": 2,
+            "leaf_01": 2,
+            "leaf_02": 2,
+            "petal_01": 2,
+            "petal_02": 2,
+            "petal_03": 2,
+            "petal_04": 2,
+            "petal_05": 2,
+            "petal_06": 2,
+            "petal_07": 2,
+            "petal_08": 2,
+            "stem": 16
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "c2": {
+      "0": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_c2_lod0.glb",
+          "bytes": 101592,
+          "sha256": "66f980c628eab416933da028a27279e9a736acc106975a5b0d8d6f98a35096c8",
+          "glb_version": 2,
+          "tris": 246,
+          "tri_count_json": 246,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_c2_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.28599999570846535,
+                0.44000001609325423,
+                0.550000011920929
+              ],
+              "baseColorFactor": [
+                0.8199999928474426,
+                0.9300000071525574,
+                1,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.08159999903440474,
+                0.14400000250339495,
+                0.2303999897003175
+              ],
+              "baseColorFactor": [
+                0.41999998688697815,
+                0.6800000071525574,
+                0.9599999785423279,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c2_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.01800000031292437,
+                0.03600000062584874,
+                0.023999999821186058
+              ],
+              "baseColorFactor": [
+                0.25999999046325684,
+                0.5199999809265137,
+                0.3400000035762787,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c2_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.16500001013278975,
+                0.3410000100135804,
+                0.550000011920929
+              ],
+              "baseColorFactor": [
+                0.4399999976158142,
+                0.6800000071525574,
+                0.9200000166893005,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c2_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.027000002145767255,
+                0.05100000256299975,
+                0.033000001132488244
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.5600000023841858,
+                0.36000001430511475,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 36,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "c2",
+        "lod": 0,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 36,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 300,
+        "budget_tolerance_tris": 345,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "render": {
+          "engine": "BLENDER_EEVEE",
+          "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_c2_lod0.png",
+          "idle_still": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_c2_idle.png",
+          "withered_still": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_c2_withered.png"
+        },
+        "reimport": {
+          "tris_reimport": 246,
+          "tris_per_object": {
+            "center": 36,
+            "glow": 2,
+            "leaf_01": 16,
+            "leaf_02": 16,
+            "petal_01": 12,
+            "petal_02": 12,
+            "petal_03": 12,
+            "petal_04": 12,
+            "petal_05": 12,
+            "petal_06": 12,
+            "petal_07": 12,
+            "petal_08": 12,
+            "stem": 80
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      },
+      "1": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_c2_lod1.glb",
+          "bytes": 99336,
+          "sha256": "1e2998d5bca6152463f5ac955669234ae2d00f15a7fe7591e1f752f715209bac",
+          "glb_version": 2,
+          "tris": 142,
+          "tri_count_json": 142,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_c2_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.28599999570846535,
+                0.44000001609325423,
+                0.550000011920929
+              ],
+              "baseColorFactor": [
+                0.8199999928474426,
+                0.9300000071525574,
+                1,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.08159999903440474,
+                0.14400000250339495,
+                0.2303999897003175
+              ],
+              "baseColorFactor": [
+                0.41999998688697815,
+                0.6800000071525574,
+                0.9599999785423279,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c2_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.01800000031292437,
+                0.03600000062584874,
+                0.023999999821186058
+              ],
+              "baseColorFactor": [
+                0.25999999046325684,
+                0.5199999809265137,
+                0.3400000035762787,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c2_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.16500001013278975,
+                0.3410000100135804,
+                0.550000011920929
+              ],
+              "baseColorFactor": [
+                0.4399999976158142,
+                0.6800000071525574,
+                0.9200000166893005,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c2_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.027000002145767255,
+                0.05100000256299975,
+                0.033000001132488244
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.5600000023841858,
+                0.36000001430511475,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 36,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "c2",
+        "lod": 1,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 36,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 150,
+        "budget_tolerance_tris": 172,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "reimport": {
+          "tris_reimport": 142,
+          "tris_per_object": {
+            "center": 24,
+            "glow": 2,
+            "leaf_01": 8,
+            "leaf_02": 8,
+            "petal_01": 8,
+            "petal_02": 8,
+            "petal_03": 8,
+            "petal_04": 8,
+            "petal_05": 8,
+            "petal_06": 8,
+            "petal_07": 8,
+            "petal_08": 8,
+            "stem": 36
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      },
+      "2": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_c2_lod2.glb",
+          "bytes": 97772,
+          "sha256": "0030b7403638e38d352140fa2419d1c8880972e4d2c0e539a4cca1b9f1b5752f",
+          "glb_version": 2,
+          "tris": 56,
+          "tri_count_json": 56,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_c2_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.28599999570846535,
+                0.44000001609325423,
+                0.550000011920929
+              ],
+              "baseColorFactor": [
+                0.8199999928474426,
+                0.9300000071525574,
+                1,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.08159999903440474,
+                0.14400000250339495,
+                0.2303999897003175
+              ],
+              "baseColorFactor": [
+                0.41999998688697815,
+                0.6800000071525574,
+                0.9599999785423279,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c2_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.01800000031292437,
+                0.03600000062584874,
+                0.023999999821186058
+              ],
+              "baseColorFactor": [
+                0.25999999046325684,
+                0.5199999809265137,
+                0.3400000035762787,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c2_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.16500001013278975,
+                0.3410000100135804,
+                0.550000011920929
+              ],
+              "baseColorFactor": [
+                0.4399999976158142,
+                0.6800000071525574,
+                0.9200000166893005,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_c2_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.027000002145767255,
+                0.05100000256299975,
+                0.033000001132488244
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.5600000023841858,
+                0.36000001430511475,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 36,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "c2",
+        "lod": 2,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 36,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 60,
+        "budget_tolerance_tris": 69,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "reimport": {
+          "tris_reimport": 56,
+          "tris_per_object": {
+            "center": 18,
+            "glow": 2,
+            "leaf_01": 2,
+            "leaf_02": 2,
+            "petal_01": 2,
+            "petal_02": 2,
+            "petal_03": 2,
+            "petal_04": 2,
+            "petal_05": 2,
+            "petal_06": 2,
+            "petal_07": 2,
+            "petal_08": 2,
+            "stem": 16
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "withered": {
+      "0": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_withered_lod0.glb",
+          "bytes": 103456,
+          "sha256": "abb3ea75744d2b92315e375cfb3dd95eb361d3aa1b7c830563f4d7b690ba6ce2",
+          "glb_version": 2,
+          "tris": 246,
+          "tri_count_json": 246,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_withered_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.020799998772144335,
+                0.015199999469518666,
+                0.010399999386072167
+              ],
+              "baseColorFactor": [
+                0.3400000035762787,
+                0.27000001072883606,
+                0.20000000298023224,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.040000001192092904,
+                0.02599999943375586,
+                0.020000000596046452
+              ],
+              "baseColorFactor": [
+                0.46000000834465027,
+                0.3199999928474426,
+                0.25999999046325684,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_withered_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.009000000491738325,
+                0.009000000491738325,
+                0.005000000149011613
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.33000001311302185,
+                0.20000000298023224,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_withered_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.028000000536441805,
+                0.01800000098347665,
+                0.022000000208616255
+              ],
+              "baseColorFactor": [
+                0.36000001430511475,
+                0.25999999046325684,
+                0.30000001192092896,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_withered_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.011999999910593029,
+                0.010800000187754621,
+                0.005999999955296514
+              ],
+              "baseColorFactor": [
+                0.3799999952316284,
+                0.36000001430511475,
+                0.23000000417232513,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 37,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "withered",
+        "lod": 0,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 37,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 300,
+        "budget_tolerance_tris": 345,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "render": {
+          "engine": "BLENDER_EEVEE",
+          "preview": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_withered_lod0.png",
+          "idle_still": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_withered_idle.png",
+          "withered_still": "E:\\code\\huawei\\GardenOfDays\\docs\\evidence\\M3\\blender\\flower_placeholder_withered_withered.png"
+        },
+        "reimport": {
+          "tris_reimport": 246,
+          "tris_per_object": {
+            "center": 36,
+            "glow": 2,
+            "leaf_01": 16,
+            "leaf_02": 16,
+            "petal_01": 12,
+            "petal_02": 12,
+            "petal_03": 12,
+            "petal_04": 12,
+            "petal_05": 12,
+            "petal_06": 12,
+            "petal_07": 12,
+            "petal_08": 12,
+            "stem": 80
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      },
+      "1": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_withered_lod1.glb",
+          "bytes": 101192,
+          "sha256": "d80b6ba432f0a3370c3c7e3fe9d975f806f37fe1f757ef8db95ca2c8e31ca134",
+          "glb_version": 2,
+          "tris": 142,
+          "tri_count_json": 142,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_withered_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.020799998772144335,
+                0.015199999469518666,
+                0.010399999386072167
+              ],
+              "baseColorFactor": [
+                0.3400000035762787,
+                0.27000001072883606,
+                0.20000000298023224,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.040000001192092904,
+                0.02599999943375586,
+                0.020000000596046452
+              ],
+              "baseColorFactor": [
+                0.46000000834465027,
+                0.3199999928474426,
+                0.25999999046325684,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_withered_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.009000000491738325,
+                0.009000000491738325,
+                0.005000000149011613
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.33000001311302185,
+                0.20000000298023224,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_withered_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.028000000536441805,
+                0.01800000098347665,
+                0.022000000208616255
+              ],
+              "baseColorFactor": [
+                0.36000001430511475,
+                0.25999999046325684,
+                0.30000001192092896,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_withered_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.011999999910593029,
+                0.010800000187754621,
+                0.005999999955296514
+              ],
+              "baseColorFactor": [
+                0.3799999952316284,
+                0.36000001430511475,
+                0.23000000417232513,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 37,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "withered",
+        "lod": 1,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 37,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 150,
+        "budget_tolerance_tris": 172,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "reimport": {
+          "tris_reimport": 142,
+          "tris_per_object": {
+            "center": 24,
+            "glow": 2,
+            "leaf_01": 8,
+            "leaf_02": 8,
+            "petal_01": 8,
+            "petal_02": 8,
+            "petal_03": 8,
+            "petal_04": 8,
+            "petal_05": 8,
+            "petal_06": 8,
+            "petal_07": 8,
+            "petal_08": 8,
+            "stem": 36
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      },
+      "2": {
+        "glb": {
+          "path": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\models\\flower_placeholder_withered_lod2.glb",
+          "bytes": 99636,
+          "sha256": "85a1cd184d17a51295f149a4a9c1c864e76149e7bceabd293e159c045e790c4c",
+          "glb_version": 2,
+          "tris": 56,
+          "tri_count_json": 56,
+          "nodes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem",
+            "flower"
+          ],
+          "node_count": 14,
+          "has_glow_node": true,
+          "meshes": [
+            "center",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "materials": [
+            {
+              "name": "mat_placeholder_withered_center",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.020799998772144335,
+                0.015199999469518666,
+                0.010399999386072167
+              ],
+              "baseColorFactor": [
+                0.3400000035762787,
+                0.27000001072883606,
+                0.20000000298023224,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_glow",
+              "doubleSided": true,
+              "alphaMode": "BLEND",
+              "emissiveFactor": [
+                0.040000001192092904,
+                0.02599999943375586,
+                0.020000000596046452
+              ],
+              "baseColorFactor": [
+                0.46000000834465027,
+                0.3199999928474426,
+                0.25999999046325684,
+                0.25
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_withered_leaf",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.009000000491738325,
+                0.009000000491738325,
+                0.005000000149011613
+              ],
+              "baseColorFactor": [
+                0.3199999928474426,
+                0.33000001311302185,
+                0.20000000298023224,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_withered_petal",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.028000000536441805,
+                0.01800000098347665,
+                0.022000000208616255
+              ],
+              "baseColorFactor": [
+                0.36000001430511475,
+                0.25999999046325684,
+                0.30000001192092896,
+                1
+              ],
+              "extensions": []
+            },
+            {
+              "name": "mat_placeholder_withered_stem",
+              "doubleSided": true,
+              "alphaMode": "OPAQUE",
+              "emissiveFactor": [
+                0.011999999910593029,
+                0.010800000187754621,
+                0.005999999955296514
+              ],
+              "baseColorFactor": [
+                0.3799999952316284,
+                0.36000001430511475,
+                0.23000000417232513,
+                1
+              ],
+              "extensions": []
+            }
+          ],
+          "extensionsUsed": [],
+          "extensionsRequired": [],
+          "animations": [
+            {
+              "name": "grow",
+              "channels": 37,
+              "time_min_s": 0,
+              "time_max_s": 4,
+              "duration_s": 4
+            },
+            {
+              "name": "idle",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 3,
+              "duration_s": 3
+            },
+            {
+              "name": "withered",
+              "channels": 22,
+              "time_min_s": 0,
+              "time_max_s": 1,
+              "duration_s": 1
+            }
+          ]
+        },
+        "variant": "withered",
+        "lod": 2,
+        "clips": {
+          "expected": [
+            "grow",
+            "idle",
+            "withered"
+          ],
+          "missing": [],
+          "details": {
+            "grow": {
+              "duration_s": 4,
+              "channels": 37,
+              "spec_s": [
+                3.0,
+                5.0
+              ],
+              "ok": true
+            },
+            "idle": {
+              "duration_s": 3,
+              "channels": 22,
+              "spec_s": [
+                2.4,
+                4.0
+              ],
+              "ok": true
+            },
+            "withered": {
+              "duration_s": 1,
+              "channels": 22,
+              "spec_s": [
+                0.0,
+                2.0
+              ],
+              "ok": true
+            }
+          },
+          "ok": true,
+          "reimport_names": [
+            "grow",
+            "idle",
+            "withered"
+          ]
+        },
+        "budget_tris": 60,
+        "budget_tolerance_tris": 69,
+        "tris_within_budget": true,
+        "tris_within_tolerance": true,
+        "reimport": {
+          "tris_reimport": 56,
+          "tris_per_object": {
+            "center": 18,
+            "glow": 2,
+            "leaf_01": 2,
+            "leaf_02": 2,
+            "petal_01": 2,
+            "petal_02": 2,
+            "petal_03": 2,
+            "petal_04": 2,
+            "petal_05": 2,
+            "petal_06": 2,
+            "petal_07": 2,
+            "petal_08": 2,
+            "stem": 16
+          },
+          "objects": [
+            "center",
+            "flower",
+            "glow",
+            "leaf_01",
+            "leaf_02",
+            "petal_01",
+            "petal_02",
+            "petal_03",
+            "petal_04",
+            "petal_05",
+            "petal_06",
+            "petal_07",
+            "petal_08",
+            "stem"
+          ],
+          "hierarchy": {
+            "flower": [
+              "center",
+              "glow",
+              "leaf_01",
+              "leaf_02",
+              "petal_01",
+              "petal_02",
+              "petal_03",
+              "petal_04",
+              "petal_05",
+              "petal_06",
+              "petal_07",
+              "petal_08",
+              "stem"
+            ]
+          },
+          "actions": [
+            {
+              "name": "grow",
+              "frame_start": 0.0,
+              "frame_end": 96.0,
+              "duration_s": 4.0
+            },
+            {
+              "name": "idle",
+              "frame_start": 0.0,
+              "frame_end": 72.0,
+              "duration_s": 3.0
+            },
+            {
+              "name": "withered",
+              "frame_start": 0.0,
+              "frame_end": 24.0,
+              "duration_s": 1.0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

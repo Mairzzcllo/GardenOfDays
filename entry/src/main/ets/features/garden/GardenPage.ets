@@ -1,0 +1,1197 @@
+import { common } from '@kit.AbilityKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { Scene } from '@kit.ArkGraphics3D';
+import { AppButton, ButtonVariant } from '../../components/AppButton';
+import { PROBE_ENABLED } from '../../core/BuildFlags';
+import { DataService } from '../../core/DataService';
+import { DialogManager, DialogOptions } from '../../core/DialogManager';
+import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
+import { ThemeColor, ThemeFont, ThemeRadius, ThemeSpace } from '../../core/Theme';
+import {
+  DayMode,
+  DayRecord,
+  DayStatus,
+  MOOD_COLOR_IDS,
+  Wallet
+} from '../../data/Dto';
+import { IDataRepository } from '../../data/RepositoryPort';
+import { addDays, prevDayKey, toDayKey } from '../../domain/dateKey';
+import { dayOfMonth } from '../../three/pure/monthlySlots';
+import { planRepair, RepairError, RepairPlan } from '../../domain/repair';
+import {
+  DayLabel,
+  Garden3DHit,
+  GardenOptions,
+  GardenStatsV2,
+  GrowPhase,
+  GrowState
+} from '../../three/Garden3D';
+import { ArkGarden3D } from '../../three/ArkGarden3D';
+import { planUnlocks, UnlockPlan } from '../shell/pure/bootstrapPlan';
+import { GrowRequest } from '../shell/pure/growRequest';
+import { buildGardenView, GardenViewState } from './GardenViewModel';
+import { showDayDetail } from './DayDetailDialog';
+import { GardenHud, formatGardenHud } from './GardenHud';
+import { GardenLabels } from './GardenLabels';
+
+const DOMAIN: number = 0x0000;
+const TAG: string = 'GOD';
+const DIALOG_TOKEN: string = 'garden';
+
+const GARDEN_WINDOW_DAYS: number = 365;
+const LABEL_MAX: number = 12;
+/** Label 向上偏移，避免压在花头上；x 仍按投影居中。 */
+const LABEL_Y_OFFSET_VP: number = 28;
+const LABEL_REFRESH_MS: number = 16;
+const TAP_SUPPRESS_MS: number = 220;
+const RAYCAST_WAIT_MS: number = 700;
+const FALLBACK_TOP_VP: number = 24;
+const FALLBACK_BOTTOM_VP: number = 16;
+/** 覆盖层会盖住花，顶部/底部区域不参与花园点击命中。 */
+const TOP_TAP_GUARD_VP: number = 156;
+const BOTTOM_TAP_GUARD_VP: number = 84;
+
+/** 最近 30 天每天一条；更早按每 3 天一条确定性稀疏，覆盖全年各月块。 */
+const DEMO_DAILY_TAIL_DAYS: number = 30;
+const DEMO_SPARSE_STEP_DAYS: number = 3;
+
+/**
+ * G2/G5 截图与空态验证用的内存演示数据：不落盘、不调 saveDay。
+ * 365 天窗口内约 142 条：最近 30 天连续，其余每 3 天一条，跨约 13 个月块。
+ * 3 个 colorId 按记录顺序轮换；today 为 growing stage=3。
+ */
+function buildDemoRecords(todayKey: string): DayRecord[] {
+  const records: DayRecord[] = [];
+  const nowMs: number = Date.now();
+  const colorIds: string[] = [MOOD_COLOR_IDS[0], MOOD_COLOR_IDS[4], MOOD_COLOR_IDS[8]];
+  let sequence: number = 0;
+  for (let offset = GARDEN_WINDOW_DAYS - 1; offset >= 0; offset--) {
+    const inDailyTail: boolean = offset < DEMO_DAILY_TAIL_DAYS;
+    const sparseHit: boolean = offset % DEMO_SPARSE_STEP_DAYS === 0;
+    if (!inDailyTail && !sparseHit) {
+      continue;
+    }
+    const dateKey: string = addDays(todayKey, -offset);
+    const colorId: string = colorIds[sequence % colorIds.length];
+    if (offset === 0) {
+      const today: DayRecord = {
+        dateKey: dateKey,
+        mode: 'checkin',
+        stage: 3,
+        status: 'growing',
+        flowerId: 'flower_placeholder',
+        colorId: colorId,
+        habitIds: [],
+        taskIds: [],
+        totalCount: 1,
+        completedIds: [],
+        moodId: 'calm',
+        note: '今日演示（生长中）',
+        createdAt: nowMs,
+        updatedAt: nowMs
+      };
+      records.push(today);
+      sequence += 1;
+      continue;
+    }
+    const withered: boolean = offset % 4 === 1;
+    const status: DayStatus = withered ? 'withered' : 'bloomed';
+    const mode: DayMode = offset % 7 === 0 ? 'mood' : 'checkin';
+    const record: DayRecord = {
+      dateKey: dateKey,
+      mode: mode,
+      stage: 4,
+      status: status,
+      flowerId: 'flower_placeholder',
+      colorId: colorId,
+      habitIds: [],
+      taskIds: [],
+      totalCount: 1,
+      completedIds: [],
+      moodId: mode === 'mood' ? 'joy' : null,
+      note: `演示数据 · ${dateKey}`,
+      createdAt: nowMs,
+      updatedAt: nowMs
+    };
+    records.push(record);
+    sequence += 1;
+  }
+  return records;
+}
+
+/**
+ * M3 花园页：Component3D + ArkUI 覆盖层 + 手势 + 弹窗 + 生命周期。
+ * 只读 Repository 数据，不写存储、不做每日唯一/花肥/解锁等业务判定。
+ * 硬约束：不用 displaySync 每帧驱动相机，只在手势/前后台事件刷新覆盖层。
+ */
+@Component
+export struct GardenPage {
+  @State scene: Scene | null = null;
+  @State ready: boolean = false;
+  @State errorText: string = '';
+  @State labels: DayLabel[] = [];
+  @State hudText: string = '';
+  @State isEmpty: boolean = false;
+  @State growState: GrowState | null = null;
+  @State growBlocked: boolean = false;
+  @State demoActive: boolean = false;
+  @State recordCount: number = 0;
+  @State dataBusy: boolean = false;
+  @State insets: SafeAreaInsets = new SafeAreaInsets();
+  @StorageProp('god_app_foreground') @Watch('onForegroundChanged') appForeground: boolean = true;
+
+  /** 外壳在进入花园时传入：今天新种的花按 full/stage 请求播放一次。 */
+  growRequest: GrowRequest | null = null;
+  onExit: () => void = () => {
+  };
+  onBlockedChange: (blocked: boolean) => void = () => {
+  };
+  onPlantRequest: () => void = () => {
+  };
+
+  private readonly dialog: DialogManager = DialogManager.getInstance();
+  private garden: ArkGarden3D | null = null;
+  private recordsByDay: Map<string, DayRecord> = new Map<string, DayRecord>();
+  private todayKey: string = '';
+  private latestDayKey: string = '';
+  private powerSave: boolean = false;
+  private widthVp: number = 0;
+  private heightVp: number = 0;
+  private labelTimer: number = -1;
+  private lastPanX: number = 0;
+  private lastPanY: number = 0;
+  private lastPinchScale: number = 1;
+  private panMoved: number = 0;
+  private suppressTapUntilMs: number = 0;
+  private raycastWaitUntilMs: number = 0;
+  private lastGrowPhase: GrowPhase = 'idle';
+  private dialogAttached: boolean = false;
+  private disposed: boolean = false;
+  private growRequestConsumed: boolean = false;
+
+  aboutToAppear(): void {
+    this.disposed = false;
+    this.growRequestConsumed = false;
+    this.dialogAttached = true;
+    this.dialog.attach(this.getUIContext(), DIALOG_TOKEN);
+    this.measureSafeArea();
+    this.bootGarden();
+  }
+
+  aboutToDisappear(): void {
+    this.disposed = true;
+    if (this.growBlocked) {
+      this.growBlocked = false;
+      this.onBlockedChange(false);
+    }
+    if (this.labelTimer !== -1) {
+      clearTimeout(this.labelTimer);
+      this.labelTimer = -1;
+    }
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden !== null) {
+      garden.onHit(null);
+      garden.onGrowState(null);
+    }
+    this.garden = null;
+    this.scene = null;
+    this.labels = [];
+    this.growState = null;
+    this.recordsByDay.clear();
+    if (this.dialogAttached) {
+      this.dialogAttached = false;
+      this.dialog.dismissAll();
+      this.dialog.detach(DIALOG_TOKEN);
+    }
+    if (garden !== null) {
+      try {
+        garden.dispose();
+      } catch (err) {
+        hilog.warn(DOMAIN, TAG, '[GOD] garden dispose failed: %{public}s', (err as Error).message);
+      }
+    }
+    hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] garden page unmount');
+  }
+
+  private async measureSafeArea(): Promise<void> {
+    const insets: SafeAreaInsets = await SafeArea.measure(this.getUIContext());
+    if (!this.disposed) {
+      this.insets = insets;
+    }
+  }
+
+  private async bootGarden(): Promise<void> {
+    try {
+      const context: common.Context = this.getUIContext().getHostContext() as common.Context;
+      const garden: ArkGarden3D = new ArkGarden3D(context);
+      this.garden = garden;
+      garden.onHit((hit: Garden3DHit): void => {
+        this.handleRaycastHit(hit);
+      });
+      garden.onGrowState((state: GrowState): void => {
+        this.handleGrowState(state);
+      });
+      await garden.init();
+      if (this.disposed) {
+        garden.onHit(null);
+        garden.onGrowState(null);
+        garden.dispose();
+        return;
+      }
+      this.scene = garden.scene;
+      if (this.scene === null) {
+        // ArkGarden3D 内部已降级并记录 garden-load-failed；页面保留覆盖层可用。
+        this.errorText = '3D 场景未就绪';
+      }
+      if (this.widthVp > 1 && this.heightVp > 1) {
+        garden.setViewport(this.widthVp, this.heightVp);
+      }
+      await this.loadGardenData(garden);
+      hilog.info(DOMAIN, TAG, '[GOD] garden page mounted scene=%{public}s',
+        garden.scene === null ? 'null' : 'ready');
+    } catch (err) {
+      if (!this.disposed) {
+        this.errorText = '花园加载失败';
+      }
+      hilog.error(DOMAIN, TAG, '[GOD] garden page boot failed garden-load-failed: %{public}s',
+        (err as Error).message);
+    }
+  }
+
+  private async loadGardenData(garden: ArkGarden3D): Promise<void> {
+    const repo: IDataRepository | null = DataService.getRepository();
+    let records: DayRecord[] = repo !== null ? repo.listDays() : [];
+    this.powerSave = repo !== null ? repo.getSettings().powerSave : false;
+    this.todayKey = toDayKey(new Date());
+    // 空仓库必须展示空花田；演示数据只由「演示 365」按钮显式触发。
+    await this.applyRecords(garden, records, false);
+  }
+
+  /** 月度视图窗口 = 今天是几号，正好覆盖本月 1 号到今天。 */
+  private monthWindowDays(): number {
+    const day: number = dayOfMonth(this.todayKey);
+    return day >= 1 ? day : 1;
+  }
+
+  /**
+   * 单次数据落位：configure（同 endDayKey 不重载 GLB）→ load → focusCenter。
+   * boot、演示 365 开关、切回真实仓库都走这一条路径。
+   */
+  private async applyRecords(garden: ArkGarden3D, records: DayRecord[], demo: boolean): Promise<void> {
+    this.recordsByDay.clear();
+    for (let i = 0; i < records.length; i++) {
+      this.recordsByDay.set(records[i].dateKey, records[i]);
+    }
+    const monthDays: number = this.monthWindowDays();
+    const view: GardenViewState = buildGardenView(records, this.todayKey, monthDays);
+    this.latestDayKey = view.latestDayKey === null ? this.todayKey : view.latestDayKey;
+    const options: GardenOptions = {
+      endDayKey: this.todayKey,
+      windowDays: monthDays,
+      visibleChunkRadius: 1,
+      powerSave: this.powerSave
+    };
+    garden.configure(options);
+    await garden.load(view.flowers);
+    if (this.disposed) {
+      return;
+    }
+    garden.focusCenter();
+    this.isEmpty = view.isEmpty;
+    this.ready = true;
+    this.recordCount = view.flowers.length;
+    this.demoActive = demo;
+    this.refreshLabels();
+    this.refreshStats();
+    hilog.info(DOMAIN, TAG,
+      '[GOD] garden page data demo=%{public}s records=%{public}d flowers=%{public}d empty=%{public}s',
+      `${demo}`, records.length, view.flowers.length, `${view.isEmpty}`);
+    this.consumeGrowRequest(garden);
+  }
+
+  /**
+   * 外壳请求只在首次成功 load 后执行一次：full 播完整仪式，stage 只推进阶段。
+   * 对应记录不在仓库内时跳过（仍标记 consumed），避免后续重载误播。
+   */
+  private consumeGrowRequest(garden: ArkGarden3D): void {
+    const request: GrowRequest | null = this.growRequest;
+    if (request === null || this.growRequestConsumed || this.disposed) {
+      return;
+    }
+    this.growRequestConsumed = true;
+    const record: DayRecord | undefined = this.recordsByDay.get(request.dayKey);
+    if (record === undefined) {
+      hilog.warn(DOMAIN, TAG,
+        '[GOD] garden grow request skipped day=%{public}s mode=%{public}s reason=no-record',
+        request.dayKey, request.mode);
+      return;
+    }
+    hilog.info(DOMAIN, TAG, '[GOD] garden grow request day=%{public}s mode=%{public}s',
+      request.dayKey, request.mode);
+    this.runGrowRequest(garden, request, record);
+  }
+
+  private async runGrowRequest(garden: ArkGarden3D, request: GrowRequest,
+    record: DayRecord): Promise<void> {
+    try {
+      if (request.mode === 'stage') {
+        await garden.advanceStage(request.dayKey, record.stage, record.status);
+        return;
+      }
+      this.setBlocked(true);
+      await garden.playGrow(request.dayKey);
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, '[GOD] garden grow request failed day=%{public}s: %{public}s',
+        request.dayKey, (err as Error).message);
+    } finally {
+      if (!this.disposed) {
+        this.syncBlocked();
+        this.scheduleLabelRefresh();
+        this.refreshStats();
+      }
+    }
+  }
+
+  /** 「演示 365」：内存数据 ⇄ 真实仓库数据切换，均不落盘。 */
+  private applyLod(level: number): void {
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null || this.disposed) {
+      return;
+    }
+    garden.forceLod(level);
+    this.scheduleLabelRefresh();
+    this.refreshStats();
+    hilog.info(DOMAIN, TAG, '[GOD] garden debug lod=%{public}d', level);
+  }
+
+  private previewEmpty(): void {
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null || this.disposed || this.dataBusy) {
+      return;
+    }
+    this.dataBusy = true;
+    const records: DayRecord[] = [];
+    this.applyRecords(garden, records, true).then((): void => {
+      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] garden empty preview');
+    }).catch((err: Error) => {
+      hilog.error(DOMAIN, TAG, '[GOD] garden empty preview failed: %{public}s', err.message);
+    }).finally(() => {
+      if (!this.disposed) {
+        this.dataBusy = false;
+      }
+    });
+  }
+
+  /**
+   * 调试用：写入一条昨日枯萎记录（habit 2 项完成 1 项），用于验证补救链路。
+   * 仅 PROBE_ENABLED 暴露按钮；数据会落盘，验证后用「数据清除」清理。
+   */
+  private async injectWitheredDemo(): Promise<void> {
+    if (this.dataBusy || this.growBlocked || this.disposed) {
+      return;
+    }
+    const repo: IDataRepository | null = DataService.getRepository();
+    const garden: ArkGarden3D | null = this.garden;
+    if (repo === null || garden === null) {
+      return;
+    }
+    this.dataBusy = true;
+    try {
+      const nowMs: number = Date.now();
+      const dayKey: string = prevDayKey(this.todayKey);
+      const record: DayRecord = {
+        dateKey: dayKey,
+        mode: 'habit',
+        stage: 2,
+        status: 'withered',
+        flowerId: 'clover',
+        colorId: 'blue',
+        habitIds: ['demo-habit-a', 'demo-habit-b'],
+        taskIds: [],
+        totalCount: 2,
+        completedIds: ['demo-habit-a'],
+        moodId: null,
+        note: '调试枯萎数据',
+        createdAt: nowMs - 86400000,
+        updatedAt: nowMs
+      };
+      await repo.saveDay(record);
+      const records: DayRecord[] = repo.listDays();
+      this.powerSave = repo.getSettings().powerSave;
+      await this.applyRecords(garden, records, false);
+      garden.focusDay(dayKey);
+      this.scheduleLabelRefresh();
+      hilog.info(DOMAIN, TAG, '[GOD] garden debug withered injected day=%{public}s', dayKey);
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, '[GOD] garden debug withered failed: %{public}s',
+        (err as Error).message);
+    } finally {
+      if (!this.disposed) {
+        this.dataBusy = false;
+      }
+    }
+  }
+
+  private async toggleDemo(): Promise<void> {    if (this.dataBusy || this.growBlocked || this.disposed) {
+      return;
+    }
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null) {
+      return;
+    }
+    this.dataBusy = true;
+    try {
+      if (this.demoActive) {
+        const repo: IDataRepository | null = DataService.getRepository();
+        const records: DayRecord[] = repo !== null ? repo.listDays() : [];
+        this.powerSave = repo !== null ? repo.getSettings().powerSave : this.powerSave;
+        await this.applyRecords(garden, records, false);
+        hilog.info(DOMAIN, TAG, '[GOD] garden demo off records=%{public}d', records.length);
+      } else {
+        const records: DayRecord[] = buildDemoRecords(this.todayKey);
+        await this.applyRecords(garden, records, true);
+        hilog.info(DOMAIN, TAG, '[GOD] garden demo on records=%{public}d persisted=false',
+          records.length);
+      }
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, '[GOD] garden demo toggle failed: %{public}s',
+        (err as Error).message);
+    } finally {
+      if (!this.disposed) {
+        this.dataBusy = false;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- 覆盖层刷新
+
+  private scheduleLabelRefresh(): void {
+    if (this.labelTimer !== -1) {
+      return;
+    }
+    this.labelTimer = setTimeout(() => {
+      this.labelTimer = -1;
+      if (!this.disposed) {
+        this.refreshLabels();
+      }
+    }, LABEL_REFRESH_MS);
+  }
+
+  private refreshLabels(): void {
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null) {
+      if (this.labels.length > 0) {
+        this.labels = [];
+      }
+      return;
+    }
+    const projected: DayLabel[] = garden.labels();
+    projected.sort((a: DayLabel, b: DayLabel): number => a.depth - b.depth);
+    const capped: DayLabel[] = [];
+    const limit: number = Math.min(LABEL_MAX, projected.length);
+    for (let i = 0; i < limit; i++) {
+      const source: DayLabel = projected[i];
+      const shifted: DayLabel = {
+        dayKey: source.dayKey,
+        xVp: source.xVp,
+        yVp: source.yVp - LABEL_Y_OFFSET_VP,
+        depth: source.depth
+      };
+      capped.push(shifted);
+    }
+    this.labels = capped;
+  }
+
+  private refreshStats(): void {
+    if (!PROBE_ENABLED) {
+      return;
+    }
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null) {
+      this.hudText = '';
+      return;
+    }
+    const stats: GardenStatsV2 = garden.stats();
+    this.hudText = `记录 ${this.recordCount} · ${formatGardenHud(stats)}`;
+  }
+
+  // ---------------------------------------------------------------- 手势
+
+  private handlePanUpdate(offsetX: number, offsetY: number): void {
+    if (this.disposed || this.growBlocked) {
+      return;
+    }
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null) {
+      return;
+    }
+    const dx: number = offsetX - this.lastPanX;
+    const dy: number = offsetY - this.lastPanY;
+    this.lastPanX = offsetX;
+    this.lastPanY = offsetY;
+    if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) {
+      return;
+    }
+    this.panMoved += Math.abs(dx) + Math.abs(dy);
+    garden.panBy(dx, dy);
+    this.scheduleLabelRefresh();
+  }
+
+  private handlePanStart(): void {
+    this.lastPanX = 0;
+    this.lastPanY = 0;
+    this.panMoved = 0;
+  }
+
+  private handlePinchUpdate(scale: number): void {
+    if (this.disposed || this.growBlocked) {
+      return;
+    }
+    const previous: number = this.lastPinchScale;
+    if (!Number.isFinite(scale) || scale <= 0 || previous <= 0) {
+      return;
+    }
+    this.lastPinchScale = scale;
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null) {
+      return;
+    }
+    garden.zoomBy(scale / previous);
+    this.scheduleLabelRefresh();
+  }
+
+  private handleGestureStart(): void {
+    this.lastPinchScale = 1;
+  }
+
+  private handleGestureEnd(): void {
+    // 拖动/捏合结束后短暂屏蔽点击，避免手势尾帧误开详情。
+    if (this.panMoved > 4) {
+      this.suppressTapUntilMs = Date.now() + TAP_SUPPRESS_MS;
+    }
+    this.panMoved = 0;
+    this.lastPinchScale = 1;
+    this.scheduleLabelRefresh();
+    this.refreshStats();
+  }
+
+  private handleTap(xVp: number, yVp: number): void {
+    if (this.disposed || this.growBlocked || this.dataBusy) {
+      return;
+    }
+    if (Date.now() < this.suppressTapUntilMs || this.panMoved > 4) {
+      return;
+    }
+    if (this.isOverlayZone(yVp)) {
+      return;
+    }
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null) {
+      return;
+    }
+    const hit: Garden3DHit | null = garden.hitTest(xVp, yVp);
+    if (hit === null) {
+      // 投影未命中时，raycast 异步结果可能补一条；只在此窗口内接受。
+      this.raycastWaitUntilMs = Date.now() + RAYCAST_WAIT_MS;
+      return;
+    }
+    this.raycastWaitUntilMs = 0;
+    this.openDayDetail(hit.dayKey);
+  }
+
+  private handleRaycastHit(hit: Garden3DHit): void {
+    if (this.disposed || this.growBlocked || this.dataBusy) {
+      return;
+    }
+    if (this.raycastWaitUntilMs <= 0 || Date.now() > this.raycastWaitUntilMs) {
+      return;
+    }
+    this.raycastWaitUntilMs = 0;
+    if (this.dialog.isOpen()) {
+      return;
+    }
+    this.openDayDetail(hit.dayKey);
+  }
+
+  private isOverlayZone(yVp: number): boolean {
+    if (this.heightVp <= 1) {
+      return false;
+    }
+    const top: number = this.topPadding() + TOP_TAP_GUARD_VP;
+    const bottom: number = this.heightVp - this.bottomPadding() - BOTTOM_TAP_GUARD_VP;
+    return yVp < top || yVp > bottom;
+  }
+
+  private openDayDetail(dayKey: string): void {
+    const record: DayRecord | undefined = this.recordsByDay.get(dayKey);
+    if (record === undefined) {
+      return;
+    }
+    const shown: boolean = record.status === 'withered' ?
+      showDayDetail(this.dialog, record, (): void => {
+        this.startRepair(dayKey);
+      }) :
+      showDayDetail(this.dialog, record);
+    hilog.info(DOMAIN, TAG, '[GOD] garden detail day=%{public}s shown=%{public}s',
+      dayKey, `${shown}`);
+  }
+
+  // ---------------------------------------------------------------- 补救
+
+  /** 详情弹窗确认后调用：先算方案；不足只提示，可补救再确认后才写数据。 */
+  private startRepair(dayKey: string): void {
+    if (this.disposed) {
+      return;
+    }
+    const repo: IDataRepository | null = DataService.getRepository();
+    if (repo === null) {
+      hilog.warn(DOMAIN, TAG, '%{public}s', '[GOD] garden repair skipped: repository missing');
+      return;
+    }
+    const record: DayRecord | null = repo.getDay(dayKey);
+    if (record === null) {
+      hilog.warn(DOMAIN, TAG, '[GOD] garden repair skipped day=%{public}s reason=no-record', dayKey);
+      return;
+    }
+    const wallet: Wallet = repo.getWallet();
+    let plan: RepairPlan;
+    try {
+      plan = planRepair(record, wallet, this.todayKey, Date.now());
+    } catch (err) {
+      if (err instanceof RepairError) {
+        hilog.warn(DOMAIN, TAG, '[GOD] garden repair rejected day=%{public}s code=%{public}s',
+          dayKey, err.code);
+      } else {
+        hilog.error(DOMAIN, TAG, '[GOD] garden repair failed day=%{public}s: %{public}s',
+          dayKey, (err as Error).message);
+      }
+      this.showGardenMessage('补救失败', '补救失败，请重试');
+      return;
+    }
+    if (!plan.affordable) {
+      const shortage: number = plan.cost - wallet.fertilizer;
+      hilog.info(DOMAIN, TAG,
+        '[GOD] garden repair unaffordable day=%{public}s cost=%{public}d need=%{public}d',
+        dayKey, plan.cost, shortage);
+      this.showGardenMessage('提示', `花肥不足，还差 ${shortage} 个`);
+      return;
+    }
+    this.showRepairConfirm(plan);
+  }
+
+  private showRepairConfirm(plan: RepairPlan): void {
+    const options: DialogOptions = new DialogOptions();
+    options.key = `garden-repair-${plan.dayKey}`;
+    options.title = '确认补救';
+    options.message = `缺口 ${plan.gapDays} 天 · 消耗花肥 ${plan.cost} 个`;
+    options.primaryText = '确认补救';
+    options.secondaryText = '取消';
+    options.hasSecondary = true;
+    options.dismissOnMask = true;
+    options.onConfirm = (): void => {
+      this.commitRepair(plan);
+    };
+    this.dialog.show(options);
+  }
+
+  /** 原子提交：钱包 → 记录；记录失败回滚钱包。成功后重载花园并聚焦该日。 */
+  private async commitRepair(plan: RepairPlan): Promise<void> {
+    const repo: IDataRepository | null = DataService.getRepository();
+    const nextWallet: Wallet | null = plan.nextWallet;
+    const nextRecord: DayRecord | null = plan.nextRecord;
+    if (repo === null || nextWallet === null || nextRecord === null || this.disposed) {
+      hilog.warn(DOMAIN, TAG, '[GOD] garden repair commit skipped day=%{public}s', plan.dayKey);
+      return;
+    }
+    const oldWallet: Wallet = repo.getWallet();
+    this.dataBusy = true;
+    try {
+      await repo.saveWallet(nextWallet);
+    } catch (err) {
+      this.dataBusy = false;
+      hilog.error(DOMAIN, TAG,
+        '[GOD] garden repair wallet save failed day=%{public}s: %{public}s',
+        plan.dayKey, (err as Error).message);
+      this.showGardenMessage('补救失败', '补救失败，请重试');
+      return;
+    }
+    try {
+      await repo.saveDay(nextRecord);
+      // 两键同一次 flush；失败时 Repository 回滚这两次写入。
+      await repo.flush();
+    } catch (err) {
+      hilog.error(DOMAIN, TAG,
+        '[GOD] garden repair day save failed day=%{public}s: %{public}s',
+        plan.dayKey, (err as Error).message);
+      try {
+        await repo.saveWallet(oldWallet);
+        await repo.flush();
+      } catch (rollbackErr) {
+        hilog.error(DOMAIN, TAG,
+          '[GOD] garden repair wallet rollback failed day=%{public}s: %{public}s',
+          plan.dayKey, (rollbackErr as Error).message);
+      }
+      this.dataBusy = false;
+      this.showGardenMessage('补救失败', '补救失败，请重试');
+      return;
+    }
+
+    try {
+      // 补救不奖励花肥：不传 wallet。
+      const unlock: UnlockPlan =
+        planUnlocks(repo.listDays(), repo.getCatalog(), nextRecord, Date.now());
+      if (unlock.newlyUnlocked.length > 0) {
+        await repo.saveCatalog(unlock.catalog);
+      }
+    } catch (err) {
+      // 解锁失败不回滚已成功的补救，只记日志。
+      hilog.error(DOMAIN, TAG,
+        '[GOD] garden repair unlock failed day=%{public}s: %{public}s',
+        plan.dayKey, (err as Error).message);
+    }
+
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden !== null && !this.disposed) {
+      try {
+        await this.applyRecords(garden, repo.listDays(), false);
+        garden.focusDay(plan.dayKey);
+        this.scheduleLabelRefresh();
+        this.refreshStats();
+      } catch (err) {
+        hilog.error(DOMAIN, TAG,
+          '[GOD] garden repair reload failed day=%{public}s: %{public}s',
+          plan.dayKey, (err as Error).message);
+      }
+    }
+    this.dataBusy = false;
+    hilog.info(DOMAIN, TAG, '[GOD] garden repair done day=%{public}s cost=%{public}d',
+      plan.dayKey, plan.cost);
+    this.showGardenMessage('补救成功', '已补救，花园恢复了一朵花');
+  }
+
+  private showGardenMessage(title: string, message: string): void {
+    if (this.disposed) {
+      return;
+    }
+    const options: DialogOptions = new DialogOptions();
+    options.title = title;
+    options.message = message;
+    options.primaryText = '知道了';
+    options.hasSecondary = false;
+    options.dismissOnMask = true;
+    this.dialog.show(options);
+  }
+
+  private handleAreaChange(newArea: Area): void {
+    const widthVp: number = Number(newArea.width);
+    const heightVp: number = Number(newArea.height);
+    if (!(widthVp > 1) || !(heightVp > 1)) {
+      return;
+    }
+    this.widthVp = widthVp;
+    this.heightVp = heightVp;
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden !== null) {
+      garden.setViewport(widthVp, heightVp);
+    }
+    this.scheduleLabelRefresh();
+  }
+
+  // ---------------------------------------------------------------- 生长 / 前后台
+
+  private async runGrowDemo(): Promise<void> {
+    if (this.growBlocked || this.disposed) {
+      return;
+    }
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null) {
+      return;
+    }
+    const dayKey: string = this.growDayKey();
+    if (dayKey.length === 0) {
+      return;
+    }
+    this.setBlocked(true);
+    try {
+      await garden.playGrow(dayKey);
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, '[GOD] garden grow request failed: %{public}s',
+        (err as Error).message);
+    } finally {
+      if (!this.disposed) {
+        this.syncBlocked();
+        this.scheduleLabelRefresh();
+        this.refreshStats();
+      }
+    }
+    hilog.info(DOMAIN, TAG, '[GOD] garden grow demo day=%{public}s done', dayKey);
+  }
+
+  private growDayKey(): string {
+    if (this.recordsByDay.has(this.todayKey)) {
+      return this.todayKey;
+    }
+    return this.latestDayKey;
+  }
+
+  private handleGrowState(state: GrowState): void {
+    if (this.disposed) {
+      return;
+    }
+    this.growState = state;
+    this.syncBlocked();
+    if (state.phase !== this.lastGrowPhase) {
+      this.lastGrowPhase = state.phase;
+      this.scheduleLabelRefresh();
+      this.refreshStats();
+    }
+  }
+
+  private syncBlocked(): void {
+    const garden: ArkGarden3D | null = this.garden;
+    const blocked: boolean = garden !== null ? garden.isInputBlocked() : false;
+    this.setBlocked(blocked);
+  }
+
+  private setBlocked(blocked: boolean): void {
+    if (this.disposed || this.growBlocked === blocked) {
+      return;
+    }
+    this.growBlocked = blocked;
+    this.onBlockedChange(blocked);
+    hilog.info(DOMAIN, TAG, '[GOD] garden input blocked=%{public}s', `${blocked}`);
+  }
+
+  private onForegroundChanged(): void {
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null) {
+      return;
+    }
+    if (this.appForeground) {
+      garden.resume();
+      this.refreshLabels();
+      this.refreshStats();
+      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] garden resume on foreground');
+      return;
+    }
+    garden.pause();
+    hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] garden pause on background');
+  }
+
+  // ---------------------------------------------------------------- 布局
+
+  private topPadding(): number {
+    return this.insets.top > 0 ? this.insets.top : FALLBACK_TOP_VP;
+  }
+
+  private bottomPadding(): number {
+    return this.insets.bottom > 0 ? this.insets.bottom : FALLBACK_BOTTOM_VP;
+  }
+
+  private growText(): string {
+    const state: GrowState | null = this.growState;
+    if (state === null) {
+      return '生长中…';
+    }
+    return `生长中… ${Math.round(state.progress * 100)}%`;
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.TopStart }) {
+      Text('')
+        .width('100%')
+        .height('100%')
+        .linearGradient({
+          angle: 165,
+          colors: [
+            [ThemeColor.BG_ROOT, 0.0],
+            [ThemeColor.BG_SURFACE_ALT, 0.55],
+            [ThemeColor.BG_ROOT, 1.0]
+          ]
+        })
+        .hitTestBehavior(HitTestMode.None)
+
+      if (this.scene !== null) {
+        Component3D({ scene: this.scene as Scene, modelType: ModelType.TEXTURE })
+          .width('100%')
+          .height('100%')
+      }
+
+      if (!this.ready && this.errorText.length === 0) {
+        Text('花园加载中…')
+          .fontSize(ThemeFont.BODY)
+          .fontColor(ThemeColor.TEXT_MUTED)
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .position({ x: 0, y: '45%' })
+          .hitTestBehavior(HitTestMode.None)
+      }
+
+      if (this.errorText.length > 0) {
+        Column({ space: ThemeSpace.MD }) {
+          Text(this.errorText)
+            .fontSize(ThemeFont.TITLE)
+            .fontColor(ThemeColor.DANGER)
+          Text('3D 场景未就绪，覆盖层仍可用')
+            .fontSize(ThemeFont.CAPTION)
+            .fontColor(ThemeColor.TEXT_MUTED)
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Center)
+        .position({ x: 0, y: '42%' })
+        .hitTestBehavior(HitTestMode.None)
+      }
+
+      if (this.ready && this.isEmpty && this.errorText.length === 0) {
+        Column({ space: ThemeSpace.LG }) {
+          Stack({ alignContent: Alignment.Center }) {
+            Circle({ width: 156, height: 156 })
+              .fill('#14FFD27A')
+            Circle({ width: 108, height: 108 })
+              .fill('#33FFD27A')
+            Circle({ width: 62, height: 62 })
+              .fill('#66FFD27A')
+            Circle({ width: 26, height: 26 })
+              .fill(ThemeColor.ACCENT)
+          }
+          .width(156)
+          .height(156)
+
+          Text('空花田')
+            .fontSize(ThemeFont.TITLE)
+            .fontColor(ThemeColor.TEXT_SECONDARY)
+          Text('种下今天，第一朵花会在这里发光')
+            .fontSize(ThemeFont.CAPTION)
+            .fontColor(ThemeColor.TEXT_MUTED)
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .hitTestBehavior(HitTestMode.None)
+      }
+
+      if (this.labels.length > 0) {
+        GardenLabels({ labels: this.labels })
+      }
+
+      Column() {
+        Column({ space: ThemeSpace.SM }) {
+          Row({ space: ThemeSpace.LG }) {
+            Text('花园')
+              .fontSize(ThemeFont.TITLE)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(ThemeColor.TEXT_PRIMARY)
+            Blank()
+            Text(this.ready ? (this.isEmpty ? '空态' :
+              `${this.recordCount} 条记录${this.demoActive ? ' · 演示' : ''}`) : '加载中')
+              .fontSize(ThemeFont.MICRO)
+              .fontColor(ThemeColor.TEXT_TERTIARY)
+          }
+          .width('100%')
+
+          if (this.growBlocked) {
+            Text(this.growText())
+              .fontSize(ThemeFont.LABEL)
+              .fontColor(ThemeColor.ACCENT)
+              .width('100%')
+              .padding({
+                left: ThemeSpace.LG,
+                right: ThemeSpace.LG,
+                top: ThemeSpace.SM,
+                bottom: ThemeSpace.SM
+              })
+              .backgroundColor(ThemeColor.BG_ACCENT_SOFT)
+              .borderRadius(ThemeRadius.SM)
+          }
+
+          if (PROBE_ENABLED && this.hudText.length > 0) {
+            GardenHud({ text: this.hudText })
+          }
+        }
+        .width('100%')
+        .padding({
+          left: ThemeSpace.PAGE,
+          right: ThemeSpace.PAGE,
+          top: this.topPadding(),
+          bottom: ThemeSpace.SM
+        })
+        .alignItems(HorizontalAlign.Start)
+
+        Blank()
+
+        Column({ space: ThemeSpace.LG }) {
+          AppButton({
+            label: '种花',
+            isEnabled: !this.growBlocked && !this.dataBusy,
+            onTap: (): void => {
+              this.onPlantRequest();
+            }
+          })
+            .width('100%')
+
+          Row({ space: ThemeSpace.LG }) {
+            AppButton({
+              label: '返回导航',
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              isEnabled: !this.growBlocked,
+              onTap: (): void => {
+                this.onExit();
+              }
+            })
+              .layoutWeight(1)
+            if (PROBE_ENABLED) {
+              AppButton({
+                label: '生长演示',
+                compact: true,
+                isEnabled: !this.growBlocked && !this.dataBusy && this.ready &&
+                  this.scene !== null,
+                onTap: (): void => {
+                  this.runGrowDemo();
+                }
+              })
+                .layoutWeight(1)
+            }
+          }
+          .width('100%')
+
+          if (PROBE_ENABLED) {
+            Row({ space: ThemeSpace.LG }) {
+              AppButton({
+                label: this.demoActive ? '演示 365 ✓' : '演示 365',
+                compact: true,
+                variant: ButtonVariant.GHOST,
+                isEnabled: !this.growBlocked && !this.dataBusy && this.ready &&
+                  this.scene !== null,
+                onTap: (): void => {
+                  this.toggleDemo();
+                }
+              })
+                .layoutWeight(1)
+              AppButton({
+                label: '演示枯萎',
+                compact: true,
+                variant: ButtonVariant.GHOST,
+                isEnabled: !this.growBlocked && !this.dataBusy && this.ready &&
+                  this.scene !== null,
+                onTap: (): void => {
+                  this.injectWitheredDemo();
+                }
+              })
+                .layoutWeight(1)
+            }
+            .width('100%')
+          }
+
+          if (PROBE_ENABLED) {
+            Row({ space: ThemeSpace.SM }) {
+              AppButton({
+                label: 'LOD 自动',
+                compact: true,
+                variant: ButtonVariant.GHOST,
+                isEnabled: this.ready && !this.growBlocked && !this.dataBusy,
+                onTap: (): void => {
+                  this.applyLod(-1);
+                }
+              })
+                .layoutWeight(1)
+              AppButton({
+                label: 'LOD0',
+                compact: true,
+                variant: ButtonVariant.GHOST,
+                isEnabled: this.ready && !this.growBlocked && !this.dataBusy,
+                onTap: (): void => {
+                  this.applyLod(0);
+                }
+              })
+                .layoutWeight(1)
+              AppButton({
+                label: 'LOD1',
+                compact: true,
+                variant: ButtonVariant.GHOST,
+                isEnabled: this.ready && !this.growBlocked && !this.dataBusy,
+                onTap: (): void => {
+                  this.applyLod(1);
+                }
+              })
+                .layoutWeight(1)
+              AppButton({
+                label: 'LOD2',
+                compact: true,
+                variant: ButtonVariant.GHOST,
+                isEnabled: this.ready && !this.growBlocked && !this.dataBusy,
+                onTap: (): void => {
+                  this.applyLod(2);
+                }
+              })
+                .layoutWeight(1)
+              AppButton({
+                label: '空态',
+                compact: true,
+                variant: ButtonVariant.GHOST,
+                isEnabled: this.ready && !this.growBlocked && !this.dataBusy,
+                onTap: (): void => {
+                  this.previewEmpty();
+                }
+              })
+                .layoutWeight(1)
+            }
+            .width('100%')
+          }
+        }
+        .width('100%')
+        .padding({
+          left: ThemeSpace.PAGE,
+          right: ThemeSpace.PAGE,
+          bottom: this.bottomPadding() + ThemeSpace.SM
+        })
+      }
+      .width('100%')
+      .height('100%')
+      .hitTestBehavior(HitTestMode.Transparent)
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor(ThemeColor.BG_ROOT)
+    .onAreaChange((_oldArea: Area, newArea: Area) => {
+      this.handleAreaChange(newArea);
+    })
+    .gesture(
+      GestureGroup(GestureMode.Parallel,
+        TapGesture({ count: 1, fingers: 1 })
+          .onAction((event: GestureEvent) => {
+            if (event.fingerList.length > 0) {
+              this.handleTap(event.fingerList[0].localX, event.fingerList[0].localY);
+            }
+          }),
+        PanGesture({ fingers: 1, direction: PanDirection.All, distance: 4 })
+          .onActionStart(() => {
+            this.handlePanStart();
+          })
+          .onActionUpdate((event: GestureEvent) => {
+            this.handlePanUpdate(event.offsetX, event.offsetY);
+          })
+          .onActionEnd(() => {
+            this.handleGestureEnd();
+          })
+          .onActionCancel(() => {
+            this.handleGestureEnd();
+          }),
+        PinchGesture({ fingers: 2 })
+          .onActionStart(() => {
+            this.handleGestureStart();
+          })
+          .onActionUpdate((event: GestureEvent) => {
+            this.handlePinchUpdate(event.scale);
+          })
+          .onActionEnd(() => {
+            this.handleGestureEnd();
+          })
+          .onActionCancel(() => {
+            this.handleGestureEnd();
+          })
+      )
+    )
+  }
+}

@@ -35,6 +35,62 @@ export class ThemeColor {
   static readonly WARNING: string = '#FFD27A';
 }
 
+/** 12 色板（与 data/Dto.MOOD_COLOR_IDS 顺序一致）；页面只经 colorOf 取色。 */
+export class ThemeMoodColor {
+  static readonly AMBER: string = '#FFCF7A';
+  static readonly AQUA: string = '#7FE3D4';
+  static readonly BLUE: string = '#7FB2FF';
+  static readonly CORAL: string = '#FF9C8A';
+  static readonly VIOLET: string = '#B79CFF';
+  static readonly MINT: string = '#9FE7B8';
+  static readonly PEACH: string = '#FFC1A6';
+  static readonly LILAC: string = '#D6B4FF';
+  static readonly SKY: string = '#9CD8FF';
+  static readonly ROSE: string = '#FFA6C9';
+  static readonly SAND: string = '#E8D3A3';
+  static readonly SAGE: string = '#B8D6B0';
+
+  static colorOf(colorId: string): string {
+    if (colorId === 'amber') {
+      return ThemeMoodColor.AMBER;
+    }
+    if (colorId === 'aqua') {
+      return ThemeMoodColor.AQUA;
+    }
+    if (colorId === 'blue') {
+      return ThemeMoodColor.BLUE;
+    }
+    if (colorId === 'coral') {
+      return ThemeMoodColor.CORAL;
+    }
+    if (colorId === 'violet') {
+      return ThemeMoodColor.VIOLET;
+    }
+    if (colorId === 'mint') {
+      return ThemeMoodColor.MINT;
+    }
+    if (colorId === 'peach') {
+      return ThemeMoodColor.PEACH;
+    }
+    if (colorId === 'lilac') {
+      return ThemeMoodColor.LILAC;
+    }
+    if (colorId === 'sky') {
+      return ThemeMoodColor.SKY;
+    }
+    if (colorId === 'rose') {
+      return ThemeMoodColor.ROSE;
+    }
+    if (colorId === 'sand') {
+      return ThemeMoodColor.SAND;
+    }
+    if (colorId === 'sage') {
+      return ThemeMoodColor.SAGE;
+    }
+    return ThemeColor.ACCENT;
+  }
+}
+
 export class ThemeFont {
   static readonly DISPLAY: number = 32;
   static readonly TITLE: number = 18;

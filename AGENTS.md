@@ -4,11 +4,13 @@
 
 1. `docs/技术路线与约束.md`：唯一技术事实来源。
 2. `docs/开发路线拆解.md`：执行顺序、门禁与验证。
-3. `docs/M1-工程骨架接口.md`：M1 接口契约（Theme/Route/DTO/Repository/Garden3D）。
-4. `docs/渲染与美术管线.md`：Blender → glTF 管线。
-5. `docs/M0-构建与验证Runbook.md`：人工构建/验证步骤。
-6. `docs/ADR-001-放弃Cocos改为原生HarmonyOS渲染.md`：架构决策记录。
-7. 本文件：Agent 协作规则与红线。
+3. `docs/M3-花园与生长接口.md`：M3 花园契约（Garden3DM3/布局/视觉目录/视图模型/生长动画/预算收口）。
+4. `docs/M1-工程骨架接口.md`：M1 接口契约（Theme/Route/DTO/Repository/Garden3D）。
+5. `docs/M2-领域规则接口.md`：M2 领域规则契约（日期/每日唯一/阶段/连续/补救/解锁/心情/日终）。
+6. `docs/渲染与美术管线.md`：Blender → glTF 管线。
+7. `docs/M0-构建与验证Runbook.md`：人工构建/验证步骤。
+8. `docs/ADR-001-放弃Cocos改为原生HarmonyOS渲染.md`：架构决策记录。
+9. 本文件：Agent 协作规则与红线。
 
 发生冲突时以 `docs/技术路线与约束.md` 为准。改架构、范围或验收标准，先改文档，再改代码。
 
@@ -18,7 +20,8 @@
 - 工程：HarmonyOS NEXT 原生应用，ArkTS/ArkUI，竖屏手机。
 - 3D：ArkGraphics3D（`Component3D` + `Scene`）优先；XComponent + OpenGL ES 3 兜底。
 - 美术：Blender → glTF 2.0 / GLB。
-- 当前状态：M1 骨架完成（Navigation/DialogManager/虚拟列表/Repository/Theme/SafeArea/Garden3D 接口）；入口 `pages/Index`，冒烟页 `ProbeM1`；M0 G2 365/LOD/raycast 与真机结论仍待补。
+- 当前状态：M4 页面与内容已落地（开屏/引导/首页/四模式/图鉴/设置/补救/数据清除；`AppBootstrap`、DialogManager 确认回调与 token 多页 attach、`data/FlowerDefs` 12 种）。入口 `pages/Index`；M4 证据 `docs/evidence/M4/`。待补：真机 A8/A9、glow alpha、`idle` 运行时播放、真实音效、API 24 兼容性复核。
+- 2026-11-25：花园主视图切换为 `models/monthly_garden.glb` 31 槽月度岛屿（纯逻辑 `three/pure/monthlySlots`）：整岛导入为静态底座，花朵按“日号 = 槽号”落到资产自带槽位，相机默认聚焦种植网格中心；原 365 天动态布局仅用于 `演示 365` 调试数据。待办 = 模拟器/真机观感、节点与三角面预算实测（岛 152 节点 + 31 花）。
 
 ## 2. 不可违反的路线
 
@@ -34,7 +37,7 @@
 10. **数据唯一入口**：Repository + Preferences；UI 不得直接读写存储。
 11. **生长动画**：glTF clip 3000–5000ms，不可跳过、不可缩短；速度扩展点预留，V1 不暴露。
 12. **演示口径**：模拟器 x86_64 为主；结论可量化并标注环境；真机结论单独标注。
-13. **测试双轨**：Vitest 只测纯逻辑（`domain/` 与 `data/` 中无系统依赖的纯模块）；hypium 负责集成/UI/3D 冒烟。
+13. **测试双轨**：Vitest 只测纯逻辑（`domain/`、`data/` 无系统依赖模块、`three/pure/**`、`features/**/pure/*.ts`）；hypium 负责集成/UI/3D 冒烟。
 
 ## 3. V1 范围（已确认）
 
@@ -157,16 +160,22 @@ npm run test:watch
 
 ## 10. 当前阻塞与待办
 
-- `Component3D` 与 `Navigation` 同页在 x86_64 模拟器黑屏；独立根页面可见；真机待复核。
+- `Component3D` 与 `Navigation` 同页在 x86_64 模拟器黑屏；独立根页面可见；真机待复核。M3 决议根页 `if/else` 互斥渲染，**spike 已通过**（2026-11-16，证据 `docs/evidence/M3/spike/`）。
+- 花园内**禁止**用 `displaySync` 每帧写相机/节点：模拟器实测会令 `Component3D` 黑屏且重建/重启不恢复；相机只由手势、聚焦、阶段过渡驱动。
 - `Scene.load($rawfile(...))` 返回空场景；已改为复制到应用沙箱后按绝对路径加载。
-- 单花 GLB、`grow`、doubleSided/emissive 已可见；365/分块/LOD/raycast 待接根页面探针。
-- 365 朵克隆的节点/帧时长/内存预算未校准。
+- 单花 GLB、`grow`、doubleSided/emissive 已可见；365/分块/LOD/raycast 已在探针实现，待接真实花园与 G2 收口。
+- 365 朵克隆的节点/帧时长/内存预算未校准；M3 口径先收 28 可见槽位（节点 365、LOD0 6888 tris）。
 - GLES 兜底的触发阈值未定义（待 M0 指标）。
-- Vitest 已接入（72/72）；hypium 冒烟已跑通（4/4，Repository 3 + 模板 1）。
-- M1：`ProbeM1` 已验证导航/弹窗/列表/数据/Noop3D；`DialogManager` 尚未暴露确认回调（M4 前补）。
+- Vitest：21 文件 / 368 用例（M2 + M3 + M4 纯逻辑；`features/**/pure` 已纳入覆盖率）；hypium 冒烟 4/4 未回归。
+- M4：实现完成（见 `docs/evidence/M4/summary-2026-11-16.md`）；待办 = 真机 A8/A9、API 24 `fill` 兼容复核、真实音效、图鉴独立美术、`idle` 运行时播放。
+- 场景资产（M5）：`temp.blend` 重建雏菊 3 色 ×3 LOD + 枯萎、环境场景包（草地/土床/草簇/石/木牌/远山）、512 图集；证据 `docs/evidence/M5/env/`。2026-11-25 起花园改用 `monthly_garden.glb`（31 槽 8×4 月度岛屿，152 节点 / 14472 tris），程序化环境瓦片不再挂载。待办 = 模拟器加载、节点/三角面预算实测、真机观感。
+- M3：实现完成（见 `docs/evidence/M3/summary-2026-11-16.md`）；待办 = 真机 A8/A9、glow BLEND alpha（当前 `GLOW_ENABLED=false`）、`idle` 运行时播放。
+- M1：`ProbeM1` 已验证导航/弹窗/列表/数据/Noop3D；`DialogManager` 确认回调与 token 多页 attach 已在 M4 落地。
 - M1 平台坑：成员 `@Builder` 内容不随 `@State` 刷新（本机 API 26 实测）；页面状态展示用内联 UI 或子组件 `@Prop`。
-- M2 前待定：note 长度、ledger 流水上限、超 5 项截断策略；系统备份开关（`allowToBackupRestore`）产品口径。
+- M2 前待定：已决（2026-11-16）note ≤100 字符（按码点）、ledger 保留最近 200 条（`starter` 永久保留）、习惯/任务超 5 项按数组顺序截前 5 并重排 order；系统备份开关（`allowToBackupRestore`）产品口径仍待定。
 - 真机缺席：M0-B 与“3D + Navigation 同页”真机结论待补。
+- M4 遗留（reviewer P2）：grow 启动前切后台的暂停竞态、补救 `dataBusy` 期间返回键可退出、`advanceStage` dispose 悬空 Promise；目前靠人工验证未自动化。
+- API 24：M4/M3 的 `Shape.fill` 构建告警标注 since 26；API 26 模拟器已验证，API 24 设备未验证。
 
 ## 11. Agent 工作流
 

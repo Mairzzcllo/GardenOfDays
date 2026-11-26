@@ -9,6 +9,9 @@ const DUPLICATE_PUSH_WINDOW_MS: number = ThemeDuration.PUSH_GUARD_MS;
 export const ROUTE_PROBE_3D: string = RouteName.PROBE_3D;
 export const ROUTE_PROBE_UI: string = RouteName.PROBE_UI;
 export const ROUTE_PROBE_M1: string = RouteName.PROBE_M1;
+export const ROUTE_PLANT: string = RouteName.PLANT;
+export const ROUTE_CATALOG: string = RouteName.CATALOG;
+export const ROUTE_SETTINGS: string = RouteName.SETTINGS;
 
 /**
  * 单窗口导航唯一入口：持有 NavPathStack，页面不得直接 router 跳转或重建根页面。

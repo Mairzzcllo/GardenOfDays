@@ -148,6 +148,8 @@ hvigorw --mode module -p product=default -p module=entry@default assembleHap
 | Component3D + Navigation 同页黑屏 | 3D 是否与 Navigation 同页 | 3D 放独立根页面；G3 用无 3D 页面；真机复核 |
 | `Scene.load($rawfile)` 返回空场景 | 检查 `scene.root` 子节点/animations | 复制 GLB 到应用沙箱后 `Scene.load(绝对路径)`；当前已验证 |
 | GLB 加载失败 | 路径、GLB 校验、材质/纹理 | 换未压缩 GLB/PNG；简化材质 |
+| 改了代码但花园仍是旧布局 / 看不到月度岛屿 | 日志出现 `configure ... days=365`、`slots=28`、无 `garden island ready` | 模拟器仍在跑旧包：重新 `assembleHap` 后 `hdc install -r`（或 DevEco Run 重新安装）再冷启动 |
+| 花园无底座但 HUD/覆盖层正常 | 日志 `garden-island-load-failed` | `monthly_garden.glb` 未打包或路径错；确认 `rawfile/models/monthly_garden.glb` 在 HAP 内 |
 | 动画不播放 | clip 名、时长、是否被暂停 | 核对 `grow`；检查前后台状态 |
 | 365 克隆卡顿 | 节点数、分块、LOD、透明面片 | 减少可见块、切 LOD、复用节点 |
 | 列表卡顿 | 是否 LazyForEach、cachedCount | 固定行高、减少缓冲、避免重绘 |

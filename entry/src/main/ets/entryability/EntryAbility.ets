@@ -9,6 +9,8 @@ import { IDataRepository } from '../data/RepositoryPort';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
+/** 页面据此暂停/恢复花园（生长动画切后台冻结，回前台续播）。 */
+const FOREGROUND_KEY: string = 'god_app_foreground';
 
 export default class EntryAbility extends UIAbility {
   // init once per process
@@ -76,10 +78,12 @@ export default class EntryAbility extends UIAbility {
   }
 
   onForeground(): void {
+    AppStorage.setOrCreate<boolean>(FOREGROUND_KEY, true);
     hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] ability foreground');
   }
 
   onBackground(): void {
+    AppStorage.setOrCreate<boolean>(FOREGROUND_KEY, false);
     hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] ability background');
     const repo: IDataRepository | null = this.repository;
     if (repo !== null) {

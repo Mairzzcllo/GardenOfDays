@@ -38,6 +38,8 @@ export class ScreenPick {
   static nearest(cameraPos: Vec3, cameraRot: Quaternion, fov: number, aspect: number,
     targetX: number, targetY: number, candidates: PickCandidate[], maxDelta: number): ScreenPickResult | null {
     let best: ScreenPickResult | null = null;
+    let bestDepth: number = Number.POSITIVE_INFINITY;
+    const forward: Vec3 = ProbeMath.rotate(cameraRot, ProbeMath.vec(0, 0, -1));
     for (let i = 0; i < candidates.length; i++) {
       const projected: Vec2 | null =
         ScreenPick.projectPoint(cameraPos, cameraRot, fov, aspect, candidates[i].world);
@@ -50,9 +52,13 @@ export class ScreenPick {
       if (delta > maxDelta) {
         continue;
       }
-      if (best === null || delta < best.delta) {
+      const depth: number = ProbeMath.dot(ProbeMath.sub(candidates[i].world, cameraPos), forward);
+      // 2D 距离接近时取更近的花，减少“点到前排却命中后排”的误选。
+      const closerTie: boolean = best !== null && delta > best.delta - 0.01 && depth < bestDepth;
+      if (best === null || delta < best.delta - 0.01 || closerTie) {
         const hit: ScreenPickResult = { dayKey: candidates[i].dayKey, delta: delta };
         best = hit;
+        bestDepth = depth;
       }
     }
     return best;

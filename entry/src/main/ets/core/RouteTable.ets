@@ -6,6 +6,10 @@ export class RouteName {
   static readonly PROBE_3D: string = 'Probe3D';
   static readonly PROBE_UI: string = 'ProbeUI';
   static readonly PROBE_M1: string = 'ProbeM1';
+  // M4 产品路由：debug/release 都注册，探针路由仍受 PROBE_ENABLED 控制。
+  static readonly PLANT: string = 'Plant';
+  static readonly CATALOG: string = 'Catalog';
+  static readonly SETTINGS: string = 'Settings';
 }
 
 /** 探针页入栈参数：depth 用于验证参数随页面栈传递。 */

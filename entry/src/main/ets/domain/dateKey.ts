@@ -61,3 +61,47 @@ export function isFutureDay(dayKey: string, now: Date): boolean {
   assertDayKey(dayKey);
   return compareDayKey(dayKey, toDayKey(now)) > 0;
 }
+
+/** 以日历日加减 n 天；n 可负。用 UTC 日序号推进，避开夏令时与本地午夜不存在日。 */
+export function addDays(dayKey: string, n: number): string {
+  assertDayKey(dayKey);
+  if (typeof n !== 'number' || !Number.isInteger(n)) {
+    throw new RangeError(`Invalid day offset "${String(n)}": expected an integer`);
+  }
+  return formatUtcMs(utcMidnightMs(dayKey) + n * 86400000);
+}
+
+export function nextDayKey(dayKey: string): string {
+  return addDays(dayKey, 1);
+}
+
+export function prevDayKey(dayKey: string): string {
+  return addDays(dayKey, -1);
+}
+
+/** to - from 的自然日天数；同日为 0，to 早于 from 为负。 */
+export function daysBetweenDayKeys(from: string, to: string): number {
+  assertDayKey(from);
+  assertDayKey(to);
+  const fromMs: number = utcMidnightMs(from);
+  const toMs: number = utcMidnightMs(to);
+  return Math.round((toMs - fromMs) / 86400000);
+}
+
+function utcMidnightMs(dayKey: string): number {
+  const match: RegExpMatchArray = splitDayKey(dayKey);
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+function formatUtcMs(ms: number): string {
+  const date: Date = new Date(ms);
+  return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}`;
+}
+
+function splitDayKey(dayKey: string): RegExpMatchArray {
+  const match: RegExpMatchArray | null = DAY_KEY_PATTERN.exec(dayKey);
+  if (match === null) {
+    throw new Error(`Invalid dayKey "${dayKey}": expected local YYYY-MM-DD`);
+  }
+  return match;
+}
