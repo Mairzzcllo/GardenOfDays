@@ -132,12 +132,20 @@ export interface Garden3DM3 extends Garden3D {
 
   focusDay(dayKey: string): void;
   focusLatest(): void;
+  /**
+   * 平滑推近到指定日的花：聚焦该槽位并把视高距离推到特写。
+   * durationMs<=0 或非法值直接切；手势/新聚焦/configure/dispose 取消过渡。
+   * 生长动画结束后保持特写，不自动拉回全景。
+   */
+  focusDayCloseup(dayKey: string, durationMs: number): Promise<void>;
   panBy(dxVp: number, dyVp: number): void;
   zoomBy(scale: number): void;
   camera(): GardenCamera;
   cameraBounds(): CameraBounds;
 
   labels(): DayLabel[];
+  /** 完整生长前隐藏该日槽位花，避免特写先露出已绽放的花再消失；playGrow/settle 恢复。 */
+  prepareGrow(dayKey: string): void;
   advanceStage(dayKey: string, stage: number, status: DayStatus): Promise<void>;
 
   onGrowState(listener: ((state: GrowState) => void) | null): void;

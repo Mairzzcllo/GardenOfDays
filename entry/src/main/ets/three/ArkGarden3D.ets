@@ -67,6 +67,7 @@ import { PickCandidate, ScreenPick, ScreenPickResult } from './ScreenPick';
 import { ProbeMath } from './ProbeMath';
 import { GardenRenderStyle } from './pure/renderStyle';
 import { transitionDuration } from './pure/growthTiming';
+import { CAMERA_TWEEN_STEP_MS, cameraTweenStepCount, easeOutCubic } from './pure/cameraTiming';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -107,7 +108,6 @@ const CLIP_LOG_INTERVAL_MS: number = 1000;
 const STAGE_TRANSITION_MS: number = 1500;
 const STAGE_STEP_MS: number = 100;
 const PICK_NDC_RADIUS: number = 0.075;
-const LABEL_HEIGHT_M: number = 0.32;
 const LABEL_MAX_DEPTH_M: number = 12;
 const LABEL_SCREEN_MARGIN_VP: number = 48;
 const LABEL_MAX: number = 12;
@@ -117,6 +117,7 @@ const PICK_HEIGHT_M: number = 0.16;
 const MIN_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_MIN;
 const MAX_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_MAX;
 const DEFAULT_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_DEFAULT;
+const CLOSEUP_DISTANCE: number = GardenRenderStyle.DISTANCE_CLOSEUP;
 const DEFAULT_VIEWPORT_HEIGHT_VP: number = 780;
 const FALLBACK_ASPECT: number = 0.46;
 const BOUNDS_MARGIN_X: number = 0.9;
@@ -277,6 +278,7 @@ export class ArkGarden3D implements Garden3DM3 {
   private growListener: ((state: GrowState) => void) | null = null;
   private hitListener: GardenHitListener | null = null;
   private growNodeActive: boolean = false;
+  private growPrepareDay: string = '';
   private clipProgress: number = 0;
   private lastClipProgress: number = 0;
   private lastProgressAdvanceMs: number = 0;
@@ -289,6 +291,9 @@ export class ArkGarden3D implements Garden3DM3 {
   private watchdogTimer: number = -1;
   private lodRefreshTimer: number = -1;
   private stageTimers: Set<number> = new Set<number>();
+  private cameraTweenTimer: number = -1;
+  private cameraTweenResolve: (() => void) | null = null;
+  private cameraTweenGeneration: number = 0;
 
   constructor(context: common.Context) {
     this.context = context;
@@ -1078,6 +1083,7 @@ export class ArkGarden3D implements Garden3DM3 {
     if (this.disposed) {
       return;
     }
+    this.cancelCameraTween();
     try {
       if (!this.setLayout(options.endDayKey, options.windowDays)) {
         return;
@@ -1137,6 +1143,8 @@ export class ArkGarden3D implements Garden3DM3 {
     if (this.disposed) {
       return;
     }
+    this.cancelCameraTween();
+    this.growPrepareDay = '';
     try {
       this.inputByDay.clear();
       this.stageByDay.clear();
@@ -1456,7 +1464,8 @@ export class ArkGarden3D implements Garden3DM3 {
     slot.bakedPose = baked;
     const storedPose: number | undefined = this.poseT.get(candidate.input.dayKey);
     const t: number = storedPose === undefined ? 1 : storedPose;
-    const hiddenForGrow: boolean = this.growNodeActive && this.growDay === slot.dayKey;
+    const hiddenForGrow: boolean = (this.growNodeActive && this.growDay === slot.dayKey) ||
+      this.growPrepareDay === candidate.input.dayKey;
     if (slot.node !== null && previousLod === actualLod && previousKey === key) {
       slot.node.name = `f_${slot.dayKey}`;
       slot.node.position = candidate.world;
@@ -1700,6 +1709,7 @@ export class ArkGarden3D implements Garden3DM3 {
     if (this.disposed) {
       return;
     }
+    this.cancelCameraTween();
     this.userCamera = true;
     if (!this.focusDayInternal(dayKey)) {
       hilog.warn(DOMAIN, TAG, '[GOD] garden focus skipped day=%{public}s', dayKey);
@@ -1708,11 +1718,116 @@ export class ArkGarden3D implements Garden3DM3 {
     this.rebuildSlots();
   }
 
+  /**
+   * 种花特写：先聚焦该日槽位，再把视高距离从当前值平滑推到 CLOSEUP_DISTANCE。
+   * 有限步进（40ms/步），不使用 displaySync；手势/新聚焦/configure/dispose 取消。
+   */
+  focusDayCloseup(dayKey: string, durationMs: number): Promise<void> {
+    if (this.disposed) {
+      return Promise.resolve();
+    }
+    const cell: GardenCell | null = this.cellFor(dayKey);
+    if (cell === null) {
+      hilog.warn(DOMAIN, TAG, '[GOD] garden closeup skipped day=%{public}s', dayKey);
+      return Promise.resolve();
+    }
+    this.cancelCameraTween();
+    this.userCamera = true;
+    this.focusDayKey = dayKey;
+    this.focusInitialized = true;
+    const targetX: number = clampValue(cell.x, this.bounds.minX, this.bounds.maxX);
+    const targetZ: number = clampValue(cell.z, this.bounds.minZ, this.bounds.maxZ);
+    const targetDistance: number = clampValue(CLOSEUP_DISTANCE,
+      this.bounds.minDistance, this.bounds.maxDistance);
+    const fromX: number = this.focusX;
+    const fromZ: number = this.focusZ;
+    const fromDistance: number = this.distance;
+    const duration: number = Number.isFinite(durationMs) ? Math.max(0, durationMs) : 0;
+    const steps: number = cameraTweenStepCount(duration);
+    if (steps === 0 ||
+      (Math.abs(targetX - fromX) < 0.001 && Math.abs(targetZ - fromZ) < 0.001 &&
+        Math.abs(targetDistance - fromDistance) < 0.001)) {
+      this.focusX = targetX;
+      this.focusZ = targetZ;
+      this.distance = targetDistance;
+      this.applyCamera();
+      this.rebuildSlots();
+      return Promise.resolve();
+    }
+    this.cameraTweenGeneration += 1;
+    const generation: number = this.cameraTweenGeneration;
+    const startMs: number = Date.now();
+    hilog.info(DOMAIN, TAG,
+      '[GOD] garden closeup start day=%{public}s from=%{public}s/%{public}s to=%{public}s/%{public}s steps=%{public}d',
+      dayKey, this.positionText(pos(fromX, 0.2, fromZ)), fromDistance.toFixed(2),
+      this.positionText(pos(targetX, 0.2, targetZ)), targetDistance.toFixed(2), steps);
+    return new Promise<void>((resolve: (value: void) => void): void => {
+      this.cameraTweenResolve = resolve;
+      const step = (): void => {
+        if (this.disposed || generation !== this.cameraTweenGeneration) {
+          return;
+        }
+        const progress: number = Math.min(1, (Date.now() - startMs) / duration);
+        const eased: number = easeOutCubic(progress);
+        this.focusX = fromX + (targetX - fromX) * eased;
+        this.focusZ = fromZ + (targetZ - fromZ) * eased;
+        this.distance = fromDistance + (targetDistance - fromDistance) * eased;
+        this.applyCamera();
+        if (progress >= 1) {
+          this.focusX = targetX;
+          this.focusZ = targetZ;
+          this.distance = targetDistance;
+          this.applyCamera();
+          this.rebuildSlots();
+          this.finishCameraTween(generation);
+          return;
+        }
+        this.cameraTweenTimer = setTimeout(step, CAMERA_TWEEN_STEP_MS);
+      };
+      this.cameraTweenTimer = setTimeout(step, CAMERA_TWEEN_STEP_MS);
+    });
+  }
+
+  /** 正常结束当前过渡：清定时器并 resolve 等待方。 */
+  private finishCameraTween(generation: number): void {
+    if (generation !== this.cameraTweenGeneration) {
+      return;
+    }
+    if (this.cameraTweenTimer !== -1) {
+      clearTimeout(this.cameraTweenTimer);
+      this.cameraTweenTimer = -1;
+    }
+    const resolve: (() => void) | null = this.cameraTweenResolve;
+    this.cameraTweenResolve = null;
+    if (resolve !== null) {
+      resolve();
+    }
+  }
+
+  /** 取消过渡：停在当前机位；await 方立即返回，避免悬空 Promise。 */
+  private cancelCameraTween(): void {
+    if (this.cameraTweenTimer === -1 && this.cameraTweenResolve === null) {
+      return;
+    }
+    this.cameraTweenGeneration += 1;
+    if (this.cameraTweenTimer !== -1) {
+      clearTimeout(this.cameraTweenTimer);
+      this.cameraTweenTimer = -1;
+    }
+    const resolve: (() => void) | null = this.cameraTweenResolve;
+    this.cameraTweenResolve = null;
+    if (resolve !== null) {
+      resolve();
+    }
+    hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] garden closeup cancelled');
+  }
+
   /** 月度花园主视图：镜头对准种植网格中心，而非最新一朵花。 */
   focusCenter(): void {
     if (this.disposed) {
       return;
     }
+    this.cancelCameraTween();
     this.userCamera = true;
     this.focusCenterInternal();
     this.applyCamera();
@@ -1730,6 +1845,7 @@ export class ArkGarden3D implements Garden3DM3 {
     if (this.disposed) {
       return;
     }
+    this.cancelCameraTween();
     this.userCamera = true;
     if (!this.focusLatestInternal()) {
       return;
@@ -1809,6 +1925,7 @@ export class ArkGarden3D implements Garden3DM3 {
     if (this.disposed || !Number.isFinite(dxVp) || !Number.isFinite(dyVp)) {
       return;
     }
+    this.cancelCameraTween();
     this.userCamera = true;
     const before: number = this.resolveTargetChunk();
     const size: ViewportSize = this.viewportSize();
@@ -1850,6 +1967,7 @@ export class ArkGarden3D implements Garden3DM3 {
     if (this.disposed || !Number.isFinite(scale) || scale <= 0) {
       return;
     }
+    this.cancelCameraTween();
     this.userCamera = true;
     const next: number = clampValue(this.distance / scale,
       this.bounds.minDistance, this.bounds.maxDistance);
@@ -1961,14 +2079,14 @@ export class ArkGarden3D implements Garden3DM3 {
       if (slot.node === null || slot.dayKey.length === 0 || !slot.node.visible) {
         continue;
       }
-      const world: Vec3 = vec(slot.world.x, slot.world.y + LABEL_HEIGHT_M, slot.world.z);
+      const world: Vec3 = vec(slot.world.x, slot.world.y, slot.world.z);
       this.appendLabel(out, slot.dayKey, world, camera, size, forward, aspect);
     }
     const grow: Node | null = this.growNode;
     if (this.growNodeActive && this.growDay.length > 0 && grow !== null && grow.visible) {
       const p: Position3 | null = this.growWorldPosition();
       if (p !== null) {
-        const growWorld: Vec3 = vec(p.x, p.y + LABEL_HEIGHT_M, p.z);
+        const growWorld: Vec3 = vec(p.x, p.y, p.z);
         this.appendLabel(out, this.growDay, growWorld, camera, size, forward, aspect);
       }
     }
@@ -2112,6 +2230,53 @@ export class ArkGarden3D implements Garden3DM3 {
     this.growListener = listener;
   }
 
+  /**
+   * 完整生长前隐藏该日槽位花：避免特写推近时先露出已绽放的花，再瞬间消失。
+   * 恢复时机：playClip/startManualGrow 接管、settle 落回槽位、load 重建。
+   */
+  prepareGrow(dayKey: string): void {
+    if (this.disposed || dayKey.length === 0) {
+      return;
+    }
+    if (this.growPhase === 'playing' || this.growPhase === 'paused') {
+      return;
+    }
+    if (this.growPrepareDay.length > 0 && this.growPrepareDay !== dayKey) {
+      this.restorePreparedGrow();
+    }
+    this.growPrepareDay = dayKey;
+    const node: Node | null = this.slotNodeFor(dayKey);
+    if (node !== null) {
+      try {
+        node.visible = false;
+      } catch (err) {
+        hilog.warn(DOMAIN, TAG, '[GOD] garden grow prepare hide failed: %{public}s',
+          (err as Error).message);
+      }
+    }
+    hilog.info(DOMAIN, TAG, '[GOD] garden grow prepare day=%{public}s hidden=%{public}s',
+      dayKey, `${node !== null}`);
+  }
+
+  /** playGrow 早退时恢复被 prepareGrow 隐藏的槽位，避免花一直不显示。 */
+  private restorePreparedGrow(): void {
+    const day: string = this.growPrepareDay;
+    this.growPrepareDay = '';
+    if (day.length === 0) {
+      return;
+    }
+    const node: Node | null = this.slotNodeFor(day);
+    if (node === null) {
+      return;
+    }
+    try {
+      node.visible = true;
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, '[GOD] garden grow prepare restore failed: %{public}s',
+        (err as Error).message);
+    }
+  }
+
   isInputBlocked(): boolean {
     return this.growPhase === 'playing' || this.growPhase === 'paused';
   }
@@ -2123,14 +2288,19 @@ export class ArkGarden3D implements Garden3DM3 {
         return;
       }
       if (this.sceneValue === null || this.growNode === null) {
+        this.restorePreparedGrow();
         hilog.error(DOMAIN, TAG, '[GOD] garden grow failed garden-grow-failed: scene unavailable');
         return;
       }
       if (this.growPhase === 'playing' || this.growPhase === 'paused') {
+        if (this.growDay !== dayKey) {
+          this.restorePreparedGrow();
+        }
         hilog.warn(DOMAIN, TAG, '%{public}s', '[GOD] garden grow ignored: already running');
         return;
       }
       if (this.worldForDay(dayKey) === null) {
+        this.restorePreparedGrow();
         hilog.error(DOMAIN, TAG, '[GOD] garden grow failed garden-grow-failed day=%{public}s', dayKey);
         return;
       }
@@ -2159,6 +2329,7 @@ export class ArkGarden3D implements Garden3DM3 {
     } catch (err) {
       hilog.error(DOMAIN, TAG, '[GOD] garden grow failed garden-grow-failed: %{public}s',
         (err as Error).message);
+      this.restorePreparedGrow();
       this.growPhase = 'failed';
       this.clearGrowTimers();
       this.emitGrowState();
@@ -2241,6 +2412,7 @@ export class ArkGarden3D implements Garden3DM3 {
       }
       this.poseT.set(dayKey, 1);
       this.growNodeActive = true;
+      this.growPrepareDay = '';
       this.clipProgress = 0;
       const scaleText: string =
         `${grow.scale.x.toFixed(2)}/${grow.scale.y.toFixed(2)}/${grow.scale.z.toFixed(2)}`;
@@ -2348,6 +2520,7 @@ export class ArkGarden3D implements Garden3DM3 {
     this.growPhase = 'playing';
     this.growManual = true;
     this.growProgress = 0;
+    this.growPrepareDay = '';
     this.manualStartMs = Date.now();
     this.manualElapsedMs = 0;
     this.poseT.set(dayKey, 0);
@@ -2588,6 +2761,7 @@ export class ArkGarden3D implements Garden3DM3 {
       }
     }
     this.growNodeActive = false;
+    this.growPrepareDay = '';
   }
 
   async advanceStage(dayKey: string, stage: number, status: DayStatus): Promise<void> {
@@ -3191,6 +3365,7 @@ export class ArkGarden3D implements Garden3DM3 {
       return;
     }
     this.disposed = true;
+    this.cancelCameraTween();
     this.clearGrowTimers();
     if (this.lodRefreshTimer !== -1) {
       clearTimeout(this.lodRefreshTimer);

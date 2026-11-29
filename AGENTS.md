@@ -23,6 +23,7 @@
 - 当前状态：M4 页面与内容已落地（开屏/引导/首页/四模式/图鉴/设置/补救/数据清除；`AppBootstrap`、DialogManager 确认回调与 token 多页 attach、`data/FlowerDefs` 12 种）。入口 `pages/Index`；M4 证据 `docs/evidence/M4/`。待补：真机 A8/A9、glow alpha、`idle` 运行时播放、真实音效、API 24 兼容性复核。
 - 2026-11-25：花园主视图切换为 `models/monthly_garden.glb` 31 槽月度岛屿（纯逻辑 `three/pure/monthlySlots`）：整岛导入为静态底座，花朵按“日号 = 槽号”落到资产自带槽位，相机默认聚焦种植网格中心；原 365 天动态布局仅用于 `演示 365` 调试数据。待办 = 模拟器/真机观感、节点与三角面预算实测（岛 152 节点 + 31 花）。
 - 2026-11-29：Mint Sunshine 视觉统一落地：`monthly_garden.glb` 18 材质与花朵图集/GLB 重着色；`three/pure/renderStyle` 统一色板/相机/光照/后处理；`ArkGarden3D` 使用暖金主光 + 薄荷补光 + ACES + 受控 Bloom（`FORWARD`，创建失败/关 Bloom 时自动 ACES-only 降级）；主页背景复用开屏/引导云海图（`rawfile/textures/garden_sky.png`，`BACKGROUND_IMAGE`，失败回退清屏色）；3D 主体饱和度已提高到高于背景，背景用 `compensate_sky.py` 预补偿 ACES；窗口改为沉浸式全屏、状态栏/导航条透明去上下白边；证据 `docs/evidence/M6-visual/`。待办 = 帧时长采集、真机观感、API 24 复核。
+- 2026-11-29：生长前镜头特写：新增 `three/pure/cameraTiming.ts`（400ms/40ms 步进、easeOutCubic）与 `renderStyle.DISTANCE_CLOSEUP=3.2`；`ArkGarden3D.focusDayCloseup(dayKey, durationMs)` 平滑推近并可被手势/新聚焦/dispose 取消；`GardenPage` 在 `full`/`stage`/补救聚焦前清空 Label 后推近再播放，动画结束保持特写（不自动拉回）；`full` 推近前先 `prepareGrow` 隐藏当日已绽放槽位，避免特写里先看到花再消失。证据 `docs/evidence/M6-visual/grow-closeup-*.jpeg`、`repair-closeup-2026-11-29.jpeg`。待办 = 帧时长/真机观感。
 
 ## 2. 不可违反的路线
 

@@ -27,6 +27,7 @@ import {
   GrowState
 } from '../../three/Garden3D';
 import { ArkGarden3D } from '../../three/ArkGarden3D';
+import { CAMERA_CLOSEUP_TWEEN_MS } from '../../three/pure/cameraTiming';
 import { planUnlocks, UnlockPlan } from '../shell/pure/bootstrapPlan';
 import { GrowRequest } from '../shell/pure/growRequest';
 import { buildGardenView, GardenViewState } from './GardenViewModel';
@@ -40,8 +41,8 @@ const DIALOG_TOKEN: string = 'garden';
 
 const GARDEN_WINDOW_DAYS: number = 365;
 const LABEL_MAX: number = 12;
-/** Label 向上偏移，避免压在花头上；x 仍按投影居中。 */
-const LABEL_Y_OFFSET_VP: number = 28;
+/** Label 从花朵根部向下偏移；x 仍按投影居中。 */
+const LABEL_Y_OFFSET_VP: number = 6;
 const LABEL_REFRESH_MS: number = 16;
 const TAP_SUPPRESS_MS: number = 220;
 const RAYCAST_WAIT_MS: number = 700;
@@ -346,11 +347,22 @@ export struct GardenPage {
   private async runGrowRequest(garden: ArkGarden3D, request: GrowRequest,
     record: DayRecord): Promise<void> {
     try {
+      // 先推近到今日花特写再播生长；过渡期间同步清掉全景 Label，避免旧投影错位。
+      this.labels = [];
+      if (request.mode !== 'stage') {
+        this.setBlocked(true);
+        // 完整生长前隐藏当日槽位，避免特写先露出已绽放的花再瞬间消失。
+        garden.prepareGrow(request.dayKey);
+      }
+      await garden.focusDayCloseup(request.dayKey, CAMERA_CLOSEUP_TWEEN_MS);
+      if (this.disposed) {
+        return;
+      }
+      this.scheduleLabelRefresh();
       if (request.mode === 'stage') {
         await garden.advanceStage(request.dayKey, record.stage, record.status);
         return;
       }
-      this.setBlocked(true);
       await garden.playGrow(request.dayKey);
     } catch (err) {
       hilog.error(DOMAIN, TAG, '[GOD] garden grow request failed day=%{public}s: %{public}s',
@@ -506,7 +518,7 @@ export struct GardenPage {
       const shifted: DayLabel = {
         dayKey: source.dayKey,
         xVp: source.xVp,
-        yVp: source.yVp - LABEL_Y_OFFSET_VP,
+        yVp: source.yVp + LABEL_Y_OFFSET_VP,
         depth: source.depth
       };
       capped.push(shifted);
@@ -818,7 +830,11 @@ export struct GardenPage {
     if (garden !== null && !this.disposed) {
       try {
         await this.applyRecords(garden, repo.listDays(), false);
-        garden.focusDay(plan.dayKey);
+        this.labels = [];
+        await garden.focusDayCloseup(plan.dayKey, CAMERA_CLOSEUP_TWEEN_MS);
+        if (this.disposed) {
+          return;
+        }
         this.scheduleLabelRefresh();
         this.refreshStats();
       } catch (err) {
@@ -876,8 +892,14 @@ export struct GardenPage {
       return;
     }
     this.setBlocked(true);
+    this.labels = [];
     try {
-      await garden.playGrow(dayKey);
+      garden.prepareGrow(dayKey);
+      await garden.focusDayCloseup(dayKey, CAMERA_CLOSEUP_TWEEN_MS);
+      if (!this.disposed) {
+        this.scheduleLabelRefresh();
+        await garden.playGrow(dayKey);
+      }
     } catch (err) {
       hilog.error(DOMAIN, TAG, '[GOD] garden grow request failed: %{public}s',
         (err as Error).message);

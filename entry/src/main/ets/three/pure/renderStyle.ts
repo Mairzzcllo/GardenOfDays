@@ -81,6 +81,8 @@ export class GardenRenderStyle {
   static readonly CAMERA_NEAR: number = 400;
   static readonly CAMERA_FAR: number = 580;
   static readonly DISTANCE_DEFAULT: number = 18;
+  /** 种花特写视高距离：低于 LOD_NEAR_DISTANCE*0.85（≈3.57），花朵解析到 LOD0。 */
+  static readonly DISTANCE_CLOSEUP: number = 3.2;
   static readonly DISTANCE_MIN: number = 2.5;
   static readonly DISTANCE_MAX: number = 30;
   static readonly FOV_MIN: number = 0.002;
