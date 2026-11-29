@@ -24,7 +24,7 @@ export function runM2DomainSmoke(nowMs: number): string {
   const sample: PlantInput = {
     nowMs: nowMs,
     mode: 'habit',
-    flowerId: 'clover',
+    flowerId: 'cosmos',
     colorId: 'sage',
     habitIds: ['h1', 'h2'],
     taskIds: [],
@@ -38,7 +38,7 @@ export function runM2DomainSmoke(nowMs: number): string {
   const secondInput: PlantInput = {
     nowMs: nowMs,
     mode: 'mood',
-    flowerId: 'lotus',
+    flowerId: 'lily',
     colorId: 'amber',
     habitIds: [],
     taskIds: [],

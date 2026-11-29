@@ -476,33 +476,33 @@ describe('8. 日终不补记录', () => {
 });
 
 describe('9. 解锁联动', () => {
-  it('连续 7 天 bloomed → current=7 → 解锁 first-mode + sunflower，再次调用为空', () => {
+  it('连续 30 天 bloomed → current=30 → 解锁 first-mode + camellia，再次调用为空', () => {
     const records: DayRecord[] = [];
-    for (let i: number = 0; i < 7; i++) {
+    for (let i: number = 0; i < 30; i++) {
       records.push(createDay(baseInput(localMs(2026, 1, 1 + i, 12), 'checkin')));
     }
-    const state = computeStreak(records, '2026-01-07');
-    expect(state.current).toBe(7);
+    const state = computeStreak(records, '2026-01-30');
+    expect(state.current).toBe(30);
     expect(state.brokenAt).toBeNull();
 
     const context: UnlockContext = {
-      nowMs: localMs(2026, 1, 7, 12),
-      todayKey: '2026-01-07',
+      nowMs: localMs(2026, 1, 30, 12),
+      todayKey: '2026-01-30',
       mode: 'checkin',
       stage: 4,
       currentStreak: state.current,
       moodId: null
     };
     const first = evaluateUnlocks(context, makeCatalog(allFlowerIds()));
-    expect(first.newlyUnlocked).toEqual(['morning_glory', 'sunflower']);
-    expect(findCatalogEntry(first.catalog, 'morning_glory').unlocked).toBe(true);
-    expect(findCatalogEntry(first.catalog, 'sunflower').unlocked).toBe(true);
-    expect(findCatalogEntry(first.catalog, 'sunflower').firstUnlockedAt).toBe(context.nowMs);
-    expect(findCatalogEntry(first.catalog, 'sunflower').seen).toBe(false);
+    expect(first.newlyUnlocked).toEqual(['daisy', 'camellia']);
+    expect(findCatalogEntry(first.catalog, 'daisy').unlocked).toBe(true);
+    expect(findCatalogEntry(first.catalog, 'camellia').unlocked).toBe(true);
+    expect(findCatalogEntry(first.catalog, 'camellia').firstUnlockedAt).toBe(context.nowMs);
+    expect(findCatalogEntry(first.catalog, 'camellia').seen).toBe(false);
 
     const second = evaluateUnlocks(context, first.catalog);
     expect(second.newlyUnlocked).toEqual([]);
-    expect(findCatalogEntry(second.catalog, 'sunflower').firstUnlockedAt).toBe(context.nowMs);
+    expect(findCatalogEntry(second.catalog, 'camellia').firstUnlockedAt).toBe(context.nowMs);
   });
 
   it('mood 当日 stage 4 + 连续 3 天 → 解锁对应 mood-combo 花', () => {
@@ -718,7 +718,7 @@ describe('12. 深拷贝不共享引用', () => {
 
   it('evaluateUnlocks 的 catalog 被修改不影响入参', () => {
     const catalog: CatalogEntry[] = [
-      { flowerId: 'morning_glory', unlocked: false, firstUnlockedAt: 0, seen: false },
+      { flowerId: 'camellia', unlocked: false, firstUnlockedAt: 0, seen: false },
       { flowerId: 'daisy', unlocked: true, firstUnlockedAt: 5, seen: true }
     ];
     const before: CatalogEntry[] = clone(catalog);

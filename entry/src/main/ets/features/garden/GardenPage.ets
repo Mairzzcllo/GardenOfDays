@@ -428,7 +428,7 @@ export struct GardenPage {
         mode: 'habit',
         stage: 2,
         status: 'withered',
-        flowerId: 'clover',
+        flowerId: 'cosmos',
         colorId: 'blue',
         habitIds: ['demo-habit-a', 'demo-habit-b'],
         taskIds: [],

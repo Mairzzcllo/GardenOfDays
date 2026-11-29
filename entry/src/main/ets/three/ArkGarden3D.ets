@@ -63,6 +63,7 @@ import {
   ridgePosition
 } from './pure/envLayout';
 import { applyGrownPose, applyPose } from './FlowerPose';
+import { PLACEHOLDER_FLOWER_ID } from './FlowerVisualCatalog';
 import { PickCandidate, ScreenPick, ScreenPickResult } from './ScreenPick';
 import { ProbeMath } from './ProbeMath';
 import { GardenRenderStyle } from './pure/renderStyle';
@@ -206,6 +207,13 @@ export class ArkGarden3D implements Garden3DM3 {
   private growAnchor: Node | null = null;
   private growAnchored: boolean = false;
   private growAnchorInGarden: boolean = false;
+  private activeGrowNode: Node | null = null;
+  private activeGrowAnim: Animation | null = null;
+  private activeGrowAnchored: boolean = false;
+  private speciesGrowNodes: Map<string, Node> = new Map<string, Node>();
+  private speciesGrowAnims: Map<string, Animation> = new Map<string, Animation>();
+  private speciesGrowScenes: Scene[] = [];
+  private knownSpeciesAnims: Set<Animation> = new Set<Animation>();
   private templateSets: Map<string, Array<Node | null>> = new Map<string, Array<Node | null>>();
   private bakedKeys: Set<string> = new Set<string>();
   private templateRetryKeys: Set<string> = new Set<string>();
@@ -288,6 +296,12 @@ export class ArkGarden3D implements Garden3DM3 {
 
   private manualTimer: number = -1;
   private clipTimer: number = -1;
+  private seekClipTimer: number = -1;
+  private seekAnim: Animation | null = null;
+  private seekStartMs: number = 0;
+  private seekElapsedMs: number = 0;
+  private seekDurationMs: number = 0;
+  private lastSeekLogMs: number = 0;
   private watchdogTimer: number = -1;
   private lodRefreshTimer: number = -1;
   private stageTimers: Set<number> = new Set<number>();
@@ -683,12 +697,17 @@ export class ArkGarden3D implements Garden3DM3 {
     return key;
   }
 
+  /** 新九套花资产根节点为 `<Species>_Root`；M5 占位资产根节点为 `flower`。 */
+  private isFlowerRootName(name: string): boolean {
+    return name === 'flower' || name.endsWith('_Root');
+  }
+
   private findFlowerNode(scene: Scene): Node | null {
     const root: Node | null = scene.root;
     if (root === null) {
       return null;
     }
-    if (root.name === 'flower') {
+    if (this.isFlowerRootName(root.name)) {
       return root;
     }
     const queue: Node[] = [root];
@@ -696,7 +715,7 @@ export class ArkGarden3D implements Garden3DM3 {
     while (queue.length > 0 && guard < 4096) {
       guard += 1;
       const node: Node = queue.shift() as Node;
-      if (node.name === 'flower') {
+      if (this.isFlowerRootName(node.name)) {
         return node;
       }
       const count: number = node.children.count();
@@ -1660,10 +1679,10 @@ export class ArkGarden3D implements Garden3DM3 {
 
   private growWorldPosition(): Position3 | null {
     const anchor: Node | null = this.growAnchor;
-    if (this.growAnchored && anchor !== null) {
+    if ((this.activeGrowAnchored || this.growAnchored) && anchor !== null) {
       return anchor.position;
     }
-    const grow: Node | null = this.growNode;
+    const grow: Node | null = this.activeGrowNode !== null ? this.activeGrowNode : this.growNode;
     if (grow !== null) {
       return grow.position;
     }
@@ -2082,7 +2101,7 @@ export class ArkGarden3D implements Garden3DM3 {
       const world: Vec3 = vec(slot.world.x, slot.world.y, slot.world.z);
       this.appendLabel(out, slot.dayKey, world, camera, size, forward, aspect);
     }
-    const grow: Node | null = this.growNode;
+    const grow: Node | null = this.activeGrowNode !== null ? this.activeGrowNode : this.growNode;
     if (this.growNodeActive && this.growDay.length > 0 && grow !== null && grow.visible) {
       const p: Position3 | null = this.growWorldPosition();
       if (p !== null) {
@@ -2281,6 +2300,105 @@ export class ArkGarden3D implements Garden3DM3 {
     return this.growPhase === 'playing' || this.growPhase === 'paused';
   }
 
+  /**
+   * 把真实花 GLB 作为独立 Scene 导入主场景，`importScene` 会把资产自带的
+   * 120 帧 `Animation` 一并复制到主场景，之后即可按普通 Animation 播放。
+   * 同一品种只导入一次，节点与动画缓存复用。
+   */
+  private async ensureSpeciesGrowClip(dayKey: string): Promise<boolean> {
+    const input: GardenFlowerInput | undefined = this.inputByDay.get(dayKey);
+    const scene: Scene | null = this.sceneValue;
+    const anchor: Node | null = this.growAnchor;
+    if (input === undefined || scene === null || anchor === null) {
+      return false;
+    }
+    const flowerId: string = input.visual.flowerId;
+    if (flowerId === PLACEHOLDER_FLOWER_ID) {
+      return false;
+    }
+    if (this.speciesGrowNodes.has(flowerId)) {
+      return true;
+    }
+    const file: string = input.visual.glbKey.length > 0 ? input.visual.glbKey :
+      (input.visual.lodKeys.length > 0 ? input.visual.lodKeys[0] : '');
+    if (file.length === 0) {
+      return false;
+    }
+    let source: Scene | null = null;
+    try {
+      source = await Scene.load(await this.copyAsset(file));
+      if (this.disposed) {
+        source.destroy();
+        return false;
+      }
+      let sourceAnim: Animation | null = null;
+      const sourceAnims: Animation[] = source.animations;
+      for (let i: number = 0; i < sourceAnims.length; i++) {
+        if (sourceAnims[i].name === 'Animation') {
+          sourceAnim = sourceAnims[i];
+          break;
+        }
+      }
+      if (sourceAnim === null) {
+        source.destroy();
+        return false;
+      }
+      const imported: Node = scene.importScene(`grow_${flowerId}`, source, anchor);
+      let importedAnim: Animation | null = null;
+      const anims: Animation[] = scene.animations;
+      for (let i: number = 0; i < anims.length; i++) {
+        const candidate: Animation = anims[i];
+        if (this.knownSpeciesAnims.has(candidate)) {
+          continue;
+        }
+        if (candidate.name === sourceAnim.name &&
+          Math.abs(candidate.duration - sourceAnim.duration) < 0.01) {
+          importedAnim = candidate;
+          break;
+        }
+      }
+      if (importedAnim === null) {
+        imported.visible = false;
+        this.destroyNode(imported);
+        source.destroy();
+        hilog.warn(DOMAIN, TAG, '[GOD] garden species grow anim missing id=%{public}s', flowerId);
+        return false;
+      }
+      imported.visible = false;
+      imported.position = pos(0, 0, 0);
+      imported.scale = { x: 1, y: 1, z: 1 };
+      imported.rotation = identityQuat();
+      importedAnim.enabled = false;
+      importedAnim.onFinished(() => {
+        this.handleClipFinished();
+      });
+      this.knownSpeciesAnims.add(importedAnim);
+      this.speciesGrowNodes.set(flowerId, imported);
+      this.speciesGrowAnims.set(flowerId, importedAnim);
+      this.speciesGrowScenes.push(source);
+      hilog.info(DOMAIN, TAG,
+        '[GOD] garden species grow ready id=%{public}s file=%{public}s dur=%{public}dms',
+        flowerId, file, Math.round(importedAnim.duration * 1000));
+      return true;
+    } catch (err) {
+      if (source !== null) {
+        source.destroy();
+      }
+      hilog.warn(DOMAIN, TAG, '[GOD] garden species grow failed id=%{public}s: %{public}s',
+        flowerId, (err as Error).message);
+      return false;
+    }
+  }
+
+  private clearActiveGrowClip(): void {
+    this.activeGrowNode = null;
+    this.activeGrowAnim = null;
+    this.activeGrowAnchored = false;
+    this.seekAnim = null;
+    this.seekDurationMs = 0;
+    this.seekElapsedMs = 0;
+  }
+
   async playGrow(dayKey: string): Promise<void> {
     try {
       await this.ready;
@@ -2310,20 +2428,56 @@ export class ArkGarden3D implements Garden3DM3 {
       this.growProgress = 0;
       this.pausedValue = false;
       this.growPhase = 'playing';
+      const dayInput: GardenFlowerInput | undefined = this.inputByDay.get(dayKey);
+      const isSpecies: boolean = dayInput !== undefined &&
+        dayInput.visual.flowerId !== PLACEHOLDER_FLOWER_ID;
+      let speciesClipReady: boolean = false;
+      if (isSpecies && dayInput !== undefined) {
+        speciesClipReady = await this.ensureSpeciesGrowClip(dayKey);
+        if (this.disposed) {
+          this.clearActiveGrowClip();
+          return;
+        }
+        if (speciesClipReady) {
+          const node: Node | undefined = this.speciesGrowNodes.get(dayInput.visual.flowerId);
+          const anim: Animation | undefined = this.speciesGrowAnims.get(dayInput.visual.flowerId);
+          if (node !== undefined && anim !== undefined) {
+            this.activeGrowNode = node;
+            this.activeGrowAnim = anim;
+            this.activeGrowAnchored = true;
+          } else {
+            speciesClipReady = false;
+          }
+        }
+      }
       await new Promise<void>((resolve: (value: void) => void) => {
         this.growResolve = resolve;
+        if (isSpecies && !speciesClipReady) {
+          hilog.info(DOMAIN, TAG, '[GOD] garden grow species fallback day=%{public}s dur=%{public}dms',
+            dayKey, MANUAL_GROW_MS);
+          this.startManualGrow(dayKey, 'species-clip-unavailable');
+          return;
+        }
         const clipMs: number = this.clipDurationMs(dayKey);
         if (clipMs > 0 && this.playClip(dayKey)) {
           if (this.growPhase !== 'playing') {
             return;
           }
           this.growProgress = 0;
-          this.startClipProgressTimer();
+          if (speciesClipReady) {
+            this.startClipSeekTimer(clipMs);
+          } else {
+            this.startClipProgressTimer();
+          }
           this.emitGrowState();
           hilog.info(DOMAIN, TAG, '[GOD] garden grow clip day=%{public}s dur=%{public}dms',
             dayKey, clipMs);
           return;
         }
+        if (this.activeGrowNode !== null) {
+          this.activeGrowNode.visible = false;
+        }
+        this.clearActiveGrowClip();
         this.startManualGrow(dayKey, 'clip unavailable');
       });
     } catch (err) {
@@ -2364,7 +2518,7 @@ export class ArkGarden3D implements Garden3DM3 {
   }
 
   clipDurationMs(_dayKey: string): number {
-    const anim: Animation | null = this.growAnim;
+    const anim: Animation | null = this.activeGrowAnim !== null ? this.activeGrowAnim : this.growAnim;
     if (anim === null) {
       return 0;
     }
@@ -2382,8 +2536,10 @@ export class ArkGarden3D implements Garden3DM3 {
   }
 
   playClip(dayKey: string): boolean {
-    const anim: Animation | null = this.growAnim;
-    const grow: Node | null = this.growNode;
+    const speciesClip: boolean = this.activeGrowAnim !== null && this.activeGrowNode !== null;
+    const anim: Animation | null = speciesClip ? this.activeGrowAnim : this.growAnim;
+    const grow: Node | null = speciesClip ? this.activeGrowNode : this.growNode;
+    const anchored: boolean = this.activeGrowAnchored || this.growAnchored;
     const world: Position3 | null = this.worldForDay(dayKey);
     if (anim === null || grow === null || world === null) {
       return false;
@@ -2394,7 +2550,7 @@ export class ArkGarden3D implements Garden3DM3 {
         slot.node.visible = false;
       }
       const anchor: Node | null = this.growAnchor;
-      if (this.growAnchored && anchor !== null) {
+      if (anchored && anchor !== null) {
         anchor.position = world;
         anchor.visible = true;
       } else if (anchor !== null) {
@@ -2402,10 +2558,13 @@ export class ArkGarden3D implements Garden3DM3 {
       }
       grow.visible = true;
       this.applyGlowVisibility(grow, GLOW_ENABLED && !this.powerSave);
-      grow.scale = { x: 1, y: 1, z: 1 };
+      const baseScale: number = speciesClip ? GardenRenderStyle.FLOWER_SCALE : 1;
+      grow.scale = { x: baseScale, y: baseScale, z: baseScale };
       grow.rotation = identityQuat();
-      applyPose(grow, 0);
-      if (this.growAnchored) {
+      if (!speciesClip) {
+        applyPose(grow, 0);
+      }
+      if (anchored) {
         grow.position = pos(0, 0, 0);
       } else {
         grow.position = world;
@@ -2423,6 +2582,8 @@ export class ArkGarden3D implements Garden3DM3 {
         dayKey, anchorText, `${grow.visible}`, scaleText);
       anim.enabled = true;
       anim.stop();
+      anim.seek(0);
+      // 保持引擎播放以持续渲染；真实花的时长由 40ms 实时 seek 校正到约 4s。
       anim.start();
       return true;
     } catch (err) {
@@ -2436,7 +2597,7 @@ export class ArkGarden3D implements Garden3DM3 {
     if (!this.growNodeActive) {
       return;
     }
-    const anim: Animation | null = this.growAnim;
+    const anim: Animation | null = this.activeGrowAnim !== null ? this.activeGrowAnim : this.growAnim;
     if (anim === null) {
       return;
     }
@@ -2449,7 +2610,7 @@ export class ArkGarden3D implements Garden3DM3 {
   }
 
   seekClip(_dayKey: string, progress: number): void {
-    const anim: Animation | null = this.growAnim;
+    const anim: Animation | null = this.activeGrowAnim !== null ? this.activeGrowAnim : this.growAnim;
     if (anim === null) {
       return;
     }
@@ -2466,7 +2627,7 @@ export class ArkGarden3D implements Garden3DM3 {
     if (!this.growNodeActive) {
       return;
     }
-    const anim: Animation | null = this.growAnim;
+    const anim: Animation | null = this.activeGrowAnim !== null ? this.activeGrowAnim : this.growAnim;
     if (anim === null) {
       return;
     }
@@ -2565,7 +2726,7 @@ export class ArkGarden3D implements Garden3DM3 {
       if (this.disposed || this.growPhase !== 'playing' || this.growManual) {
         return;
       }
-      const anim: Animation | null = this.growAnim;
+      const anim: Animation | null = this.activeGrowAnim !== null ? this.activeGrowAnim : this.growAnim;
       if (anim === null) {
         return;
       }
@@ -2597,12 +2758,59 @@ export class ArkGarden3D implements Garden3DM3 {
     }, CLIP_PROGRESS_STEP_MS);
   }
 
+  /** 真实花 clip 的 4s 时长由实时 seek 保证，不依赖引擎逐帧推进速度。 */
+  private startClipSeekTimer(durationMs: number): void {
+    this.clearSeekTimer();
+    this.seekAnim = this.activeGrowAnim;
+    if (this.seekAnim === null) {
+      this.startClipProgressTimer();
+      return;
+    }
+    this.seekDurationMs = durationMs;
+    this.seekElapsedMs = 0;
+    this.seekStartMs = Date.now();
+    this.lastSeekLogMs = 0;
+    this.clipProgress = 0;
+    this.startSeekTicker();
+  }
+
+  private startSeekTicker(): void {
+    this.clearSeekTimer();
+    this.seekClipTimer = setInterval(() => {
+      if (this.disposed || this.growPhase !== 'playing' || this.growManual ||
+        this.seekAnim === null) {
+        return;
+      }
+      const elapsed: number = Date.now() - this.seekStartMs;
+      const t: number = ProbeMath.clamp01(elapsed / this.seekDurationMs);
+      const nowMs: number = Date.now();
+      this.seekElapsedMs = elapsed;
+      this.clipProgress = t;
+      this.growProgress = t;
+      try {
+        this.seekAnim.seek(t);
+      } catch (err) {
+        hilog.warn(DOMAIN, TAG, '[GOD] garden seek species clip failed: %{public}s',
+          (err as Error).message);
+      }
+      if (this.lastSeekLogMs === 0 || nowMs - this.lastSeekLogMs >= CLIP_LOG_INTERVAL_MS) {
+        this.lastSeekLogMs = nowMs;
+        hilog.info(DOMAIN, TAG, '[GOD] garden species grow progress=%{public}s',
+          t.toFixed(3));
+      }
+      this.emitGrowState();
+      if (t >= 1) {
+        this.handleClipFinished();
+      }
+    }, 40);
+  }
+
   private logClipSample(progress: number, nowMs: number): void {
     if (this.lastClipLogMs !== 0 && nowMs - this.lastClipLogMs < CLIP_LOG_INTERVAL_MS) {
       return;
     }
     this.lastClipLogMs = nowMs;
-    const grow: Node | null = this.growNode;
+    const grow: Node | null = this.activeGrowNode !== null ? this.activeGrowNode : this.growNode;
     if (grow === null) {
       return;
     }
@@ -2731,7 +2939,7 @@ export class ArkGarden3D implements Garden3DM3 {
   }
 
   private stopGrowNode(): void {
-    const anim: Animation | null = this.growAnim;
+    const anim: Animation | null = this.activeGrowAnim !== null ? this.activeGrowAnim : this.growAnim;
     if (anim !== null) {
       try {
         anim.stop();
@@ -2741,7 +2949,7 @@ export class ArkGarden3D implements Garden3DM3 {
           (err as Error).message);
       }
     }
-    const grow: Node | null = this.growNode;
+    const grow: Node | null = this.activeGrowNode !== null ? this.activeGrowNode : this.growNode;
     if (grow !== null) {
       try {
         grow.visible = false;
@@ -2760,6 +2968,7 @@ export class ArkGarden3D implements Garden3DM3 {
           (err as Error).message);
       }
     }
+    this.clearActiveGrowClip();
     this.growNodeActive = false;
     this.growPrepareDay = '';
   }
@@ -2842,7 +3051,10 @@ export class ArkGarden3D implements Garden3DM3 {
         return;
       }
       this.growPhase = 'paused';
-      if (this.growManual) {
+      if (this.seekAnim !== null) {
+        this.seekElapsedMs = Math.max(0, Date.now() - this.seekStartMs);
+        this.clearSeekTimer();
+      } else if (this.growManual) {
         this.manualElapsedMs = Math.max(0, Date.now() - this.manualStartMs);
         this.clearManualTimer();
       } else {
@@ -2856,7 +3068,10 @@ export class ArkGarden3D implements Garden3DM3 {
       return;
     }
     this.growPhase = 'playing';
-    if (this.growManual) {
+    if (this.seekAnim !== null) {
+      this.seekStartMs = Date.now() - this.seekElapsedMs;
+      this.startSeekTicker();
+    } else if (this.growManual) {
       this.manualStartMs = Date.now() - this.manualElapsedMs;
       this.startManualTimer();
     } else {
@@ -3241,7 +3456,7 @@ export class ArkGarden3D implements Garden3DM3 {
         }
       }
       let nodes: number = this.gardenRoot !== null ? this.countVisibleNodes(this.gardenRoot) : 0;
-      const grow: Node | null = this.growNode;
+      const grow: Node | null = this.activeGrowNode !== null ? this.activeGrowNode : this.growNode;
       if (this.growNodeActive && grow !== null && grow.visible && !this.growAnchorInGarden) {
         nodes += this.countVisibleNodes(grow);
         const anchor: Node | null = this.growAnchor;
@@ -3347,6 +3562,13 @@ export class ArkGarden3D implements Garden3DM3 {
     }
   }
 
+  private clearSeekTimer(): void {
+    if (this.seekClipTimer !== -1) {
+      clearInterval(this.seekClipTimer);
+      this.seekClipTimer = -1;
+    }
+  }
+
   private clearWatchdog(): void {
     if (this.watchdogTimer !== -1) {
       clearTimeout(this.watchdogTimer);
@@ -3357,6 +3579,7 @@ export class ArkGarden3D implements Garden3DM3 {
   private clearGrowTimers(): void {
     this.clearManualTimer();
     this.clearClipTimer();
+    this.clearSeekTimer();
     this.clearWatchdog();
   }
 
@@ -3389,6 +3612,7 @@ export class ArkGarden3D implements Garden3DM3 {
     const templateScenes: Scene[] = this.templateScenes;
     const envNodes: GardenEnvNode[] = this.envNodes;
     const envScenes: Scene[] = this.envTemplateScenes;
+    const speciesScenes: Scene[] = this.speciesGrowScenes;
     const growAnchor: Node | null = this.growAnchor;
     const islandNode: Node | null = this.islandNode;
     const islandScene: Scene | null = this.islandScene;
@@ -3401,6 +3625,11 @@ export class ArkGarden3D implements Garden3DM3 {
     this.growAnchored = false;
     this.growAnchorInGarden = false;
     this.growAnim = null;
+    this.clearActiveGrowClip();
+    this.speciesGrowNodes.clear();
+    this.speciesGrowAnims.clear();
+    this.speciesGrowScenes = [];
+    this.knownSpeciesAnims.clear();
     this.templateSets.clear();
     this.bakedKeys.clear();
     this.templateRetryKeys.clear();
@@ -3461,6 +3690,15 @@ export class ArkGarden3D implements Garden3DM3 {
           extra.destroy();
         } catch (err) {
           hilog.warn(DOMAIN, TAG, '[GOD] garden dispose template scene failed: %{public}s',
+            (err as Error).message);
+        }
+      }
+      for (let i = 0; i < speciesScenes.length; i++) {
+        const speciesScene: Scene = speciesScenes[i];
+        try {
+          speciesScene.destroy();
+        } catch (err) {
+          hilog.warn(DOMAIN, TAG, '[GOD] garden dispose species scene failed: %{public}s',
             (err as Error).message);
         }
       }

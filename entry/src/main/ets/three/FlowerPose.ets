@@ -1,6 +1,8 @@
 import { Node, Position3, Quaternion, Vec3 } from '@kit.ArkGraphics3D';
 import { NamedPose, PartPose } from './ProbeTypes';
 import { ProbeMath } from './ProbeMath';
+import { speciesGrowScale } from './pure/growPose';
+import { GardenRenderStyle } from './pure/renderStyle';
 
 /**
  * 花朵姿态表。
@@ -105,6 +107,12 @@ export function applyPose(root: Node, t: number): number {
         stack.push(child);
       }
     }
+  }
+  // 九种真实花没有 stem/petal_* 命名，退化为整株根节点缩放；旧雏菊已命中姿态表，不受影响。
+  if (applied === 0) {
+    const grownScale: number = speciesGrowScale(clamped) * GardenRenderStyle.FLOWER_SCALE;
+    root.scale = scale(grownScale, grownScale, grownScale);
+    applied += 1;
   }
   return applied;
 }

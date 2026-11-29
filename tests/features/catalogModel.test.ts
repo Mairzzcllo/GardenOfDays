@@ -32,24 +32,26 @@ function cardFor(flowerId: string, unlocked: boolean): CatalogCardModel {
 
 describe('describeUnlock', () => {
   it('first-mode 生成四模式中文', () => {
+    expect(describeUnlock('daisy')).toBe('首次打卡');
+    expect(describeUnlock('cosmos')).toBe('首次完成习惯');
+    expect(describeUnlock('lavender')).toBe('首次完成任务');
+    expect(describeUnlock('lily')).toBe('首次记录心情');
+  });
+
+  it('旧 id 归一后同样生成提示', () => {
     expect(describeUnlock('morning_glory')).toBe('首次打卡');
-    expect(describeUnlock('clover')).toBe('首次完成习惯');
-    expect(describeUnlock('marigold')).toBe('首次完成任务');
-    expect(describeUnlock('lotus')).toBe('首次记录心情');
+    expect(describeUnlock('rose')).toBe('连续 30 天');
   });
 
   it('streak 生成连续天数', () => {
-    expect(describeUnlock('sunflower')).toBe('连续 7 天');
-    expect(describeUnlock('rose')).toBe('连续 30 天');
-    expect(describeUnlock('moonflower')).toBe('连续 100 天');
+    expect(describeUnlock('camellia')).toBe('连续 30 天');
+    expect(describeUnlock('sakura')).toBe('连续 100 天');
   });
 
   it('mood-combo 生成心情 + 连续天数', () => {
     expect(describeUnlock('tulip')).toBe('喜悦 + 连续 3 天');
-    expect(describeUnlock('lavender')).toBe('平静 + 连续 3 天');
-    expect(describeUnlock('bluebell')).toBe('难过 + 连续 3 天');
-    expect(describeUnlock('poppy')).toBe('生气 + 连续 3 天');
-    expect(describeUnlock('camellia')).toBe('疲惫 + 连续 3 天');
+    expect(describeUnlock('forget_me_not')).toBe('平静 + 连续 3 天');
+    expect(describeUnlock('bellflower')).toBe('难过 + 连续 3 天');
   });
 
   it('未知 id 返回神秘提示', () => {
@@ -59,8 +61,8 @@ describe('describeUnlock', () => {
 
 describe('buildCatalogCards', () => {
   it('未解锁 common：不显示名称、显示提示', () => {
-    const card: CatalogCardModel = cardFor('morning_glory', false);
-    expect(card.name).toBe('晨光');
+    const card: CatalogCardModel = cardFor('daisy', false);
+    expect(card.name).toBe('白雏菊');
     expect(card.rarity).toBe('common');
     expect(card.unlocked).toBe(false);
     expect(card.showName).toBe(false);
@@ -69,7 +71,7 @@ describe('buildCatalogCards', () => {
   });
 
   it('未解锁 rare：不显示名称也不显示提示', () => {
-    const card: CatalogCardModel = cardFor('rose', false);
+    const card: CatalogCardModel = cardFor('camellia', false);
     expect(card.rarity).toBe('rare');
     expect(card.showName).toBe(false);
     expect(card.showHint).toBe(false);
@@ -77,13 +79,13 @@ describe('buildCatalogCards', () => {
   });
 
   it('已解锁 common/rare：显示名称、不显示提示', () => {
-    const common: CatalogCardModel = cardFor('sunflower', true);
+    const common: CatalogCardModel = cardFor('cosmos', true);
     expect(common.unlocked).toBe(true);
     expect(common.showName).toBe(true);
     expect(common.showHint).toBe(false);
-    expect(common.name).toBe('向日葵');
+    expect(common.name).toBe('波斯菊');
 
-    const rare: CatalogCardModel = cardFor('moonflower', true);
+    const rare: CatalogCardModel = cardFor('sakura', true);
     expect(rare.showName).toBe(true);
     expect(rare.showHint).toBe(false);
     expect(rare.rarity).toBe('rare');
@@ -95,10 +97,20 @@ describe('buildCatalogCards', () => {
       entries.push(entryOf(flowerId, false, false));
     }
     const cards: CatalogCardModel[] = buildCatalogCards(entries);
-    expect(cards.length).toBe(12);
-    expect(cards[0].flowerId).toBe('morning_glory');
+    expect(cards.length).toBe(9);
+    expect(cards[0].flowerId).toBe('daisy');
     expect(cards[0].meaning.length).toBeGreaterThan(0);
-    expect(cards[10].flowerId).toBe('poppy');
+    expect(cards[8].flowerId).toBe('bellflower');
+  });
+
+  it('旧 id 与新品种重复时只保留一张卡片', () => {
+    const cards: CatalogCardModel[] = buildCatalogCards([
+      entryOf('morning_glory', true, false),
+      entryOf('daisy', true, true)
+    ]);
+    expect(cards.length).toBe(1);
+    expect(cards[0].flowerId).toBe('daisy');
+    expect(cards[0].name).toBe('白雏菊');
   });
 
   it('未知条目按未解锁 common 处理', () => {
@@ -120,10 +132,10 @@ describe('buildCatalogCards', () => {
 describe('markSeen', () => {
   it('unseen 条目返回新数组并置 seen', () => {
     const entries: CatalogEntry[] = [
-      entryOf('morning_glory', true, false),
-      entryOf('clover', false, false)
+      entryOf('daisy', true, false),
+      entryOf('cosmos', false, false)
     ];
-    const next: CatalogEntry[] | null = markSeen(entries, 'morning_glory');
+    const next: CatalogEntry[] | null = markSeen(entries, 'daisy');
     expect(next).not.toBeNull();
     const updated: CatalogEntry[] = next as CatalogEntry[];
     expect(updated.length).toBe(2);
@@ -134,14 +146,14 @@ describe('markSeen', () => {
   });
 
   it('已 seen 返回 null', () => {
-    expect(markSeen([entryOf('morning_glory', true, true)], 'morning_glory')).toBeNull();
+    expect(markSeen([entryOf('daisy', true, true)], 'daisy')).toBeNull();
   });
 
   it('未知 id 返回 null', () => {
-    expect(markSeen([entryOf('morning_glory', true, false)], 'mystery')).toBeNull();
+    expect(markSeen([entryOf('daisy', true, false)], 'mystery')).toBeNull();
   });
 
   it('空数组返回 null', () => {
-    expect(markSeen([], 'morning_glory')).toBeNull();
+    expect(markSeen([], 'daisy')).toBeNull();
   });
 });

@@ -24,6 +24,11 @@ const WITHERED_LOD_FILES: string[] = [
   'models/flower_daisy_withered_lod2.glb'
 ];
 
+function speciesFiles(flowerId: string): string[] {
+  const file: string = `models/flower_${flowerId}.glb`;
+  return [file, file, file];
+}
+
 describe('FlowerVisualCatalog', () => {
   it('resolve 占位品种返回入口与三档 LOD', () => {
     const visual = FlowerVisualCatalog.resolve(PLACEHOLDER_FLOWER_ID, 'amber');
@@ -35,17 +40,37 @@ describe('FlowerVisualCatalog', () => {
     expect(visual.glowKey).toBe('glow_placeholder');
   });
 
-  it('颜色映射到对应变体资产', () => {
+  it('占位花的颜色仍映射到 3 色雏菊变体', () => {
     const visual = FlowerVisualCatalog.resolve(PLACEHOLDER_FLOWER_ID, 'violet');
     expect(visual.lodKeys).toEqual(C1_LOD_FILES);
     expect(visual.materialKey).toBe('mat_daisy_c1');
   });
 
+  it('九种真实花各自使用独立 GLB', () => {
+    for (const def of FLOWER_DEFS) {
+      const visual = FlowerVisualCatalog.resolve(def.id, 'amber');
+      expect(visual.flowerId).toBe(def.id);
+      expect(visual.lodKeys).toEqual(speciesFiles(def.id));
+      expect(visual.materialKey).toBe(`mat_${def.id}`);
+    }
+  });
+
   it('枯萎使用独立资产与材质', () => {
-    const visual = FlowerVisualCatalog.resolveFor(PLACEHOLDER_FLOWER_ID, 'amber', 'withered');
+    const visual = FlowerVisualCatalog.resolveFor('tulip', 'amber', 'withered');
+    expect(visual.flowerId).toBe('tulip');
     expect(visual.lodKeys).toEqual(WITHERED_LOD_FILES);
     expect(visual.glbKey).toBe(WITHERED_LOD_FILES[0]);
     expect(visual.materialKey).toBe('mat_daisy_withered');
+  });
+
+  it('旧 id 归一到新品种视觉', () => {
+    const visual = FlowerVisualCatalog.resolve('morning_glory', 'amber');
+    expect(visual.flowerId).toBe('daisy');
+    expect(visual.lodKeys).toEqual(speciesFiles('daisy'));
+
+    const entry = FlowerVisualCatalog.entry('rose');
+    expect(entry.flowerId).toBe('camellia');
+    expect(entry.name).toBe('山茶');
   });
 
   it('未知 flowerId 回落到占位且不抛错', () => {
@@ -69,11 +94,6 @@ describe('FlowerVisualCatalog', () => {
     expect(FlowerVisualCatalog.variantOf('not-a-color')).toBe(0);
   });
 
-  it('lodFiles 三档按 lod0 → lod2 顺序', () => {
-    const entry = FlowerVisualCatalog.entry(PLACEHOLDER_FLOWER_ID);
-    expect(entry.lodFiles).toEqual(LOD_FILES);
-  });
-
   it('animKeys 使用 grow/idle/withered', () => {
     const entry = FlowerVisualCatalog.entry(PLACEHOLDER_FLOWER_ID);
     expect(entry.animKeys.grow).toBe('grow');
@@ -84,37 +104,25 @@ describe('FlowerVisualCatalog', () => {
     expect(entry.rarity).toBe('common');
   });
 
-  it('ids 返回 12 个内容品种且顺序与 FLOWER_IDS 一致', () => {
+  it('ids 返回 9 个内容品种且顺序与 FLOWER_IDS 一致', () => {
     const ids: string[] = FlowerVisualCatalog.ids();
     expect(ids).toEqual(FLOWER_IDS);
-    expect(ids).toHaveLength(12);
+    expect(ids).toHaveLength(9);
     expect(ids).not.toContain(PLACEHOLDER_FLOWER_ID);
   });
 
-  it('12 个品种名称/花语/稀有度来自 FlowerDefs，资源复用占位资产', () => {
+  it('9 个品种名称/花语/稀有度来自 FlowerDefs', () => {
     for (const def of FLOWER_DEFS) {
       const entry = FlowerVisualCatalog.entry(def.id);
       expect(entry.flowerId).toBe(def.id);
       expect(entry.name).toBe(def.name);
       expect(entry.meaning).toBe(def.meaning);
       expect(entry.rarity).toBe(def.rarity);
-      expect(entry.lodFiles).toEqual(LOD_FILES);
-      expect(entry.materialKey).toBe('mat_daisy_c0');
+      expect(entry.lodFiles).toEqual(speciesFiles(def.id));
+      expect(entry.materialKey).toBe(`mat_${def.id}`);
       expect(entry.glowKey).toBe('glow_placeholder');
       expect(entry.animKeys).toEqual({ grow: 'grow', idle: 'idle', withered: 'withered' });
     }
-  });
-
-  it('已注册品种按 colorId 选变体，withered 仍用枯萎资产', () => {
-    const violet = FlowerVisualCatalog.resolveFor('rose', 'violet', 'bloomed');
-    expect(violet.flowerId).toBe('rose');
-    expect(violet.lodKeys).toEqual(C1_LOD_FILES);
-    expect(violet.materialKey).toBe('mat_daisy_c1');
-
-    const withered = FlowerVisualCatalog.resolveFor('rose', 'violet', 'withered');
-    expect(withered.flowerId).toBe('rose');
-    expect(withered.lodKeys).toEqual(WITHERED_LOD_FILES);
-    expect(withered.materialKey).toBe('mat_daisy_withered');
   });
 
   it('未知品种回落占位名称与花语', () => {

@@ -6,7 +6,7 @@ import {
   StarterWalletPlan,
   UnlockPlan
 } from '../features/shell/pure/bootstrapPlan';
-import { FLOWER_IDS } from '../data/FlowerDefs';
+import { canonicalizeCatalog, FLOWER_IDS } from '../data/FlowerDefs';
 import { applyDayEnd, RolloverResult } from '../domain/dayRollover';
 import { IDataRepository } from '../data/RepositoryPort';
 import { CatalogEntry, DayRecord, STAGE_BLOOM, Wallet } from '../data/Dto';
@@ -61,9 +61,10 @@ export class AppBootstrap {
   private static async runCatalog(repo: IDataRepository, nowMs: number,
     summary: BootstrapSummary): Promise<void> {
     try {
-      const current: CatalogEntry[] = repo.getCatalog();
+      const stored: CatalogEntry[] = repo.getCatalog();
+      const current: CatalogEntry[] = canonicalizeCatalog(stored);
       const merged: CatalogEntry[] = mergeCatalog(current, FLOWER_IDS, nowMs);
-      if (JSON.stringify(current) !== JSON.stringify(merged)) {
+      if (JSON.stringify(stored) !== JSON.stringify(merged)) {
         await repo.saveCatalog(merged);
         summary.catalogChanged = true;
       }

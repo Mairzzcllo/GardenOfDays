@@ -30,7 +30,7 @@ function makeRecord(
     mode: mode,
     stage: stage,
     status: status,
-    flowerId: 'morning_glory',
+    flowerId: 'daisy',
     colorId: 'amber',
     habitIds: [],
     taskIds: [],
@@ -119,23 +119,23 @@ describe('awardBloom', () => {
 describe('mergeCatalog', () => {
   it('按 flowerIds 顺序补齐，保留已解锁字段', () => {
     const existing: CatalogEntry[] = [
-      entryOf('morning_glory', true, 111, true),
+      entryOf('daisy', true, 111, true),
       entryOf('legacy_flower', true, 222, true)
     ];
     const merged: CatalogEntry[] = mergeCatalog(existing, FLOWER_IDS, NOW);
     expect(merged.length).toBe(FLOWER_IDS.length + 1);
-    expect(merged[0].flowerId).toBe('morning_glory');
-    expect(merged[0]).toEqual(entryOf('morning_glory', true, 111, true));
-    const clover: CatalogEntry = findEntry(merged, 'clover');
-    expect(clover.unlocked).toBe(false);
-    expect(clover.firstUnlockedAt).toBe(0);
-    expect(clover.seen).toBe(false);
+    expect(merged[0].flowerId).toBe('daisy');
+    expect(merged[0]).toEqual(entryOf('daisy', true, 111, true));
+    const cosmos: CatalogEntry = findEntry(merged, 'cosmos');
+    expect(cosmos.unlocked).toBe(false);
+    expect(cosmos.firstUnlockedAt).toBe(0);
+    expect(cosmos.seen).toBe(false);
     expect(merged[merged.length - 1].flowerId).toBe('legacy_flower');
     expect(merged[merged.length - 1].unlocked).toBe(true);
   });
 
   it('不修改入参', () => {
-    const existing: CatalogEntry[] = [entryOf('morning_glory', true, 111, false)];
+    const existing: CatalogEntry[] = [entryOf('daisy', true, 111, false)];
     const merged: CatalogEntry[] = mergeCatalog(existing, FLOWER_IDS, NOW);
     expect(existing.length).toBe(1);
     merged[0].seen = true;
@@ -144,7 +144,7 @@ describe('mergeCatalog', () => {
 
   it('空图鉴按 flowerIds 全量补齐', () => {
     const merged: CatalogEntry[] = mergeCatalog([], FLOWER_IDS, NOW);
-    expect(merged.length).toBe(12);
+    expect(merged.length).toBe(9);
     for (let i: number = 0; i < FLOWER_IDS.length; i++) {
       expect(merged[i].flowerId).toBe(FLOWER_IDS[i]);
       expect(merged[i].unlocked).toBe(false);
@@ -153,18 +153,18 @@ describe('mergeCatalog', () => {
 });
 
 describe('planUnlocks', () => {
-  it('连续 7 天解锁晨光与向日葵，写入 firstUnlockedAt', () => {
+  it('连续 30 天解锁白雏菊与山茶，写入 firstUnlockedAt', () => {
     const records: DayRecord[] = [];
-    for (let day: number = 10; day <= 16; day++) {
-      records.push(makeRecord(`2026-11-${day}`, 'checkin', 4, 'bloomed'));
+    for (let day: number = 1; day <= 30; day++) {
+      records.push(makeRecord(`2026-11-${day < 10 ? `0${day}` : `${day}`}`, 'checkin', 4, 'bloomed'));
     }
     const today: DayRecord = records[records.length - 1];
     const catalog: CatalogEntry[] = createDefaultCatalog(FLOWER_IDS);
     const plan: UnlockPlan = planUnlocks(records, catalog, today, NOW);
-    expect(plan.newlyUnlocked).toEqual(['morning_glory', 'sunflower']);
-    expect(findEntry(plan.catalog, 'morning_glory').unlocked).toBe(true);
-    expect(findEntry(plan.catalog, 'sunflower').firstUnlockedAt).toBe(NOW);
-    expect(findEntry(plan.catalog, 'rose').unlocked).toBe(false);
+    expect(plan.newlyUnlocked).toEqual(['daisy', 'camellia']);
+    expect(findEntry(plan.catalog, 'daisy').unlocked).toBe(true);
+    expect(findEntry(plan.catalog, 'camellia').firstUnlockedAt).toBe(NOW);
+    expect(findEntry(plan.catalog, 'sakura').unlocked).toBe(false);
     expect(plan.wallet).toBeNull();
   });
 
@@ -173,7 +173,7 @@ describe('planUnlocks', () => {
     const catalog: CatalogEntry[] = createDefaultCatalog(FLOWER_IDS);
     const plan: UnlockPlan = planUnlocks(records, catalog, records[0], NOW);
     expect(plan.newlyUnlocked).toEqual([]);
-    expect(findEntry(plan.catalog, 'morning_glory').unlocked).toBe(false);
+    expect(findEntry(plan.catalog, 'daisy').unlocked).toBe(false);
     expect(plan.wallet).toBeNull();
   });
 
@@ -196,7 +196,7 @@ describe('planUnlocks', () => {
     const catalog: CatalogEntry[] = createDefaultCatalog(FLOWER_IDS);
     const plan: UnlockPlan = planUnlocks(records, catalog, record, NOW);
     expect(record.stage).toBe(4);
-    expect(findEntry(catalog, 'morning_glory').unlocked).toBe(false);
-    expect(findEntry(plan.catalog, 'morning_glory').unlocked).toBe(true);
+    expect(findEntry(catalog, 'daisy').unlocked).toBe(false);
+    expect(findEntry(plan.catalog, 'daisy').unlocked).toBe(true);
   });
 });

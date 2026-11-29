@@ -83,7 +83,7 @@ function makeRecord(
     mode: mode,
     stage: stage,
     status: stage === 4 ? 'bloomed' : 'growing',
-    flowerId: 'clover',
+    flowerId: 'cosmos',
     colorId: 'mint',
     habitIds: habitIds,
     taskIds: taskIds,
@@ -136,10 +136,10 @@ const TWO_TASKS: DailyTask[] = [
 
 describe('flowerIdForMode', () => {
   it('四模式映射固定花', () => {
-    expect(flowerIdForMode('checkin')).toBe('morning_glory');
-    expect(flowerIdForMode('habit')).toBe('clover');
-    expect(flowerIdForMode('task')).toBe('marigold');
-    expect(flowerIdForMode('mood')).toBe('lotus');
+    expect(flowerIdForMode('checkin')).toBe('daisy');
+    expect(flowerIdForMode('habit')).toBe('cosmos');
+    expect(flowerIdForMode('task')).toBe('lavender');
+    expect(flowerIdForMode('mood')).toBe('lily');
   });
 });
 
@@ -211,7 +211,7 @@ describe('buildPlantInput', () => {
   it('checkin 快照两侧为空、花为晨光', () => {
     const input = buildPlantInput(ctxOf(makeSettings('checkin', THREE_HABITS, TWO_TASKS), null, [], null, '好'));
     expect(input.mode).toBe('checkin');
-    expect(input.flowerId).toBe('morning_glory');
+    expect(input.flowerId).toBe('daisy');
     expect(input.colorId).toBe('amber');
     expect(input.habitIds).toEqual([]);
     expect(input.taskIds).toEqual([]);
@@ -224,7 +224,7 @@ describe('buildPlantInput', () => {
     const input = buildPlantInput(
       ctxOf(makeSettings('habit', MIXED_HABITS, TWO_TASKS), null, ['h1'], null, '')
     );
-    expect(input.flowerId).toBe('clover');
+    expect(input.flowerId).toBe('cosmos');
     expect(input.habitIds).toEqual(['h1', 'h3']);
     expect(input.taskIds).toEqual([]);
     expect(input.completedIds).toEqual(['h1']);
@@ -235,7 +235,7 @@ describe('buildPlantInput', () => {
     const input = buildPlantInput(
       ctxOf(makeSettings('task', THREE_HABITS, TWO_TASKS), null, ['t2'], null, '')
     );
-    expect(input.flowerId).toBe('marigold');
+    expect(input.flowerId).toBe('lavender');
     expect(input.taskIds).toEqual(['t1', 't2']);
     expect(input.habitIds).toEqual([]);
     expect(input.completedIds).toEqual(['t2']);
@@ -254,7 +254,7 @@ describe('buildPlantInput', () => {
     const input = buildPlantInput(
       ctxOf(makeSettings('mood', [], []), null, [], 'joy', '开心')
     );
-    expect(input.flowerId).toBe('lotus');
+    expect(input.flowerId).toBe('lily');
     expect(input.colorId).toBe('amber');
     expect(input.moodId).toBe('joy');
     expect(input.habitIds).toEqual([]);
@@ -295,9 +295,9 @@ describe('planPlantSubmit', () => {
     expect((plan.nextWallet as Wallet).fertilizer).toBe(4);
     expect((plan.nextWallet as Wallet).ledger[0].reason).toBe('bloom:2026-11-16');
     expect(plan.catalog).not.toBeNull();
-    expect(findEntry(plan.catalog as CatalogEntry[], 'morning_glory').unlocked).toBe(true);
+    expect(findEntry(plan.catalog as CatalogEntry[], 'daisy').unlocked).toBe(true);
     expect(wallet.fertilizer).toBe(3);
-    expect(findEntry(catalog, 'morning_glory').unlocked).toBe(false);
+    expect(findEntry(catalog, 'daisy').unlocked).toBe(false);
   });
 
   it('habit 部分完成：grow full、无绽放奖励、无解锁', () => {
@@ -330,7 +330,7 @@ describe('planPlantSubmit', () => {
     expect(plan.grow).toEqual({ dayKey: TODAY, mode: 'stage' });
     expect(plan.nextWallet).not.toBeNull();
     expect(plan.catalog).not.toBeNull();
-    expect(findEntry(plan.catalog as CatalogEntry[], 'clover').unlocked).toBe(true);
+    expect(findEntry(plan.catalog as CatalogEntry[], 'cosmos').unlocked).toBe(true);
   });
 
   it('已完成纪录再次提交：grow null、钱包不再奖励（幂等）', () => {
@@ -390,7 +390,7 @@ describe('planPlantSubmit', () => {
     );
     expect(plan.result.record.colorId).toBe('aqua');
     expect(plan.grow).toEqual({ dayKey: TODAY, mode: 'full' });
-    expect(findEntry(plan.catalog as CatalogEntry[], 'lotus').unlocked).toBe(true);
+    expect(findEntry(plan.catalog as CatalogEntry[], 'lily').unlocked).toBe(true);
   });
 });
 

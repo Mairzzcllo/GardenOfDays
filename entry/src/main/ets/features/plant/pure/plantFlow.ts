@@ -40,15 +40,15 @@ export interface PlantSubmitPlan {
 /** 四模式固定花键（与 UNLOCK_RULES first-mode 一致）。 */
 export function flowerIdForMode(mode: DayMode): string {
   if (mode === 'checkin') {
-    return 'morning_glory';
+    return 'daisy';
   }
   if (mode === 'habit') {
-    return 'clover';
+    return 'cosmos';
   }
   if (mode === 'task') {
-    return 'marigold';
+    return 'lavender';
   }
-  return 'lotus';
+  return 'lily';
 }
 
 function firstPaletteColor(settings: Settings): string | null {

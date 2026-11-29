@@ -86,6 +86,8 @@ export class GardenRenderStyle {
   static readonly DISTANCE_MIN: number = 2.5;
   static readonly DISTANCE_MAX: number = 30;
   static readonly FOV_MIN: number = 0.002;
+  /** 真实花在月岛槽位中的整体缩放；GLB 原株约 0.34m，放大后更接近槽位尺度。 */
+  static readonly FLOWER_SCALE: number = 1.6;
 
   static readonly CLEAR_COLOR: LinearColor = srgbHexToLinear('#D9E9E7');
   static readonly KEY_LIGHT_COLOR: LinearColor = srgbHexToLinear('#FFE9C8');

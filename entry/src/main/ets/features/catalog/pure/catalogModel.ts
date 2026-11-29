@@ -1,6 +1,12 @@
 // M4 图鉴纯逻辑：卡片模型、解锁提示、已读标记。不得 import @kit.*。
 import { CatalogEntry, DayMode, FlowerRarity } from '../../../data/Dto';
-import { FLOWER_IDS, FlowerContentDef, flowerContentOf } from '../../../data/FlowerDefs';
+import {
+  canonicalFlowerId,
+  canonicalizeCatalog,
+  FLOWER_IDS,
+  FlowerContentDef,
+  flowerContentOf
+} from '../../../data/FlowerDefs';
 import { UNLOCK_RULES } from '../../../domain/unlockRules';
 
 export const UNKNOWN_UNLOCK_HINT: string = '神秘的相遇';
@@ -53,8 +59,9 @@ function moodNameOf(moodId: string | null): string {
 
 /** 从 UNLOCK_RULES 生成中文解锁提示；未知 id 返回神秘提示。 */
 export function describeUnlock(flowerId: string): string {
+  const canonical: string = canonicalFlowerId(flowerId);
   for (const rule of UNLOCK_RULES) {
-    if (rule.flowerId !== flowerId) {
+    if (rule.flowerId !== canonical) {
       continue;
     }
     if (rule.kind === 'first-mode') {
@@ -74,25 +81,27 @@ function isKnownFlower(flowerId: string): boolean {
 
 /**
  * 未解锁 common：剪影 + 提示；未解锁 rare：`?` 占位且不提示；
- * 已解锁：名称 + 稀有度。规则表外的未知条目按未解锁 common 处理。
+ * 已解锁：名称 + 稀有度。旧 id 先归一到新品种并去重；规则表外的未知条目按未解锁 common 处理。
  */
 export function buildCatalogCards(entries: CatalogEntry[]): CatalogCardModel[] {
   const cards: CatalogCardModel[] = [];
-  for (const entry of entries) {
-    const known: boolean = isKnownFlower(entry.flowerId);
-    const def: FlowerContentDef = flowerContentOf(entry.flowerId);
+  const normalized: CatalogEntry[] = canonicalizeCatalog(entries);
+  for (const entry of normalized) {
+    const flowerId: string = entry.flowerId;
+    const known: boolean = isKnownFlower(flowerId);
+    const def: FlowerContentDef = flowerContentOf(flowerId);
     const unlocked: boolean = known && entry.unlocked === true;
     const showName: boolean = unlocked;
     const showHint: boolean = !unlocked && def.rarity === 'common';
     cards.push({
-      flowerId: entry.flowerId,
+      flowerId: flowerId,
       name: def.name,
       meaning: def.meaning,
       rarity: def.rarity,
       unlocked: unlocked,
       showName: showName,
       showHint: showHint,
-      hint: showHint ? describeUnlock(entry.flowerId) : ''
+      hint: showHint ? describeUnlock(flowerId) : ''
     });
   }
   return cards;

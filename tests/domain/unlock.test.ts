@@ -37,10 +37,10 @@ function findEntry(catalog: CatalogEntry[], flowerId: string): CatalogEntry {
 }
 
 describe('UNLOCK_RULES', () => {
-  it('固定 12 条且 flowerId 唯一', () => {
-    expect(UNLOCK_RULES.length).toBe(12);
+  it('固定 9 条且 flowerId 唯一', () => {
+    expect(UNLOCK_RULES.length).toBe(9);
     const ids: string[] = UNLOCK_RULES.map((rule: UnlockRule) => rule.flowerId);
-    expect(new Set(ids).size).toBe(12);
+    expect(new Set(ids).size).toBe(9);
   });
 
   it('kind 仅三种，first-mode 覆盖四种模式', () => {
@@ -55,19 +55,19 @@ describe('UNLOCK_RULES', () => {
     expect(firstModes.sort()).toEqual(['checkin', 'habit', 'mood', 'task']);
   });
 
-  it('streak 阈值为 7/30/100', () => {
+  it('streak 阈值为 30/100', () => {
     const streakDays: number[] = [];
     for (const rule of UNLOCK_RULES) {
       if (rule.kind === 'streak') {
         streakDays.push(rule.streakDays);
       }
     }
-    expect(streakDays.sort((a: number, b: number) => a - b)).toEqual([7, 30, 100]);
+    expect(streakDays.sort((a: number, b: number) => a - b)).toEqual([30, 100]);
   });
 
-  it('mood-combo 覆盖固定 5 种心情且 minStreak ≥ 1', () => {
+  it('mood-combo 覆盖喜悦/平静/难过且 minStreak ≥ 1', () => {
     const combos: UnlockRule[] = UNLOCK_RULES.filter((rule: UnlockRule) => rule.kind === 'mood-combo');
-    expect(combos.length).toBe(5);
+    expect(combos.length).toBe(3);
     const moods: string[] = [];
     for (const rule of combos) {
       expect(rule.moodId).not.toBeNull();
@@ -75,7 +75,7 @@ describe('UNLOCK_RULES', () => {
       expect(rule.minStreak).toBeGreaterThanOrEqual(1);
       moods.push(rule.moodId as string);
     }
-    expect(new Set(moods).size).toBe(5);
+    expect(new Set(moods).size).toBe(3);
   });
 
   it('花键与条件按契约表固定', () => {
@@ -92,18 +92,16 @@ describe('UNLOCK_RULES', () => {
       }
     }
     expect(firstMode).toEqual([
-      'morning_glory:checkin',
-      'clover:habit',
-      'marigold:task',
-      'lotus:mood'
+      'daisy:checkin',
+      'cosmos:habit',
+      'lavender:task',
+      'lily:mood'
     ]);
-    expect(streak).toEqual(['sunflower:7', 'rose:30', 'moonflower:100']);
+    expect(streak).toEqual(['camellia:30', 'sakura:100']);
     expect(moodCombo).toEqual([
       'tulip:joy:3',
-      'lavender:calm:3',
-      'bluebell:sad:3',
-      'poppy:angry:3',
-      'camellia:tired:3'
+      'forget_me_not:calm:3',
+      'bellflower:sad:3'
     ]);
   });
 });
@@ -111,7 +109,7 @@ describe('UNLOCK_RULES', () => {
 describe('evaluateUnlocks 首次模式解锁', () => {
   it('四种模式各自解锁对应花并写入时间与 seen', () => {
     const cases: DayMode[] = ['checkin', 'habit', 'task', 'mood'];
-    const expected: string[] = ['morning_glory', 'clover', 'marigold', 'lotus'];
+    const expected: string[] = ['daisy', 'cosmos', 'lavender', 'lily'];
     for (let i: number = 0; i < cases.length; i++) {
       const outcome = evaluateUnlocks(makeContext(cases[i], 4, 0, null), makeCatalog(allFlowerIds()));
       expect(outcome.newlyUnlocked).toEqual([expected[i]]);
@@ -123,7 +121,7 @@ describe('evaluateUnlocks 首次模式解锁', () => {
   });
 
   it('模式不匹配不解锁', () => {
-    const outcome = evaluateUnlocks(makeContext('habit', 4, 0, null), makeCatalog(['morning_glory']));
+    const outcome = evaluateUnlocks(makeContext('habit', 4, 0, null), makeCatalog(['daisy']));
     expect(outcome.newlyUnlocked).toEqual([]);
     expect(outcome.catalog[0].unlocked).toBe(false);
     expect(outcome.catalog[0].firstUnlockedAt).toBe(0);
@@ -131,34 +129,27 @@ describe('evaluateUnlocks 首次模式解锁', () => {
 });
 
 describe('evaluateUnlocks 连续天数解锁', () => {
-  it('7 天边界：6 天不解锁、7 天解锁', () => {
-    expect(evaluateUnlocks(makeContext('checkin', 4, 6, null), makeCatalog(['sunflower'])).newlyUnlocked).toEqual([]);
-    expect(evaluateUnlocks(makeContext('checkin', 4, 7, null), makeCatalog(['sunflower'])).newlyUnlocked).toEqual([
-      'sunflower'
-    ]);
-  });
-
   it('30 天边界：29 天不解锁、30 天解锁', () => {
-    expect(evaluateUnlocks(makeContext('checkin', 4, 29, null), makeCatalog(['rose'])).newlyUnlocked).toEqual([]);
-    expect(evaluateUnlocks(makeContext('checkin', 4, 30, null), makeCatalog(['rose'])).newlyUnlocked).toEqual([
-      'rose'
+    expect(evaluateUnlocks(makeContext('checkin', 4, 29, null), makeCatalog(['camellia'])).newlyUnlocked).toEqual([]);
+    expect(evaluateUnlocks(makeContext('checkin', 4, 30, null), makeCatalog(['camellia'])).newlyUnlocked).toEqual([
+      'camellia'
     ]);
   });
 
   it('100 天边界：99 天不解锁、100 天解锁', () => {
-    expect(evaluateUnlocks(makeContext('checkin', 4, 99, null), makeCatalog(['moonflower'])).newlyUnlocked).toEqual(
+    expect(evaluateUnlocks(makeContext('checkin', 4, 99, null), makeCatalog(['sakura'])).newlyUnlocked).toEqual(
       []
     );
-    expect(evaluateUnlocks(makeContext('checkin', 4, 100, null), makeCatalog(['moonflower'])).newlyUnlocked).toEqual([
-      'moonflower'
+    expect(evaluateUnlocks(makeContext('checkin', 4, 100, null), makeCatalog(['sakura'])).newlyUnlocked).toEqual([
+      'sakura'
     ]);
   });
 });
 
 describe('evaluateUnlocks 心情组合解锁', () => {
-  it('五种心情在连续 3 天时各自解锁', () => {
-    const cases: string[] = ['joy', 'calm', 'sad', 'angry', 'tired'];
-    const expected: string[] = ['tulip', 'lavender', 'bluebell', 'poppy', 'camellia'];
+  it('三种心情在连续 3 天时各自解锁', () => {
+    const cases: string[] = ['joy', 'calm', 'sad'];
+    const expected: string[] = ['tulip', 'forget_me_not', 'bellflower'];
     for (let i: number = 0; i < cases.length; i++) {
       const outcome = evaluateUnlocks(makeContext('mood', 4, 3, cases[i]), makeCatalog([expected[i]]));
       expect(outcome.newlyUnlocked).toEqual([expected[i]]);
@@ -197,7 +188,7 @@ describe('evaluateUnlocks 前置与幂等', () => {
 
   it('已解锁不重复解锁，firstUnlockedAt 与 seen 保留', () => {
     const catalog: CatalogEntry[] = [
-      { flowerId: 'morning_glory', unlocked: true, firstUnlockedAt: 123, seen: true }
+      { flowerId: 'daisy', unlocked: true, firstUnlockedAt: 123, seen: true }
     ];
     const outcome = evaluateUnlocks(makeContext('checkin', 4, 0, null), catalog);
     expect(outcome.newlyUnlocked).toEqual([]);
@@ -208,10 +199,10 @@ describe('evaluateUnlocks 前置与幂等', () => {
 
   it('首次解锁时保留原有 seen=true', () => {
     const catalog: CatalogEntry[] = [
-      { flowerId: 'morning_glory', unlocked: false, firstUnlockedAt: 0, seen: true }
+      { flowerId: 'daisy', unlocked: false, firstUnlockedAt: 0, seen: true }
     ];
     const outcome = evaluateUnlocks(makeContext('checkin', 4, 100, null), catalog);
-    expect(outcome.newlyUnlocked).toEqual(['morning_glory']);
+    expect(outcome.newlyUnlocked).toEqual(['daisy']);
     expect(outcome.catalog[0].unlocked).toBe(true);
     expect(outcome.catalog[0].firstUnlockedAt).toBe(NOW);
     expect(outcome.catalog[0].seen).toBe(true);
@@ -229,11 +220,10 @@ describe('evaluateUnlocks 前置与幂等', () => {
   it('一次满足多个条件时按规则表顺序返回多个', () => {
     const outcome = evaluateUnlocks(makeContext('checkin', 4, 100, 'joy'), makeCatalog(allFlowerIds()));
     expect(outcome.newlyUnlocked).toEqual([
-      'morning_glory',
-      'sunflower',
-      'rose',
-      'moonflower',
-      'tulip'
+      'daisy',
+      'tulip',
+      'camellia',
+      'sakura'
     ]);
     for (const flowerId of outcome.newlyUnlocked) {
       const entry: CatalogEntry = findEntry(outcome.catalog, flowerId);
@@ -241,35 +231,35 @@ describe('evaluateUnlocks 前置与幂等', () => {
       expect(entry.firstUnlockedAt).toBe(NOW);
       expect(entry.seen).toBe(false);
     }
-    for (const flowerId of ['clover', 'marigold', 'lotus', 'lavender', 'bluebell', 'poppy', 'camellia']) {
+    for (const flowerId of ['cosmos', 'lavender', 'lily', 'forget_me_not', 'bellflower']) {
       expect(findEntry(outcome.catalog, flowerId).unlocked).toBe(false);
     }
   });
 
   it('不修改入参并保留规则表外的 catalog 项', () => {
     const catalog: CatalogEntry[] = [
-      { flowerId: 'sunflower', unlocked: false, firstUnlockedAt: 0, seen: false },
-      { flowerId: 'daisy', unlocked: true, firstUnlockedAt: 456, seen: true }
+      { flowerId: 'camellia', unlocked: false, firstUnlockedAt: 0, seen: false },
+      { flowerId: 'mystery', unlocked: true, firstUnlockedAt: 456, seen: true }
     ];
-    const outcome = evaluateUnlocks(makeContext('checkin', 4, 7, null), catalog);
+    const outcome = evaluateUnlocks(makeContext('checkin', 4, 30, null), catalog);
     expect(outcome.catalog).not.toBe(catalog);
     expect(outcome.catalog.length).toBe(2);
     expect(catalog[0].unlocked).toBe(false);
     expect(catalog[0].firstUnlockedAt).toBe(0);
-    expect(findEntry(outcome.catalog, 'sunflower').unlocked).toBe(true);
-    expect(findEntry(outcome.catalog, 'daisy')).toEqual({
-      flowerId: 'daisy',
+    expect(findEntry(outcome.catalog, 'camellia').unlocked).toBe(true);
+    expect(findEntry(outcome.catalog, 'mystery')).toEqual({
+      flowerId: 'mystery',
       unlocked: true,
       firstUnlockedAt: 456,
       seen: true
     });
-    expect(findEntry(outcome.catalog, 'daisy')).not.toBe(catalog[1]);
+    expect(findEntry(outcome.catalog, 'mystery')).not.toBe(catalog[1]);
   });
 
   it('规则命中但 catalog 不含该花时不解锁也不新增', () => {
-    const outcome = evaluateUnlocks(makeContext('checkin', 4, 0, null), makeCatalog(['daisy']));
+    const outcome = evaluateUnlocks(makeContext('checkin', 4, 0, null), makeCatalog(['tulip']));
     expect(outcome.newlyUnlocked).toEqual([]);
     expect(outcome.catalog.length).toBe(1);
-    expect(outcome.catalog[0].flowerId).toBe('daisy');
+    expect(outcome.catalog[0].flowerId).toBe('tulip');
   });
 });

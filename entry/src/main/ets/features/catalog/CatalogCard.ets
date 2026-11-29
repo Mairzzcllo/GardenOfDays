@@ -11,6 +11,10 @@ const CENTER_SIZE: number = 14;
 const HALO_SIZE: number = 54;
 const RARE_MARK_SIZE: number = 54;
 const AMBER_HALO_OPACITY: number = 0.16;
+const IMAGE_FRAME_WIDTH: number = 78;
+const IMAGE_FRAME_HEIGHT: number = 96;
+const IMAGE_WIDTH: number = 68;
+const IMAGE_HEIGHT: number = 86;
 
 const EMPTY_CARD: CatalogCardModel = {
   flowerId: '',
@@ -89,7 +93,21 @@ export struct CatalogCard {
   build() {
     Column({ space: ThemeSpace.SM }) {
       if (this.card.unlocked) {
-        FlowerSilhouette({ color: ThemeMoodColor.AMBER, halo: true })
+        Stack({ alignContent: Alignment.Center }) {
+          Column()
+            .width(IMAGE_FRAME_WIDTH)
+            .height(IMAGE_FRAME_HEIGHT)
+            .backgroundColor(ThemeColor.BG_EDGE)
+            .borderRadius(ThemeRadius.MD)
+            .opacity(0.72)
+          Image($rawfile(`catalog/${this.card.flowerId}.png`))
+            .width(IMAGE_WIDTH)
+            .height(IMAGE_HEIGHT)
+            .objectFit(ImageFit.Contain)
+            .accessibilityText(this.card.name)
+        }
+        .width(IMAGE_FRAME_WIDTH)
+        .height(IMAGE_FRAME_HEIGHT)
         Row({ space: ThemeSpace.SM }) {
           Text(this.card.name)
             .fontSize(ThemeFont.BODY)

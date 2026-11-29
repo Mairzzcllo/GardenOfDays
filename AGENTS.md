@@ -20,10 +20,13 @@
 - 工程：HarmonyOS NEXT 原生应用，ArkTS/ArkUI，竖屏手机。
 - 3D：ArkGraphics3D（`Component3D` + `Scene`）优先；XComponent + OpenGL ES 3 兜底。
 - 美术：Blender → glTF 2.0 / GLB。
-- 当前状态：M4 页面与内容已落地（开屏/引导/首页/四模式/图鉴/设置/补救/数据清除；`AppBootstrap`、DialogManager 确认回调与 token 多页 attach、`data/FlowerDefs` 12 种）。入口 `pages/Index`；M4 证据 `docs/evidence/M4/`。待补：真机 A8/A9、glow alpha、`idle` 运行时播放、真实音效、API 24 兼容性复核。
+- 当前状态：M4 页面与内容已落地（开屏/引导/首页/四模式/图鉴/设置/补救/数据清除；`AppBootstrap`、DialogManager 确认回调与 token 多页 attach、`data/FlowerDefs` 9 种真实花）。入口 `pages/Index`；M4 证据 `docs/evidence/M4/`。待补：真机 A8/A9、glow alpha、`idle` 运行时播放、真实音效、API 24 兼容性复核。
 - 2026-11-25：花园主视图切换为 `models/monthly_garden.glb` 31 槽月度岛屿（纯逻辑 `three/pure/monthlySlots`）：整岛导入为静态底座，花朵按“日号 = 槽号”落到资产自带槽位，相机默认聚焦种植网格中心；原 365 天动态布局仅用于 `演示 365` 调试数据。待办 = 模拟器/真机观感、节点与三角面预算实测（岛 152 节点 + 31 花）。
 - 2026-11-29：Mint Sunshine 视觉统一落地：`monthly_garden.glb` 18 材质与花朵图集/GLB 重着色；`three/pure/renderStyle` 统一色板/相机/光照/后处理；`ArkGarden3D` 使用暖金主光 + 薄荷补光 + ACES + 受控 Bloom（`FORWARD`，创建失败/关 Bloom 时自动 ACES-only 降级）；主页背景复用开屏/引导云海图（`rawfile/textures/garden_sky.png`，`BACKGROUND_IMAGE`，失败回退清屏色）；3D 主体饱和度已提高到高于背景，背景用 `compensate_sky.py` 预补偿 ACES；窗口改为沉浸式全屏、状态栏/导航条透明去上下白边；证据 `docs/evidence/M6-visual/`。待办 = 帧时长采集、真机观感、API 24 复核。
 - 2026-11-29：生长前镜头特写：新增 `three/pure/cameraTiming.ts`（400ms/40ms 步进、easeOutCubic）与 `renderStyle.DISTANCE_CLOSEUP=3.2`；`ArkGarden3D.focusDayCloseup(dayKey, durationMs)` 平滑推近并可被手势/新聚焦/dispose 取消；`GardenPage` 在 `full`/`stage`/补救聚焦前清空 Label 后推近再播放，动画结束保持特写（不自动拉回）；`full` 推近前先 `prepareGrow` 隐藏当日已绽放槽位，避免特写里先看到花再消失。证据 `docs/evidence/M6-visual/grow-closeup-*.jpeg`、`repair-closeup-2026-11-29.jpeg`。待办 = 帧时长/真机观感。
+- 2026-11-29：接入九套真实花资产：`rawfile/models/flower_<species>.glb`（`daisy/tulip/cosmos/lavender/lily/camellia/forget_me_not/sakura/bellflower`）按 flowerId 进入花园；图鉴改为 9 种，已解锁卡片显示 Blender 2.5D 正交图 `rawfile/catalog/<flowerId>.png`，渲染脚本 `tools/blender/render_catalog_2p5d.py`；旧 12 种 id 经 `canonicalFlowerId`/`canonicalizeCatalog` 归一。枯萎仍用雏菊资产。证据 `docs/evidence/M6-visual/catalog-2p5d/`。
+- 2026-11-29：修复真实花生长中显示旧雏菊：`playGrow` 对 `flowerId !== flower_placeholder` 不再播固定雏菊 clip，而是用 `Scene.importScene` 把该品种 GLB 连同资产自带 120 帧 `Animation` 导入主场景；`anim.start()` 保持持续渲染，40ms 定时器按真实时间 `seek` 校正到约 4s；导入/播放失败才回退 `three/pure/growPose.ts` 整株缩放。旧占位雏菊仍走 clip。模拟器已验证薰衣草 0%→33%→70%→100%、约 4.1–4.3s、完成无换花。证据 `docs/evidence/M6-visual/grow-species-2026-11-29/`。
+- 2026-11-29：花园真实花整体放大到 1.6×（`GardenRenderStyle.FLOWER_SCALE`）：槽位 `applyPose` 与真实花 grow 节点统一缩放，保持生长起点/终点一致；证据 `flower-scale-1.6-2026-11-29.jpeg`。
 
 ## 2. 不可违反的路线
 
@@ -48,7 +51,7 @@
 - 四种种花模式：每日打卡、自定义习惯、每日任务清单、心情记录。
 - 花朵生长动画（3–5 秒）。
 - 设置页：模式切换、习惯配置、任务配置、心情↔花色映射、花肥库存、音效/省电。
-- 图鉴（10–15 种花，普通剪影 + 稀有“?”）。
+- 图鉴（9 种花，普通剪影 + 稀有“?”；2026-11-29 按已交付资产收口）。
 - 断签枯萎 + 花肥补救（不限时间，越晚越贵）。
 - 本地数据 Repository。
 
@@ -101,7 +104,7 @@ docs/
 
 - ArkTS / `.ets`；新代码按严格类型编写，避免 `any`。
 - 类名 PascalCase；方法与变量 camelCase；常量 UPPER_SNAKE_CASE。
-- 资源命名与目录一致；模型 `flower_<species>_lod<0|1|2>.glb`；动画 `grow`/`idle`/`withered`。
+- 资源命名与目录一致；单 LOD 品种模型 `flower_<species>.glb`，多 LOD 雏菊 `flower_daisy_c{0|1|2}_lod<0|1|2>.glb`；动画 `grow`/`idle`/`withered`。
 - 不写无意义注释；只在意图不显然、协议约束、平台坑位写注释。
 - 不引入未确认的第三方库；不提交密钥、签名、Token、设备信息。
 - 不修改生成目录（`oh_modules/`、`.hvigor/`、`build/`、`.cxx/`）。
@@ -168,8 +171,9 @@ npm run test:watch
 - 单花 GLB、`grow`、doubleSided/emissive 已可见；365/分块/LOD/raycast 已在探针实现，待接真实花园与 G2 收口。
 - 365 朵克隆的节点/帧时长/内存预算未校准；M3 口径先收 28 可见槽位（节点 365、LOD0 6888 tris）。
 - GLES 兜底的触发阈值未定义（待 M0 指标）。
-- Vitest：21 文件 / 368 用例（M2 + M3 + M4 纯逻辑；`features/**/pure` 已纳入覆盖率）；hypium 冒烟 4/4 未回归。
-- M4：实现完成（见 `docs/evidence/M4/summary-2026-11-16.md`）；待办 = 真机 A8/A9、API 24 `fill` 兼容复核、真实音效、图鉴独立美术、`idle` 运行时播放。
+- Vitest：27 文件 / 410 用例（M2 + M3 + M4 + 九种花纯逻辑；`features/**/pure` 已纳入覆盖率）；hypium 冒烟 4/4 未回归。
+- M4：实现完成（见 `docs/evidence/M4/summary-2026-11-16.md`）；待办 = 真机 A8/A9、API 24 `fill` 兼容复核、真实音效、`idle` 运行时播放。
+- 九种花：图鉴图由 Blender 2.5D 正交相机渲染并接入模拟器验证；花园按 flowerId 加载对应 GLB（模板根节点 `<Species>_Root`），生长使用各 GLB 自带 120 帧 `Animation`。待办 = 各品种枯萎资产、单 LOD 预算实测。
 - 场景资产（M5）：`temp.blend` 重建雏菊 3 色 ×3 LOD + 枯萎、环境场景包（草地/土床/草簇/石/木牌/远山）、512 图集；证据 `docs/evidence/M5/env/`。2026-11-25 起花园改用 `monthly_garden.glb`（31 槽 8×4 月度岛屿，152 节点 / 14472 tris），程序化环境瓦片不再挂载。待办 = 模拟器加载、节点/三角面预算实测、真机观感。
 - M3：实现完成（见 `docs/evidence/M3/summary-2026-11-16.md`）；待办 = 真机 A8/A9、glow BLEND alpha（当前 `GLOW_ENABLED=false`）、`idle` 运行时播放。
 - M1：`ProbeM1` 已验证导航/弹窗/列表/数据/Noop3D；`DialogManager` 确认回调与 token 多页 attach 已在 M4 落地。
