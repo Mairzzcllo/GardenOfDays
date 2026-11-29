@@ -6,20 +6,20 @@
  */
 export class ThemeColor {
   /** 云朵背景加载失败时的兜底底色（薄荷天空）。 */
-  static readonly BG_ROOT: string = '#CFE6D8';
-  static readonly BG_SURFACE: string = '#E0FBF4E6';
-  static readonly BG_SURFACE_ALT: string = '#E6FDF9EF';
+  static readonly BG_ROOT: string = '#F7FAF3';
+  static readonly BG_SURFACE: string = '#E6FFF8E9';
+  static readonly BG_SURFACE_ALT: string = '#E6FFFCF2';
   static readonly BG_RAISED: string = '#F2FFFCF4';
   static readonly BG_CONTROL: string = '#E6F3ECDB';
-  static readonly BG_EDGE: string = '#CBDDCE';
-  static readonly BG_SELECTED: string = '#E6F7E7C0';
-  static readonly BG_ACCENT_SOFT: string = '#F0F8E6BC';
+  static readonly BG_EDGE: string = '#D8EBDD';
+  static readonly BG_SELECTED: string = '#E6FBE9B9';
+  static readonly BG_ACCENT_SOFT: string = '#F0FBE9B9';
   /** 覆盖层药丸底色（日期标签/调试 HUD），半透明白。 */
-  static readonly BG_OVERLAY: string = '#D9FFFAF0';
+  static readonly BG_OVERLAY: string = '#D9FFF8E9';
 
-  static readonly BORDER: string = '#D8CBB0';
-  static readonly BORDER_SOFT: string = '#E6DAC2';
-  static readonly BORDER_ACCENT: string = '#E8C079';
+  static readonly BORDER: string = '#E9DDC7';
+  static readonly BORDER_SOFT: string = '#F0E6D2';
+  static readonly BORDER_ACCENT: string = '#F5D78E';
   /** 弹窗遮罩（唯一）：半透明深色。 */
   static readonly MASK: string = '#66000000';
 

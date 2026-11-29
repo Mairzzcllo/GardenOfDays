@@ -153,6 +153,18 @@ flower                     # 根节点（空物体），原点在花盆底部中
 python tools\blender\verify_env_glb.py
 ```
 
+月度岛屿 Mint Sunshine 调色（只改材质 factor，保留 152 节点/57 网格/31 槽）：
+
+```powershell
+python tools\blender\retint_monthly_garden.py
+```
+
+花园云海背景预补偿（抵消相机 ACES；源 `base/media/god_cloud_bg.png`）：
+
+```powershell
+python tools\blender\compensate_sky.py
+```
+
 产物：
 
 ```text

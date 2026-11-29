@@ -1,0 +1,1393 @@
+{
+  "blender": "5.3.0",
+  "fps": 24,
+  "clips": {
+    "grow": 4.0,
+    "idle": 3.0,
+    "withered": 1.0
+  },
+  "budgets": {
+    "flower": {
+      "0": 300,
+      "1": 150,
+      "2": 60
+    },
+    "env": {
+      "lawn": [
+        96,
+        48,
+        12
+      ],
+      "bed": [
+        100,
+        60,
+        40
+      ],
+      "tuft": [
+        72,
+        48,
+        12
+      ],
+      "stone": [
+        64,
+        48,
+        32
+      ],
+      "marker": [
+        26,
+        26,
+        26
+      ],
+      "ridge": [
+        48,
+        48,
+        48
+      ]
+    }
+  },
+  "textures": {
+    "flower": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\textures\\flower_daisy_atlas.png",
+    "garden": "E:\\code\\huawei\\GardenOfDays\\entry\\src\\main\\resources\\rawfile\\textures\\garden_atlas.png",
+    "flower_sha256": "4584fe51507f7d6a6f49489ee26191c503772cf952dcb01f052381980ae112b2",
+    "garden_sha256": "5ca8233e814534a996dfb6a9564de93920e9a5ac4e2c184f750261930c8d00a7"
+  },
+  "files": {
+    "flower_daisy_c0_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c0_lod0.glb",
+      "bytes": 258288,
+      "sha256": "d16ad94cd27e03c4884dfaf49f2f6e5aceaa567f463181555cc31af47eff45aa",
+      "tris": 270,
+      "budget_tris": 345,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c0_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.046200002032518395,
+            0.05879999841451644,
+            0.04760000070333481
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c0_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c0_lod1.glb",
+      "bytes": 254952,
+      "sha256": "387c955def95534a6193acc289b7e4f9f13eb43fa7607b2e65177dc40f1d0159",
+      "tris": 142,
+      "budget_tris": 172,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c0_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.046200002032518395,
+            0.05879999841451644,
+            0.04760000070333481
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c0_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c0_lod2.glb",
+      "bytes": 252228,
+      "sha256": "4734d84829e6545d236573d130f1d8a814529d7b8055aecd170256597c6f65f9",
+      "tris": 56,
+      "budget_tris": 69,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c0_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.046200002032518395,
+            0.05879999841451644,
+            0.04760000070333481
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c0_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c1_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c1_lod0.glb",
+      "bytes": 258288,
+      "sha256": "8aa8324f196d042100da1d1206c384685c3bd96787f09d21a2a7e4cac61d98ba",
+      "tris": 270,
+      "budget_tris": 345,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c1_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.07839999977350232,
+            0.05919999943971632,
+            0.027199999678134912
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c1_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c1_lod1.glb",
+      "bytes": 254952,
+      "sha256": "a63957510932f832aba4ad75b90ce12ff3bf4c80b806678983e0fbcaf8e37395",
+      "tris": 142,
+      "budget_tris": 172,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c1_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.07839999977350232,
+            0.05919999943971632,
+            0.027199999678134912
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c1_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c1_lod2.glb",
+      "bytes": 252228,
+      "sha256": "4d3e00f647bac254363ecb2b1360be6ab0160e29a0b4c0a78788192d22534c58",
+      "tris": 56,
+      "budget_tris": 69,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c1_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.07839999977350232,
+            0.05919999943971632,
+            0.027199999678134912
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c1_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c2_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c2_lod0.glb",
+      "bytes": 258288,
+      "sha256": "566e677627e3e2a44d97a334161098fe0eaff50bcfa0b5d1497a3f7e1f57b1d9",
+      "tris": 270,
+      "budget_tris": 345,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c2_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.03920000033378601,
+            0.05879999841451644,
+            0.046200002032518395
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c2_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c2_lod1.glb",
+      "bytes": 254952,
+      "sha256": "6615a47db5f42011a5ef786b00f3c515b9729322f19888c13fb887864acc1d5c",
+      "tris": 142,
+      "budget_tris": 172,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c2_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.03920000033378601,
+            0.05879999841451644,
+            0.046200002032518395
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_c2_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_c2_lod2.glb",
+      "bytes": 252228,
+      "sha256": "b8bbfb892603b8cacceb0224d496e96e65e6688c6b5ed26ae8b2a05218d681b1",
+      "tris": 56,
+      "budget_tris": 69,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_c2_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.03920000033378601,
+            0.05879999841451644,
+            0.046200002032518395
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_c2_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 36,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_withered_lod0": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_withered_lod0.glb",
+      "bytes": 260096,
+      "sha256": "011f84620856848d6b2cbe26cb1de1c3a0f51a1687ba9eea258b84286d958ecb",
+      "tris": 270,
+      "budget_tris": 345,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_withered_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.005599999898672103,
+            0.005199999693036084,
+            0.004399999877810479
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 37,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_withered_lod1": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_withered_lod1.glb",
+      "bytes": 256756,
+      "sha256": "a5c259f307c05d379105003f96efce0b67c43e7335991390883f69c65ed8c830",
+      "tris": 142,
+      "budget_tris": 172,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_withered_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.005599999898672103,
+            0.005199999693036084,
+            0.004399999877810479
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 37,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    },
+    "flower_daisy_withered_lod2": {
+      "path": "entry\\src\\main\\resources\\rawfile\\models\\flower_daisy_withered_lod2.glb",
+      "bytes": 254044,
+      "sha256": "3d1dea0067dc3e0f1a8e42ee87abed03e09bb656254dba73f36143d23340071d",
+      "tris": 56,
+      "budget_tris": 69,
+      "tris_within_budget": true,
+      "node_count": 14,
+      "nodes": [
+        "center",
+        "glow",
+        "leaf_01",
+        "leaf_02",
+        "petal_01",
+        "petal_02",
+        "petal_03",
+        "petal_04",
+        "petal_05",
+        "petal_06",
+        "petal_07",
+        "petal_08",
+        "stem",
+        "flower"
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "materials": [
+        {
+          "name": "mat_daisy_withered_center",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.09800000336766246,
+            0.06800000172853471,
+            0.02599999943375586
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_glow",
+          "doubleSided": true,
+          "alphaMode": "BLEND",
+          "emissiveFactor": [
+            0.3499999940395355,
+            0.25200000572204573,
+            0.09799999874830245
+          ],
+          "baseColorFactor": [
+            1,
+            0.8799999952316284,
+            0.6200000047683716,
+            0.1599999964237213
+          ],
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_leaf",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_petal",
+          "doubleSided": true,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": [
+            0.005599999898672103,
+            0.005199999693036084,
+            0.004399999877810479
+          ],
+          "baseColorFactor": null,
+          "extensions": []
+        },
+        {
+          "name": "mat_daisy_withered_stem",
+          "doubleSided": false,
+          "alphaMode": "OPAQUE",
+          "emissiveFactor": null,
+          "baseColorFactor": null,
+          "extensions": []
+        }
+      ],
+      "animations": [
+        {
+          "name": "grow",
+          "channels": 37,
+          "time_min_s": 0,
+          "time_max_s": 4,
+          "duration_s": 4
+        },
+        {
+          "name": "idle",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 3,
+          "duration_s": 3
+        },
+        {
+          "name": "withered",
+          "channels": 22,
+          "time_min_s": 0,
+          "time_max_s": 1,
+          "duration_s": 1
+        }
+      ],
+      "problems": [],
+      "ok": true
+    }
+  },
+  "summary": {
+    "files": 12,
+    "ok": true,
+    "failed": []
+  }
+}

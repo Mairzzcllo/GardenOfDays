@@ -963,15 +963,16 @@ export struct GardenPage {
   /** 05 主页右侧药丸：花肥/设置/图鉴/今日种花。 */
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
+      // 3D 未就绪/加载失败时的兜底天空；正常画面由 garden_sky 云海背景覆盖。
       Text('')
         .width('100%')
         .height('100%')
         .linearGradient({
-          angle: 165,
+          angle: 180,
           colors: [
-            [ThemeColor.BG_ROOT, 0.0],
-            [ThemeColor.BG_SURFACE_ALT, 0.55],
-            [ThemeColor.BG_ROOT, 1.0]
+            ['#D9E9E7', 0.0],
+            [ThemeColor.BG_ROOT, 0.55],
+            [ThemeColor.BG_SURFACE, 1.0]
           ]
         })
         .hitTestBehavior(HitTestMode.None)
@@ -981,6 +982,20 @@ export struct GardenPage {
           .width('100%')
           .height('100%')
       }
+
+      // 大气层：顶部薄荷天空、底部阳光金雾；只着色不拦截手势。
+      Text('')
+        .width('100%')
+        .height('100%')
+        .linearGradient({
+          angle: 180,
+          colors: [
+            ['#1FD9E9E7', 0.0],
+            ['#00FFF8E9', 0.42],
+            ['#14FBE9B9', 1.0]
+          ]
+        })
+        .hitTestBehavior(HitTestMode.None)
 
       if (!this.ready && this.errorText.length === 0) {
         Text('花园加载中…')

@@ -4,16 +4,21 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   Animation,
   Camera,
+  CameraParameters,
   EnvironmentBackgroundType,
+  Image,
   Light,
   LightType,
   Mat4x4,
   Node,
   Position3,
+  PostProcessSettings,
   Quaternion,
   RaycastParameters,
   RaycastResult,
+  RenderingPipelineType,
   Scene,
+  ToneMappingType,
   Vec2,
   Vec3
 } from '@kit.ArkGraphics3D';
@@ -60,22 +65,25 @@ import {
 import { applyGrownPose, applyPose } from './FlowerPose';
 import { PickCandidate, ScreenPick, ScreenPickResult } from './ScreenPick';
 import { ProbeMath } from './ProbeMath';
+import { GardenRenderStyle } from './pure/renderStyle';
 import { transitionDuration } from './pure/growthTiming';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
 
-const CAMERA_FOV: number = 1.05;
+const CAMERA_FOV: number = GardenRenderStyle.CAMERA_FOV;
 // ArkGraphics3D 的 Camera 只暴露透视 fov，没有正交投影开关（API 26 SDK 仅有 fov/near/far）。
 // 2.5D 等距正交观感用“长焦远距”近似：视高固定为 2*distance*tan(CAMERA_FOV/2)，
 // 相机推到 ORTHO_CAMERA_DISTANCE 并同步收窄 fov；全岛前后景尺寸差约 2.5%，近大远小几乎消失。
 // ISO_DIR = 左前上方 45°/45° 等距视角（-X 左、+Z 前、Y 上），同时看到顶面、正面和侧面。
-const ORTHO_CAMERA_DISTANCE: number = 480;
-const ISO_DIR_X: number = -0.5;
-const ISO_DIR_Y: number = 0.7071;
-const ISO_DIR_Z: number = 0.5;
-const CAMERA_NEAR_PLANE: number = 400;
-const CAMERA_FAR_PLANE: number = 580;
+const ORTHO_CAMERA_DISTANCE: number = GardenRenderStyle.TELEPHOTO_DISTANCE;
+const ISO_DIR_X: number = GardenRenderStyle.ISO_DIR_X;
+const ISO_DIR_Y: number = GardenRenderStyle.ISO_DIR_Y;
+const ISO_DIR_Z: number = GardenRenderStyle.ISO_DIR_Z;
+const CAMERA_NEAR_PLANE: number = GardenRenderStyle.CAMERA_NEAR;
+const CAMERA_FAR_PLANE: number = GardenRenderStyle.CAMERA_FAR;
+// FORWARD + Bloom 为受控默认；创建失败或实测黑屏/超预算时改为 false 并只保留 ACES。
+const ENABLE_FORWARD_BLOOM: boolean = true;
 // 月度岛屿固定 31 个种植槽，每个槽只放一朵花，节点预算随之收口到 31。
 const SLOT_CAP: number = 31;
 const GROW_ASSET_FILE: string = 'models/flower_daisy_c0_lod0.glb';
@@ -106,9 +114,9 @@ const LABEL_MAX: number = 12;
 const PICK_HEIGHT_M: number = 0.16;
 // 月度岛屿宽 12m、深 8m；默认镜头拉远到能看到种植网格与部分岛屿，最大可 Zoom 到全岛。
 // 最小视高距离 2.5（约 2.9m 视高）用于贴近单朵花；最大 30 用于看全岛。
-const MIN_CAMERA_DISTANCE: number = 2.5;
-const MAX_CAMERA_DISTANCE: number = 30;
-const DEFAULT_CAMERA_DISTANCE: number = 17;
+const MIN_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_MIN;
+const MAX_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_MAX;
+const DEFAULT_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_DEFAULT;
 const DEFAULT_VIEWPORT_HEIGHT_VP: number = 780;
 const FALLBACK_ASPECT: number = 0.46;
 const BOUNDS_MARGIN_X: number = 0.9;
@@ -189,6 +197,9 @@ export class ArkGarden3D implements Garden3DM3 {
   private sceneValue: Scene | null = null;
   private cameraValue: Camera | null = null;
   private lightValue: Light | null = null;
+  private skyImage: Image | null = null;
+  private forwardPipeline: boolean = false;
+  private styleFallbackLogged: boolean = false;
   private gardenRoot: Node | null = null;
   private growNode: Node | null = null;
   private growAnchor: Node | null = null;
@@ -315,7 +326,7 @@ export class ArkGarden3D implements Garden3DM3 {
         return;
       }
       scene = base.scene;
-      this.applyEnvironment(scene);
+      await this.applyEnvironment(scene);
       this.cameraValue = await this.createCamera(scene);
       if (this.disposed) {
         scene.destroy();
@@ -517,12 +528,29 @@ export class ArkGarden3D implements Garden3DM3 {
       '[GOD] garden island load failed garden-island-load-failed reason=%{public}s', reason);
   }
 
-  private applyEnvironment(scene: Scene): void {
+  private async applyEnvironment(scene: Scene): Promise<void> {
     try {
       const environment = scene.environment;
       environment.backgroundType = EnvironmentBackgroundType.BACKGROUND_NONE;
-      environment.indirectDiffuseFactor = { x: 0.6, y: 0.6, z: 0.6, w: 1.0 };
-      environment.indirectSpecularFactor = { x: 0.3, y: 0.3, z: 0.3, w: 1.0 };
+      const diffuse = GardenRenderStyle.INDIRECT_DIFFUSE;
+      const specular = GardenRenderStyle.INDIRECT_SPECULAR;
+      environment.indirectDiffuseFactor = { x: diffuse.r, y: diffuse.g, z: diffuse.b, w: 1.0 };
+      environment.indirectSpecularFactor = { x: specular.r, y: specular.g, z: specular.b, w: 1.0 };
+      try {
+        const skyPath: string = await this.copyAsset('textures/garden_sky.png');
+        const image: Image = await scene.getResourceFactory()
+          .createImage({ name: 'gardenSky', uri: skyPath });
+        this.skyImage = image;
+        environment.environmentImage = image;
+        environment.backgroundType = EnvironmentBackgroundType.BACKGROUND_IMAGE;
+        environment.environmentMapFactor = { x: 1.0, y: 1.0, z: 1.0, w: 1.0 };
+        hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] garden sky image ready');
+      } catch (skyErr) {
+        this.skyImage = null;
+        environment.backgroundType = EnvironmentBackgroundType.BACKGROUND_NONE;
+        hilog.warn(DOMAIN, TAG, '[GOD] garden sky image failed: %{public}s',
+          (skyErr as Error).message);
+      }
     } catch (err) {
       hilog.warn(DOMAIN, TAG, '[GOD] garden environment unavailable: %{public}s',
         (err as Error).message);
@@ -530,25 +558,124 @@ export class ArkGarden3D implements Garden3DM3 {
   }
 
   private async createCamera(scene: Scene): Promise<Camera> {
-    const camera: Camera = await scene.getResourceFactory().createCamera({ name: 'gardenCamera' });
-    camera.fov = this.orthographicFov(this.distance);
-    camera.nearPlane = CAMERA_NEAR_PLANE;
-    camera.farPlane = CAMERA_FAR_PLANE;
-    // 浅色云朵风格：清屏色取薄荷天空（线性），与 05 主页背景一致。
-    camera.clearColor = { r: 0.68, g: 0.83, b: 0.72, a: 1.0 };
-    camera.enabled = true;
+    const factory = scene.getResourceFactory();
+    let camera: Camera | null = null;
+    if (ENABLE_FORWARD_BLOOM) {
+      try {
+        const params: CameraParameters = {
+          msaa: !this.powerSave,
+          renderingPipeline: RenderingPipelineType.FORWARD
+        };
+        camera = await factory.createCamera({ name: 'gardenCamera' }, params);
+        this.forwardPipeline = true;
+      } catch (err) {
+        this.forwardPipeline = false;
+        this.logStyleFallback(`forward-camera: ${(err as Error).message}`);
+      }
+    }
+    if (camera === null) {
+      camera = await factory.createCamera({ name: 'gardenCamera' });
+      this.forwardPipeline = false;
+    }
+    this.configureCamera(camera);
     return camera;
   }
 
+  private configureCamera(camera: Camera): void {
+    camera.fov = this.orthographicFov(this.distance);
+    camera.nearPlane = CAMERA_NEAR_PLANE;
+    camera.farPlane = CAMERA_FAR_PLANE;
+    const clear = GardenRenderStyle.CLEAR_COLOR;
+    camera.clearColor = { r: clear.r, g: clear.g, b: clear.b, a: 1.0 };
+    camera.enabled = true;
+    this.applyPostProcess(camera);
+    hilog.info(DOMAIN, TAG, '[GOD] garden style forward=%{public}s bloom=%{public}s powerSave=%{public}s',
+      `${this.forwardPipeline}`, `${this.forwardPipeline && !this.powerSave}`, `${this.powerSave}`);
+  }
+
+  private applyPostProcess(camera: Camera): void {
+    const style = GardenRenderStyle.postProcess(this.powerSave);
+    const settings: PostProcessSettings = {
+      toneMapping: { type: ToneMappingType.ACES, exposure: style.exposure }
+    };
+    if (this.forwardPipeline) {
+      if (style.bloomEnabled) {
+        settings.bloom = {
+          thresholdSoft: style.bloomThresholdSoft,
+          thresholdHard: style.bloomThresholdHard,
+          scaleFactor: style.bloomScaleFactor,
+          scatter: style.bloomScatter
+        };
+      }
+      if (style.vignetteEnabled) {
+        settings.vignette = {
+          roundness: style.vignetteRoundness,
+          intensity: style.vignetteIntensity
+        };
+      }
+      settings.colorFringe = { intensity: style.colorFringeIntensity };
+    }
+    try {
+      camera.postProcess = settings;
+    } catch (err) {
+      this.logStyleFallback(`postprocess: ${(err as Error).message}`);
+      try {
+        camera.postProcess = {
+          toneMapping: { type: ToneMappingType.ACES, exposure: style.exposure },
+          colorFringe: { intensity: 0 }
+        };
+      } catch (toneErr) {
+        this.logStyleFallback(`tonemap: ${(toneErr as Error).message}`);
+      }
+    }
+  }
+
+  private logStyleFallback(reason: string): void {
+    if (this.styleFallbackLogged) {
+      return;
+    }
+    this.styleFallbackLogged = true;
+    hilog.warn(DOMAIN, TAG, '[GOD] garden style fallback reason=%{public}s', reason);
+  }
+
   private async createLight(scene: Scene): Promise<Light> {
-    const light: Light = await scene.getResourceFactory()
-      .createLight({ name: 'gardenLight' }, LightType.DIRECTIONAL);
-    light.rotation = { x: -0.9239, y: 0, z: 0, w: 0.3827 };
-    light.color = { r: 1.0, g: 0.98, b: 0.94, a: 1.0 };
-    light.intensity = 3.0;
-    light.shadowEnabled = false;
-    light.enabled = true;
-    return light;
+    const factory = scene.getResourceFactory();
+    const key: Light = await factory.createLight({ name: 'gardenKeyLight' }, LightType.DIRECTIONAL);
+    key.rotation = ProbeMath.quatFromLookAt(pos(-6, 10, 8), pos(0, 0, 0));
+    key.color = {
+      r: GardenRenderStyle.KEY_LIGHT_COLOR.r,
+      g: GardenRenderStyle.KEY_LIGHT_COLOR.g,
+      b: GardenRenderStyle.KEY_LIGHT_COLOR.b,
+      a: 1.0
+    };
+    key.intensity = GardenRenderStyle.KEY_LIGHT_INTENSITY;
+    key.shadowEnabled = false;
+    key.enabled = true;
+
+    const fill: Light = await factory.createLight({ name: 'gardenFillLight' }, LightType.DIRECTIONAL);
+    fill.rotation = ProbeMath.quatFromLookAt(pos(7, 6, -4), pos(0, 0, 0));
+    fill.color = {
+      r: GardenRenderStyle.FILL_LIGHT_COLOR.r,
+      g: GardenRenderStyle.FILL_LIGHT_COLOR.g,
+      b: GardenRenderStyle.FILL_LIGHT_COLOR.b,
+      a: 1.0
+    };
+    fill.intensity = GardenRenderStyle.FILL_LIGHT_INTENSITY;
+    fill.shadowEnabled = false;
+    fill.enabled = true;
+
+    const rim: Light = await factory.createLight({ name: 'gardenRimLight' }, LightType.DIRECTIONAL);
+    rim.rotation = ProbeMath.quatFromLookAt(pos(0, 6, -9), pos(0, 0, 0));
+    rim.color = {
+      r: GardenRenderStyle.RIM_LIGHT_COLOR.r,
+      g: GardenRenderStyle.RIM_LIGHT_COLOR.g,
+      b: GardenRenderStyle.RIM_LIGHT_COLOR.b,
+      a: 1.0
+    };
+    rim.intensity = GardenRenderStyle.RIM_LIGHT_INTENSITY;
+    rim.shadowEnabled = false;
+    rim.enabled = true;
+    return key;
   }
 
   private findFlowerNode(scene: Scene): Node | null {
@@ -988,6 +1115,19 @@ export class ArkGarden3D implements Garden3DM3 {
     const grow: Node | null = this.growNode;
     if (grow !== null) {
       this.applyGlowVisibility(grow, GLOW_ENABLED && !powerSave);
+    }
+    const camera: Camera | null = this.cameraValue;
+    if (camera !== null) {
+      this.applyPostProcess(camera);
+      const scene: Scene | null = this.sceneValue;
+      if (scene !== null) {
+        try {
+          scene.renderFrame({ alwaysRender: true });
+        } catch (err) {
+          hilog.warn(DOMAIN, TAG, '[GOD] garden quality render failed: %{public}s',
+            (err as Error).message);
+        }
+      }
     }
     this.rebuildSlots();
     hilog.info(DOMAIN, TAG, '[GOD] garden quality powerSave=%{public}s', `${powerSave}`);
@@ -1653,10 +1793,7 @@ export class ArkGarden3D implements Garden3DM3 {
 
   /** 长焦远距近似的 fov：保持原透视相机的视高，距离越远 fov 越窄。 */
   private orthographicFov(distance: number): number {
-    const viewHeight: number = 2 * distance * Math.tan(CAMERA_FOV * 0.5);
-    const fov: number = 2 * Math.atan(viewHeight / (2 * ORTHO_CAMERA_DISTANCE));
-    // 下限放到 0.002 rad（约 0.11°），否则最近 2.5 距离会被夹到 0.02，放大提前停住。
-    return clampValue(fov, 0.002, CAMERA_FOV);
+    return GardenRenderStyle.orthographicFov(distance);
   }
 
   /** LOD/Label 的参考视点：保留原透视相机的距离语义与同一等距角度，不受远距近似影响。 */

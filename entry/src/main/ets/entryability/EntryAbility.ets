@@ -46,7 +46,25 @@ export default class EntryAbility extends UIAbility {
 
     this.bootstrapData().then((): void => {
       this.loadRoot(windowStage);
+      this.setupImmersiveWindow(windowStage);
     });
+  }
+
+  /** 全屏沉浸：3D/云海背景延伸到状态栏与导航条下方，系统栏透明，去掉上下白边。 */
+  private async setupImmersiveWindow(windowStage: window.WindowStage): Promise<void> {
+    try {
+      const win: window.Window = await windowStage.getMainWindow();
+      await win.setWindowLayoutFullScreen(true);
+      await win.setWindowSystemBarProperties({
+        statusBarColor: '#00000000',
+        navigationBarColor: '#00000000',
+        statusBarContentColor: '#3E5A48',
+        navigationBarContentColor: '#3E5A48'
+      });
+      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] immersive window ready');
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, '[GOD] immersive window failed: %{public}s', (err as Error).message);
+    }
   }
 
   /** 数据装配失败不阻塞 UI：页面按 DataService 为空降级显示。 */

@@ -1,20 +1,20 @@
-{
+﻿{
   "color": [
     {
       "name": "start_window_background",
-      "value": "#CFE6D8"
+      "value": "#F7FAF3"
     },
     {
       "name": "god_color_bg_root",
-      "value": "#CFE6D8"
+      "value": "#F7FAF3"
     },
     {
       "name": "god_color_bg_surface",
-      "value": "#FBF4E6"
+      "value": "#FFF8E9"
     },
     {
       "name": "god_color_bg_surface_alt",
-      "value": "#FDF9EF"
+      "value": "#FFFCF2"
     },
     {
       "name": "god_color_bg_raised",
@@ -26,19 +26,19 @@
     },
     {
       "name": "god_color_bg_edge",
-      "value": "#CBDDCE"
+      "value": "#D8EBDD"
     },
     {
       "name": "god_color_bg_selected",
-      "value": "#F7E7C0"
+      "value": "#FBE9B9"
     },
     {
       "name": "god_color_border",
-      "value": "#D8CBB0"
+      "value": "#E9DDC7"
     },
     {
       "name": "god_color_border_soft",
-      "value": "#E6DAC2"
+      "value": "#F0E6D2"
     },
     {
       "name": "god_color_mask",

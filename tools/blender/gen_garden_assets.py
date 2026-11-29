@@ -100,11 +100,19 @@ GARDEN_PATCHES = {
     "stone": (0.50, 0.50, 0.50, 0.50),
 }
 
+# Mint Sunshine：奶油白 / 淡金 / 薄荷三档；枯萎为低饱和灰米。
 PETAL_TINTS = {
-    "c0": ((0.97, 0.98, 1.00), (0.66, 0.80, 1.00)),
-    "c1": ((1.00, 0.94, 0.97), (1.00, 0.55, 0.72)),
-    "c2": ((0.95, 0.93, 1.00), (0.62, 0.56, 1.00)),
-    "withered": ((0.62, 0.55, 0.52), (0.34, 0.29, 0.28)),
+    "c0": ((1.00, 0.945, 0.82), (0.58, 0.87, 0.68)),
+    "c1": ((1.00, 0.80, 0.44), (0.94, 0.66, 0.13)),
+    "c2": ((0.58, 0.87, 0.68), (0.35, 0.66, 0.44)),
+    "withered": ((0.72, 0.66, 0.52), (0.52, 0.45, 0.30)),
+}
+
+FLOWER_EMISSIVE = {
+    "c0": ((0.66, 0.84, 0.68), 0.07),
+    "c1": ((0.98, 0.74, 0.34), 0.08),
+    "c2": ((0.56, 0.84, 0.66), 0.07),
+    "withered": ((0.28, 0.26, 0.22), 0.02),
 }
 
 VARIANT_SPECS = {
@@ -175,56 +183,56 @@ def _paint_petal(light, edge):
 
 def _paint_center(u, v):
     d = math.hypot(u - 0.5, v - 0.5) * 2.0
-    base = _mix((1.00, 0.78, 0.36), (0.78, 0.42, 0.12), d ** 1.4)
-    stipple = 0.85 + 0.15 * _noise(u, v, 22, 7)
+    base = _mix((1.00, 0.80, 0.42), (0.90, 0.55, 0.12), d ** 1.4)
+    stipple = 0.94 + 0.06 * _noise(u, v, 22, 7)
     return (base[0] * stipple, base[1] * stipple, base[2] * stipple, 1.0)
 
 
 def _paint_leaf(u, v):
-    base = _mix((0.44, 0.62, 0.36), (0.20, 0.42, 0.24), v)
-    vein = 1.0 - 0.22 * math.exp(-((u - 0.5) ** 2) / 0.002)
-    speck = 0.92 + 0.08 * _noise(u, v, 14, 11)
+    base = _mix((0.55, 0.82, 0.60), (0.28, 0.58, 0.38), v)
+    vein = 1.0 - 0.12 * math.exp(-((u - 0.5) ** 2) / 0.002)
+    speck = 0.97 + 0.03 * _noise(u, v, 14, 11)
     f = vein * speck
     return (base[0] * f, base[1] * f, base[2] * f, 1.0)
 
 
 def _paint_stem(u, v):
-    base = _mix((0.40, 0.52, 0.28), (0.24, 0.36, 0.18), v ** 0.7)
-    band = 0.94 + 0.06 * math.sin(v * 22.0)
+    base = _mix((0.42, 0.66, 0.48), (0.22, 0.42, 0.28), v ** 0.7)
+    band = 0.97 + 0.03 * math.sin(v * 22.0)
     return (base[0] * band, base[1] * band, base[2] * band, 1.0)
 
 
 def _paint_glow(u, v):
     d = math.hypot(u - 0.5, v - 0.5) * 2.0
     a = max(0.0, 1.0 - d) ** 1.6
-    return (0.94, 0.96, 1.0, a)
+    return (1.00, 0.88, 0.62, a)
 
 
 def _paint_grass(u, v):
-    base = _mix((0.46, 0.60, 0.32), (0.24, 0.40, 0.20), v ** 1.3)
-    streak = 0.86 + 0.14 * _noise(u * 1.2, v * 0.2, 10, 5)
-    patch = 0.94 + 0.06 * _noise(u, v, 5, 9)
+    base = _mix((0.62, 0.78, 0.66), (0.42, 0.60, 0.46), v ** 1.3)
+    streak = 0.94 + 0.06 * _noise(u * 1.2, v * 0.2, 10, 5)
+    patch = 0.97 + 0.03 * _noise(u, v, 5, 9)
     f = streak * patch
     return (base[0] * f, base[1] * f, base[2] * f, 1.0)
 
 
 def _paint_soil(u, v):
     n = _noise(u, v, 9, 21)
-    base = _mix((0.47, 0.37, 0.27), (0.29, 0.22, 0.16), n)
-    grain = 0.90 + 0.10 * _noise(u, v, 40, 4)
+    base = _mix((0.78, 0.70, 0.58), (0.60, 0.52, 0.42), n)
+    grain = 0.95 + 0.05 * _noise(u, v, 40, 4)
     return (base[0] * grain, base[1] * grain, base[2] * grain, 1.0)
 
 
 def _paint_wood(u, v):
     grain = 0.5 + 0.5 * math.sin((v * 26.0 + _noise(u, v, 3, 8) * 2.4) * math.pi)
-    base = _mix((0.48, 0.36, 0.24), (0.30, 0.21, 0.14), grain)
+    base = _mix((0.80, 0.70, 0.55), (0.65, 0.55, 0.42), grain)
     return (base[0], base[1], base[2], 1.0)
 
 
 def _paint_stone(u, v):
     n = _noise(u, v, 7, 13)
-    base = _mix((0.58, 0.58, 0.56), (0.34, 0.35, 0.35), n)
-    speck = 0.92 + 0.08 * _noise(u, v, 30, 2)
+    base = _mix((0.86, 0.83, 0.76), (0.68, 0.68, 0.63), n)
+    speck = 0.97 + 0.03 * _noise(u, v, 30, 2)
     return (base[0] * speck, base[1] * speck, base[2] * speck, 1.0)
 
 
@@ -571,16 +579,19 @@ def build_daisy(lod, variant, flower_atlas):
 
     mats = {
         "petal": textured_material("mat_daisy_%s_petal" % variant, flower_atlas,
-                                   patch_petal, roughness=0.55, double_sided=True),
+                                   patch_petal, roughness=0.82, double_sided=True,
+                                   emission_color=FLOWER_EMISSIVE[variant][0],
+                                   emission_strength=FLOWER_EMISSIVE[variant][1]),
         "center": textured_material("mat_daisy_%s_center" % variant, flower_atlas,
-                                    center_patch, roughness=0.50, double_sided=False),
+                                    center_patch, roughness=0.70, double_sided=False,
+                                    emission_color=(0.98, 0.68, 0.26), emission_strength=0.10),
         "stem": textured_material("mat_daisy_%s_stem" % variant, flower_atlas,
-                                  stem_patch, roughness=0.68, double_sided=False),
+                                  stem_patch, roughness=0.82, double_sided=False),
         "leaf": textured_material("mat_daisy_%s_leaf" % variant, flower_atlas,
-                                  leaf_patch, roughness=0.62, double_sided=True),
-        "glow": plain_material("mat_daisy_glow", (0.90, 0.94, 1.0), 0.92,
+                                  leaf_patch, roughness=0.84, double_sided=True),
+        "glow": plain_material("mat_daisy_glow", (1.00, 0.88, 0.62), 0.92,
                                alpha=0.16, double_sided=True,
-                               emission_color=(0.72, 0.84, 1.0), emission_strength=0.35),
+                               emission_color=(1.00, 0.72, 0.28), emission_strength=0.35),
     }
 
     root = bpy.data.objects.new("flower", None)

@@ -20,9 +20,9 @@ export struct AppBackground {
         .linearGradient({
           angle: 180,
           colors: [
-            ['#26CFE9DE', 0.0],
-            ['#00EAF0DA', 0.42],
-            ['#1FF8EFD6', 1.0]
+            ['#26D9E9E7', 0.0],
+            ['#00FFF8E9', 0.42],
+            ['#1FFBE9B9', 1.0]
           ]
         })
         .hitTestBehavior(HitTestMode.None)
