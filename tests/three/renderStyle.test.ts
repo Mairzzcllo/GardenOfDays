@@ -30,7 +30,7 @@ describe('renderStyle', () => {
   });
 
   it('特写距离在缩放范围内且低于近景 LOD 阈值', () => {
-    expect(GardenRenderStyle.DISTANCE_CLOSEUP).toBeGreaterThan(GardenRenderStyle.DISTANCE_MIN);
+    expect(GardenRenderStyle.DISTANCE_CLOSEUP).toBeGreaterThanOrEqual(GardenRenderStyle.DISTANCE_MIN);
     expect(GardenRenderStyle.DISTANCE_CLOSEUP).toBeLessThan(GardenRenderStyle.DISTANCE_DEFAULT);
     expect(GardenRenderStyle.DISTANCE_CLOSEUP).toBeLessThanOrEqual(GardenRenderStyle.DISTANCE_MAX);
     // 4.2 * (1 - 0.15)：LOD1 回差下界，保证特写花解析到 LOD0。

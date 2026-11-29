@@ -119,6 +119,9 @@ const MIN_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_MIN;
 const MAX_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_MAX;
 const DEFAULT_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_DEFAULT;
 const CLOSEUP_DISTANCE: number = GardenRenderStyle.DISTANCE_CLOSEUP;
+const BASE_LOOK_Y: number = 0.2;
+/** 特写视点高度（0.45m）：整株花居中入镜并避开顶部按钮。 */
+const CLOSEUP_LOOK_Y: number = 0.45;
 const DEFAULT_VIEWPORT_HEIGHT_VP: number = 780;
 const FALLBACK_ASPECT: number = 0.46;
 const BOUNDS_MARGIN_X: number = 0.9;
@@ -246,6 +249,7 @@ export class ArkGarden3D implements Garden3DM3 {
 
   private focusX: number = 0;
   private focusZ: number = 0;
+  private lookY: number = BASE_LOOK_Y;
   private distance: number = DEFAULT_CAMERA_DISTANCE;
   private focusDayKey: string = '';
   private focusInitialized: boolean = false;
@@ -1758,17 +1762,21 @@ export class ArkGarden3D implements Garden3DM3 {
     const targetZ: number = clampValue(cell.z, this.bounds.minZ, this.bounds.maxZ);
     const targetDistance: number = clampValue(CLOSEUP_DISTANCE,
       this.bounds.minDistance, this.bounds.maxDistance);
+    const targetLookY: number = CLOSEUP_LOOK_Y;
     const fromX: number = this.focusX;
     const fromZ: number = this.focusZ;
     const fromDistance: number = this.distance;
+    const fromLookY: number = this.lookY;
     const duration: number = Number.isFinite(durationMs) ? Math.max(0, durationMs) : 0;
     const steps: number = cameraTweenStepCount(duration);
     if (steps === 0 ||
       (Math.abs(targetX - fromX) < 0.001 && Math.abs(targetZ - fromZ) < 0.001 &&
-        Math.abs(targetDistance - fromDistance) < 0.001)) {
+        Math.abs(targetDistance - fromDistance) < 0.001 &&
+        Math.abs(targetLookY - fromLookY) < 0.001)) {
       this.focusX = targetX;
       this.focusZ = targetZ;
       this.distance = targetDistance;
+      this.lookY = targetLookY;
       this.applyCamera();
       this.rebuildSlots();
       return Promise.resolve();
@@ -1777,9 +1785,10 @@ export class ArkGarden3D implements Garden3DM3 {
     const generation: number = this.cameraTweenGeneration;
     const startMs: number = Date.now();
     hilog.info(DOMAIN, TAG,
-      '[GOD] garden closeup start day=%{public}s from=%{public}s/%{public}s to=%{public}s/%{public}s steps=%{public}d',
-      dayKey, this.positionText(pos(fromX, 0.2, fromZ)), fromDistance.toFixed(2),
-      this.positionText(pos(targetX, 0.2, targetZ)), targetDistance.toFixed(2), steps);
+      '[GOD] garden closeup start day=%{public}s from=%{public}s/%{public}s/%{public}s to=%{public}s/%{public}s/%{public}s steps=%{public}d',
+      dayKey, this.positionText(pos(fromX, fromLookY, fromZ)), fromDistance.toFixed(2),
+      fromLookY.toFixed(2), this.positionText(pos(targetX, targetLookY, targetZ)),
+      targetDistance.toFixed(2), targetLookY.toFixed(2), steps);
     return new Promise<void>((resolve: (value: void) => void): void => {
       this.cameraTweenResolve = resolve;
       const step = (): void => {
@@ -1791,11 +1800,13 @@ export class ArkGarden3D implements Garden3DM3 {
         this.focusX = fromX + (targetX - fromX) * eased;
         this.focusZ = fromZ + (targetZ - fromZ) * eased;
         this.distance = fromDistance + (targetDistance - fromDistance) * eased;
+        this.lookY = fromLookY + (targetLookY - fromLookY) * eased;
         this.applyCamera();
         if (progress >= 1) {
           this.focusX = targetX;
           this.focusZ = targetZ;
           this.distance = targetDistance;
+          this.lookY = targetLookY;
           this.applyCamera();
           this.rebuildSlots();
           this.finishCameraTween(generation);
@@ -1856,6 +1867,7 @@ export class ArkGarden3D implements Garden3DM3 {
   private focusCenterInternal(): void {
     this.focusX = clampValue(MONTHLY_CENTER_X, this.bounds.minX, this.bounds.maxX);
     this.focusZ = clampValue(MONTHLY_CENTER_Z, this.bounds.minZ, this.bounds.maxZ);
+    this.lookY = BASE_LOOK_Y;
     this.focusInitialized = true;
     this.focusDayKey = this.cellFor(this.endDayKey) !== null ? this.endDayKey : '';
   }
@@ -1899,6 +1911,7 @@ export class ArkGarden3D implements Garden3DM3 {
     this.focusDayKey = dayKey;
     this.focusX = cell.x;
     this.focusZ = cell.z;
+    this.lookY = BASE_LOOK_Y;
     this.focusInitialized = true;
     this.applyCamera();
     return true;
@@ -1915,11 +1928,11 @@ export class ArkGarden3D implements Garden3DM3 {
       camera.fov = this.orthographicFov(this.distance);
       const eye: Position3 = pos(
         this.focusX + ISO_DIR_X * ORTHO_CAMERA_DISTANCE,
-        0.2 + ISO_DIR_Y * ORTHO_CAMERA_DISTANCE,
+        this.lookY + ISO_DIR_Y * ORTHO_CAMERA_DISTANCE,
         this.focusZ + ISO_DIR_Z * ORTHO_CAMERA_DISTANCE
       );
       camera.position = eye;
-      camera.rotation = ProbeMath.quatFromLookAt(eye, pos(this.focusX, 0.2, this.focusZ));
+      camera.rotation = ProbeMath.quatFromLookAt(eye, pos(this.focusX, this.lookY, this.focusZ));
     } catch (err) {
       hilog.warn(DOMAIN, TAG, '[GOD] garden camera write failed: %{public}s',
         (err as Error).message);
@@ -1935,7 +1948,7 @@ export class ArkGarden3D implements Garden3DM3 {
   private referenceEye(): Position3 {
     return pos(
       this.focusX + ISO_DIR_X * this.distance,
-      0.2 + ISO_DIR_Y * this.distance,
+      this.lookY + ISO_DIR_Y * this.distance,
       this.focusZ + ISO_DIR_Z * this.distance
     );
   }

@@ -81,9 +81,9 @@ export class GardenRenderStyle {
   static readonly CAMERA_NEAR: number = 400;
   static readonly CAMERA_FAR: number = 580;
   static readonly DISTANCE_DEFAULT: number = 18;
-  /** 种花特写视高距离：低于 LOD_NEAR_DISTANCE*0.85（≈3.57），花朵解析到 LOD0。 */
-  static readonly DISTANCE_CLOSEUP: number = 3.2;
-  static readonly DISTANCE_MIN: number = 2.5;
+  /** 种花特写视高距离：贴近花朵、约占半屏；同时作为手动缩放下限。 */
+  static readonly DISTANCE_CLOSEUP: number = 0.8;
+  static readonly DISTANCE_MIN: number = 0.8;
   static readonly DISTANCE_MAX: number = 30;
   static readonly FOV_MIN: number = 0.002;
   /** 真实花在月岛槽位中的整体缩放；GLB 原株约 0.34m，放大后更接近槽位尺度。 */
