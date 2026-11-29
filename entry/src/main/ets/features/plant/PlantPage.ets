@@ -1,7 +1,8 @@
 // M4 种花页：四模式创建（每日唯一）+ 今日已种花 + 进度推进 + 备注编辑。
 // 只读 Repository 接口；写盘只经 planPlantSubmit / planNoteEdit 的计划结果。
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { AppButton, ButtonVariant } from '../../components/AppButton';
+import { AppBackground } from '../../components/AppBackground';
+import { AppButton } from '../../components/AppButton';
 import { EmptyState } from '../../components/EmptyState';
 import { DataService } from '../../core/DataService';
 import { DialogManager, DialogOptions } from '../../core/DialogManager';
@@ -26,8 +27,9 @@ import {
 } from '../../data/Dto';
 import { FlowerContentDef, flowerContentOf } from '../../data/FlowerDefs';
 import { IDataRepository } from '../../data/RepositoryPort';
-import { toDayKey } from '../../domain/dateKey';
+import { toDayKey, prevDayKey } from '../../domain/dateKey';
 import { PlantError } from '../../domain/planting';
+import { computeStreak, StreakState } from '../../domain/streak';
 import { normalizeNote } from '../../domain/text';
 import { GrowRequest } from '../shell/pure/growRequest';
 import {
@@ -56,12 +58,12 @@ const DIALOG_TOKEN: string = 'plant';
 
 const TEXT_TITLE: string = '今日种花';
 const TEXT_BACK: string = '返回';
-const TEXT_PLANT: string = '今日种花';
+const TEXT_PLANT: string = '种下今日的花';
 const TEXT_UPDATE: string = '更新进度';
 const TEXT_SAVE_NOTE: string = '保存';
 const TEXT_NOTE_SECTION: string = '备注';
 const TEXT_NOTE_HINT: string = '备注改动需要点「保存」';
-const NOTE_PLACEHOLDER: string = '写一句今天的话（可选）';
+const NOTE_PLACEHOLDER: string = '写下今天发生的事…（可选）';
 const TEXT_RECORDED: string = '已记录';
 const TEXT_NOTE_SAVED: string = '已保存';
 const TEXT_NOTE_UNCHANGED: string = '备注未变化';
@@ -116,6 +118,7 @@ export struct PlantPage {
   @State moodId: string = '';
   @State note: string = '';
   @State fertilizer: number = 0;
+  @State streakDays: number = 0;
   @State busy: boolean = false;
   @State hint: string = '';
   @State insets: SafeAreaInsets = new SafeAreaInsets();
@@ -158,6 +161,13 @@ export struct PlantPage {
     this.fertilizer = repo.getWallet().fertilizer;
     const todayKey: string = toDayKey(new Date());
     const loaded: DayRecord | null = repo.getDay(todayKey);
+    try {
+      const streak: StreakState = computeStreak(repo.listDays(), prevDayKey(todayKey));
+      this.streakDays = streak.current;
+    } catch (err) {
+      this.streakDays = 0;
+      hilog.warn(DOMAIN, TAG, '[GOD] plant streak failed: %{public}s', (err as Error).message);
+    }
     const previousIdentity: string = this.existingIdentity();
     this.existing = loaded;
     if (initial || previousIdentity !== this.existingIdentity()) {
@@ -626,38 +636,99 @@ export struct PlantPage {
     return true;
   }
 
+  private headerSubtitle(): string {
+    if (this.existing !== null) {
+      return '今日已种下，可更新进度或补充备注';
+    }
+    const mode: DayMode = this.settings.currentMode;
+    if (mode === 'habit') {
+      return '完成习惯后，种下今天的花';
+    }
+    if (mode === 'task') {
+      return '完成任务后，种下今天的花';
+    }
+    if (mode === 'mood') {
+      return '记录此刻心情，看看今天开出什么颜色';
+    }
+    return '一键打卡，种下今天的花';
+  }
+
+  private mySectionTitle(): string {
+    return this.settings.currentMode === 'habit' ? '我的习惯' : '我的任务';
+  }
+
+  private todayFullLabel(): string {
+    const now: Date = new Date();
+    const week: string[] = ['日', '一', '二', '三', '四', '五', '六'];
+    return `${now.getMonth() + 1} 月 ${now.getDate()} 日 · 周${week[now.getDay()]}`;
+  }
+
+  private moodGridHeight(): number {
+    const rows: number = Math.ceil(this.palette().length / 3);
+    if (rows <= 0) {
+      return 0;
+    }
+    return rows * 50 + (rows - 1) * ThemeSpace.LG;
+  }
+
+  @Builder
+  backButton() {
+    Button('‹')
+      .width(36)
+      .height(36)
+      .padding(0)
+      .fontSize(22)
+      .fontColor(ThemeColor.TEXT_PRIMARY)
+      .backgroundColor(ThemeColor.BG_SURFACE)
+      .borderRadius(18)
+      .border({ width: 1, color: ThemeColor.BORDER_SOFT })
+      .accessibilityText(TEXT_BACK)
+      .onClick(() => {
+        this.goBack();
+      })
+  }
+
+  @Builder
+  modeTag() {
+    Text(plantModeLabel(this.formMode()))
+      .fontSize(ThemeFont.MICRO)
+      .fontColor(ThemeColor.TEXT_ON_PRIMARY)
+      .padding({
+        left: ThemeSpace.SECTION,
+        right: ThemeSpace.SECTION,
+        top: ThemeSpace.MD,
+        bottom: ThemeSpace.MD
+      })
+      .backgroundColor(ThemeColor.PRIMARY)
+      .borderRadius(ThemeRadius.PILL)
+  }
+
   // ---------------------------------------------------------------- 布局
 
   build() {
     NavDestination() {
       Column() {
-        Row({ space: ThemeSpace.LG }) {
-          AppButton({
-            label: TEXT_BACK,
-            compact: true,
-            variant: ButtonVariant.GHOST,
-            onTap: (): void => {
-              this.goBack();
-            }
-          })
+        Row({ space: ThemeSpace.MD }) {
+          this.backButton()
           Text(TEXT_TITLE)
             .fontSize(ThemeFont.TITLE)
-            .fontWeight(FontWeight.Medium)
+            .fontWeight(FontWeight.Bold)
             .fontColor(ThemeColor.TEXT_PRIMARY)
             .layoutWeight(1)
-          Text(`花肥 ${this.fertilizer}`)
-            .fontSize(ThemeFont.MICRO)
-            .fontColor(ThemeColor.TEXT_TERTIARY)
+          this.modeTag()
         }
         .width('100%')
+        .alignItems(VerticalAlign.Center)
         .padding({ left: ThemeSpace.PAGE, right: ThemeSpace.PAGE, top: ThemeSpace.LG })
+
+        Text(this.headerSubtitle())
+          .fontSize(ThemeFont.CAPTION)
+          .fontColor(ThemeColor.TEXT_MUTED)
+          .width('100%')
+          .padding({ left: ThemeSpace.PAGE, right: ThemeSpace.PAGE, top: ThemeSpace.MD })
 
         Scroll() {
           Column({ space: ThemeSpace.SECTION }) {
-            Text(`当前模式 · ${plantModeLabel(this.formMode())}`)
-              .fontSize(ThemeFont.CAPTION)
-              .fontColor(ThemeColor.TEXT_MUTED)
-              .width('100%')
 
             if (this.existing === null) {
               Column({ space: ThemeSpace.MD }) {
@@ -717,8 +788,8 @@ export struct PlantPage {
                   })
                 } else {
                   PlantSectionLabel({
-                    text: this.creationSectionTitle(),
-                    hint: `${this.selectedCount(this.creationItems())}/${this.creationItems().length}`
+                    text: this.mySectionTitle(),
+                    hint: `已完成 ${this.selectedCount(this.creationItems())} / ${this.creationItems().length}`
                   })
                   Column({ space: ThemeSpace.SM }) {
                     ForEach(this.creationItems(), (item: PlantCheckItem) => {
@@ -733,6 +804,19 @@ export struct PlantPage {
                     }, (item: PlantCheckItem) => `${item.id}:${this.isCompleted(item.id)}`)
                   }
                   .width('100%')
+                  Row() {
+                    Text(`＋ 添加${this.settings.currentMode === 'habit' ? '习惯' : '任务'}`)
+                      .fontSize(ThemeFont.LABEL)
+                      .fontColor(ThemeColor.TEXT_MUTED)
+                  }
+                  .width('100%')
+                  .height(46)
+                  .justifyContent(FlexAlign.Center)
+                  .border({ width: 1, color: ThemeColor.BORDER, style: BorderStyle.Dashed })
+                  .borderRadius(ThemeRadius.LG)
+                  .onClick(() => {
+                    this.openSettings();
+                  })
                   if (this.selectedCount(this.creationItems()) === 0) {
                     Text(TEXT_NO_PROGRESS)
                       .fontSize(ThemeFont.MICRO)
@@ -741,39 +825,107 @@ export struct PlantPage {
                   }
                 }
               } else if (this.settings.currentMode === 'mood') {
-                PlantSectionLabel({ text: TEXT_MOOD_SECTION })
-                Column({ space: ThemeSpace.SM }) {
+                Grid() {
                   ForEach(this.palette(), (mood: MoodOption) => {
-                    PlantMoodRow({
-                      title: mood.name,
-                      colorId: mood.colorId,
-                      selected: this.moodId === mood.id,
-                      onSelect: (): void => {
-                        this.moodId = mood.id;
-                      }
-                    })
+                    GridItem() {
+                      PlantMoodRow({
+                        title: mood.name,
+                        colorId: mood.colorId,
+                        selected: this.moodId === mood.id,
+                        onSelect: (): void => {
+                          this.moodId = mood.id;
+                        }
+                      })
+                    }
+                    .height(50)
                   }, (mood: MoodOption) => `${mood.id}:${this.moodId === mood.id}`)
                 }
                 .width('100%')
-                PlantSectionLabel({ text: TEXT_NOTE_SECTION })
-                TextInput({ text: this.note, placeholder: NOTE_PLACEHOLDER })
+                .height(this.moodGridHeight())
+                .columnsTemplate('1fr 1fr 1fr')
+                .columnsGap(ThemeSpace.LG)
+                .rowsGap(ThemeSpace.LG)
+                .scrollBar(BarState.Off)
+
+                Text('心情颜色会决定今天的花色')
+                  .fontSize(ThemeFont.MICRO)
+                  .fontColor(ThemeColor.TEXT_MUTED)
+                  .width('100%')
+
+                Row() {
+                  Text(TEXT_NOTE_SECTION)
+                    .fontSize(ThemeFont.LABEL)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor(ThemeColor.TEXT_SECONDARY)
+                  Blank()
+                  Text(`${this.note.length} / ${NOTE_MAX_LENGTH}`)
+                    .fontSize(ThemeFont.MICRO)
+                    .fontColor(ThemeColor.TEXT_FAINT)
+                }
+                .width('100%')
+
+                TextArea({ text: this.note, placeholder: NOTE_PLACEHOLDER })
                   .maxLength(NOTE_MAX_LENGTH)
-                  .height(42)
+                  .height(120)
                   .fontSize(ThemeFont.BODY)
                   .fontColor(ThemeColor.TEXT_PRIMARY)
                   .caretColor(ThemeColor.ACCENT)
                   .placeholderColor(ThemeColor.TEXT_DIM)
-                  .backgroundColor(ThemeColor.BG_CONTROL)
-                  .borderRadius(ThemeRadius.MD)
-                  .padding({ left: ThemeSpace.XL, right: ThemeSpace.XL })
+                  .backgroundColor(ThemeColor.BG_SURFACE)
+                  .borderRadius(ThemeRadius.LG)
+                  .border({ width: 1, color: ThemeColor.BORDER_SOFT })
+                  .padding(ThemeSpace.SECTION)
                   .onChange((value: string): void => {
                     this.note = value;
                   })
               } else {
-                Text(TEXT_CHECKIN_HINT)
-                  .fontSize(ThemeFont.CAPTION)
-                  .fontColor(ThemeColor.TEXT_MUTED)
+                Column({ space: ThemeSpace.LG }) {
+                  Column({ space: ThemeSpace.XL }) {
+                    Text(this.todayFullLabel())
+                      .fontSize(ThemeFont.LABEL)
+                      .fontColor(ThemeColor.TEXT_MUTED)
+                      .width('100%')
+                    Stack({ alignContent: Alignment.Center }) {
+                      Circle({ width: 84, height: 84 })
+                        .fill(ThemeColor.SUN)
+                        .opacity(0.22)
+                      Circle({ width: 56, height: 56 })
+                        .fill(ThemeColor.SUN)
+                      Circle({ width: 18, height: 18 })
+                        .fill(ThemeColor.SUN_CORE)
+                    }
+                    .height(104)
+                    Text('一键打卡，种下今天的花')
+                      .fontSize(ThemeFont.HEADLINE)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor(ThemeColor.TEXT_PRIMARY)
+                    Text('每天一朵，花园会记得你的坚持')
+                      .fontSize(ThemeFont.CAPTION)
+                      .fontColor(ThemeColor.TEXT_MUTED)
+                  }
                   .width('100%')
+                  .alignItems(HorizontalAlign.Center)
+                  .padding(ThemeSpace.SECTION)
+                  .backgroundColor(ThemeColor.BG_SURFACE)
+                  .borderRadius(ThemeRadius.LG)
+                  .border({ width: 1, color: ThemeColor.BORDER_SOFT })
+
+                  if (this.streakDays > 0) {
+                    Text(`已连续 ${this.streakDays} 天 · 花肥 +1`)
+                      .fontSize(ThemeFont.MICRO)
+                      .fontColor(ThemeColor.TEXT_ON_PRIMARY)
+                      .padding({
+                        left: ThemeSpace.SECTION,
+                        right: ThemeSpace.SECTION,
+                        top: ThemeSpace.SM,
+                        bottom: ThemeSpace.SM
+                      })
+                      .backgroundColor(ThemeColor.PRIMARY)
+                      .borderRadius(ThemeRadius.PILL)
+                  }
+                }
+                .width('100%')
+                .alignItems(HorizontalAlign.Center)
               }
 
               AppButton({
@@ -882,6 +1034,8 @@ export struct PlantPage {
       .width('100%')
       .height('100%')
       .backgroundColor(ThemeColor.BG_ROOT)
+      .backgroundImage($r('app.media.god_cloud_bg'))
+      .backgroundImageSize(ImageSize.Cover)
       .padding({ top: this.insets.top, bottom: this.insets.bottom })
     }
     .hideTitleBar(true)

@@ -33,7 +33,7 @@ export struct GardenLabels {
           .width(LABEL_WIDTH_VP)
           .lineHeight(14)
           .padding({ top: 1, bottom: 1 })
-          .backgroundColor(ThemeColor.MASK)
+          .backgroundColor(ThemeColor.BG_OVERLAY)
           .borderRadius(ThemeRadius.SM)
           .position({ x: label.xVp - HALF_LABEL_WIDTH_VP, y: label.yVp })
           .hitTestBehavior(HitTestMode.None)

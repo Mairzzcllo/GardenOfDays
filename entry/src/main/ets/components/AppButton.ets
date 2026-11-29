@@ -7,11 +7,11 @@ export class ButtonVariant {
   static readonly DANGER: string = 'danger';
 }
 
-const BUTTON_HEIGHT: number = 44;
-const BUTTON_COMPACT_HEIGHT: number = 36;
+const BUTTON_HEIGHT: number = 48;
+const BUTTON_COMPACT_HEIGHT: number = 34;
 
 /**
- * 通用按钮：颜色/字号/圆角全部取 Theme token，页面不再硬编码。
+ * 通用按钮：浅色云朵风格的胶囊按钮，颜色/字号/圆角全部取 Theme token。
  * 宽度由调用方按需要设置（AppButton(...).width('100%')）。
  *
  * 命名约束：成员不能叫 enabled / background —— 与 CustomComponent 继承的通用属性同名，
@@ -29,7 +29,7 @@ export struct AppButton {
 
   private resolveBackground(): string {
     if (this.variant === ButtonVariant.GHOST) {
-      return ThemeColor.BG_SURFACE_ALT;
+      return ThemeColor.BG_SURFACE;
     }
     if (this.variant === ButtonVariant.DANGER) {
       return ThemeColor.DANGER;
@@ -44,21 +44,20 @@ export struct AppButton {
     if (this.variant === ButtonVariant.GHOST) {
       return ThemeColor.TEXT_SECONDARY;
     }
-    if (this.variant === ButtonVariant.DANGER) {
-      return ThemeColor.BG_ROOT;
-    }
-    return ThemeColor.TEXT_PRIMARY;
+    return ThemeColor.TEXT_ON_PRIMARY;
   }
 
   build() {
     Button(this.label)
       .height(this.compact ? BUTTON_COMPACT_HEIGHT : BUTTON_HEIGHT)
       .fontSize(this.compact ? ThemeFont.LABEL : ThemeFont.BODY)
+      .fontWeight(FontWeight.Medium)
       .fontColor(this.resolveForeground())
       .backgroundColor(this.resolveBackground())
-      .borderRadius(ThemeRadius.MD)
-      .border({ width: this.variant === ButtonVariant.GHOST ? 1 : 0, color: ThemeColor.BORDER })
-      .padding({ left: ThemeSpace.SECTION, right: ThemeSpace.SECTION })
+      .borderRadius(ThemeRadius.PILL)
+      .border({ width: this.variant === ButtonVariant.GHOST ? 1 : 0, color: ThemeColor.BORDER_SOFT })
+      .padding({ left: ThemeSpace.PAGE_WIDE, right: ThemeSpace.PAGE_WIDE })
+      .opacity(this.isEnabled ? 1 : 0.6)
       .enabled(this.isEnabled)
       .onClick(() => {
         if (this.isEnabled) {

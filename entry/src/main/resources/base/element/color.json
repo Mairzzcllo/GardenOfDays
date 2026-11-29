@@ -2,99 +2,99 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#FFFFFF"
+      "value": "#CFE6D8"
     },
     {
       "name": "god_color_bg_root",
-      "value": "#0B1220"
+      "value": "#CFE6D8"
     },
     {
       "name": "god_color_bg_surface",
-      "value": "#0E1726"
+      "value": "#FBF4E6"
     },
     {
       "name": "god_color_bg_surface_alt",
-      "value": "#101A2B"
+      "value": "#FDF9EF"
     },
     {
       "name": "god_color_bg_raised",
-      "value": "#141F33"
+      "value": "#FFFCF4"
     },
     {
       "name": "god_color_bg_control",
-      "value": "#22314A"
+      "value": "#F3ECDB"
     },
     {
       "name": "god_color_bg_edge",
-      "value": "#1B2C46"
+      "value": "#CBDDCE"
     },
     {
       "name": "god_color_bg_selected",
-      "value": "#1E3A5F"
+      "value": "#F7E7C0"
     },
     {
       "name": "god_color_border",
-      "value": "#2A3B55"
+      "value": "#D8CBB0"
     },
     {
       "name": "god_color_border_soft",
-      "value": "#22314A"
+      "value": "#E6DAC2"
     },
     {
       "name": "god_color_mask",
-      "value": "#80000000"
+      "value": "#66000000"
     },
     {
       "name": "god_color_text_primary",
-      "value": "#E6F0FF"
+      "value": "#3E5A48"
     },
     {
       "name": "god_color_text_secondary",
-      "value": "#B8CBE4"
+      "value": "#5E7866"
     },
     {
       "name": "god_color_text_tertiary",
-      "value": "#9FB6D4"
+      "value": "#6E8877"
     },
     {
       "name": "god_color_text_muted",
-      "value": "#8FA6C4"
+      "value": "#86A48F"
     },
     {
       "name": "god_color_text_faint",
-      "value": "#7F94AE"
+      "value": "#9AAE9E"
     },
     {
       "name": "god_color_text_dim",
-      "value": "#6F86A6"
+      "value": "#A6B8A8"
     },
     {
       "name": "god_color_text_disabled",
-      "value": "#5C6E88"
+      "value": "#B8C8B9"
     },
     {
       "name": "god_color_accent",
-      "value": "#FFD27A"
+      "value": "#BC8E44"
     },
     {
       "name": "god_color_accent_dim",
-      "value": "#C9B37A"
+      "value": "#CDA35A"
     },
     {
       "name": "god_color_primary",
-      "value": "#2E7D5B"
+      "value": "#6E9B7E"
     },
     {
       "name": "god_color_success",
-      "value": "#A9E5C0"
+      "value": "#5D9E78"
     },
     {
       "name": "god_color_danger",
-      "value": "#FFB4A2"
+      "value": "#C9705E"
     },
     {
       "name": "god_color_warning",
-      "value": "#FFD27A"
+      "value": "#C99A4E"
     }
   ]
 }

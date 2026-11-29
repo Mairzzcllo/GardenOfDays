@@ -25,7 +25,7 @@ export struct GardenHud {
         top: ThemeSpace.MD,
         bottom: ThemeSpace.MD
       })
-      .backgroundColor(ThemeColor.MASK)
+      .backgroundColor(ThemeColor.BG_OVERLAY)
       .borderRadius(ThemeRadius.SM)
   }
 }

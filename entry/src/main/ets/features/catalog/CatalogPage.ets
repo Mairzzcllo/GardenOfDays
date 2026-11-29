@@ -1,5 +1,4 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { AppButton, ButtonVariant } from '../../components/AppButton';
 import { EmptyState } from '../../components/EmptyState';
 import { DataService } from '../../core/DataService';
 import { DialogManager } from '../../core/DialogManager';
@@ -161,25 +160,31 @@ export struct CatalogPage {
   build() {
     NavDestination() {
       Column() {
-        Row({ space: ThemeSpace.LG }) {
-          AppButton({
-            label: '返回',
-            compact: true,
-            variant: ButtonVariant.GHOST,
-            onTap: (): void => {
+        Row({ space: ThemeSpace.MD }) {
+          Button('‹')
+            .width(36)
+            .height(36)
+            .padding(0)
+            .fontSize(22)
+            .fontColor(ThemeColor.TEXT_PRIMARY)
+            .backgroundColor(ThemeColor.BG_SURFACE)
+            .borderRadius(18)
+            .border({ width: 1, color: ThemeColor.BORDER_SOFT })
+            .accessibilityText('返回')
+            .onClick(() => {
               this.nav.pop();
-            }
-          })
+            })
           Text(TITLE)
             .fontSize(ThemeFont.TITLE)
-            .fontWeight(FontWeight.Medium)
+            .fontWeight(FontWeight.Bold)
             .fontColor(ThemeColor.TEXT_PRIMARY)
           Blank()
           Text(`已解锁 ${this.unlockedCount}/${this.totalCount}`)
             .fontSize(ThemeFont.CAPTION)
-            .fontColor(ThemeColor.TEXT_TERTIARY)
+            .fontColor(ThemeColor.TEXT_MUTED)
         }
         .width('100%')
+        .alignItems(VerticalAlign.Center)
         .padding({ top: ThemeSpace.LG, bottom: ThemeSpace.XXL })
 
         if (this.isEmpty) {
@@ -219,6 +224,8 @@ export struct CatalogPage {
       .width('100%')
       .height('100%')
       .backgroundColor(ThemeColor.BG_ROOT)
+      .backgroundImage($r('app.media.god_cloud_bg'))
+      .backgroundImageSize(ImageSize.Cover)
       .padding({
         left: ThemeSpace.PAGE,
         right: ThemeSpace.PAGE,

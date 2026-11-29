@@ -30,9 +30,9 @@ export struct Card {
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
-    .padding(ThemeSpace.XXL)
+    .padding(ThemeSpace.SECTION)
     .backgroundColor(ThemeColor.BG_SURFACE)
-    .borderRadius(ThemeRadius.MD)
-    .border({ width: 1, color: ThemeColor.BORDER })
+    .borderRadius(ThemeRadius.LG)
+    .border({ width: 1, color: ThemeColor.BORDER_SOFT })
   }
 }

@@ -47,6 +47,9 @@ const TAP_SUPPRESS_MS: number = 220;
 const RAYCAST_WAIT_MS: number = 700;
 const FALLBACK_TOP_VP: number = 24;
 const FALLBACK_BOTTOM_VP: number = 16;
+/** 鼠标滚轮每 20vp 轴量对应 1.25× 视高变化；滚轮向前放大、向后缩小。 */
+const WHEEL_ZOOM_BASE: number = 1.25;
+const WHEEL_ZOOM_UNIT_VP: number = 20;
 /** 覆盖层会盖住花，顶部/底部区域不参与花园点击命中。 */
 const TOP_TAP_GUARD_VP: number = 156;
 const BOTTOM_TAP_GUARD_VP: number = 84;
@@ -161,6 +164,7 @@ export struct GardenPage {
   private lastPanX: number = 0;
   private lastPanY: number = 0;
   private lastPinchScale: number = 1;
+  private lastPinchAxisScale: number = 1;
   private panMoved: number = 0;
   private suppressTapUntilMs: number = 0;
   private raycastWaitUntilMs: number = 0;
@@ -564,6 +568,58 @@ export struct GardenPage {
     this.lastPinchScale = 1;
   }
 
+  /** 缩放统一入口：只改视高，不改变 45°/45° 等距机位。 */
+  private zoomGarden(scale: number): void {
+    if (this.disposed || this.growBlocked || !Number.isFinite(scale) || scale <= 0) {
+      return;
+    }
+    const garden: ArkGarden3D | null = this.garden;
+    if (garden === null) {
+      return;
+    }
+    garden.zoomBy(scale);
+    this.scheduleLabelRefresh();
+  }
+
+  /** 电脑端鼠标滚轮 / 触控板捏合缩放；触屏双指仍走 PinchGesture。 */
+  private handleAxisZoom(event: AxisEvent): void {
+    if (this.disposed || this.growBlocked) {
+      return;
+    }
+    if (event.hasAxis(AxisType.PINCH_AXIS)) {
+      const pinch: number = event.getPinchAxisScaleValue();
+      if (event.action === AxisAction.BEGIN) {
+        this.lastPinchAxisScale = pinch > 0.01 ? pinch : 1;
+        return;
+      }
+      if (event.action === AxisAction.END || event.action === AxisAction.CANCEL) {
+        this.lastPinchAxisScale = 1;
+        this.scheduleLabelRefresh();
+        return;
+      }
+      if (event.action !== AxisAction.UPDATE || !Number.isFinite(pinch) || pinch <= 0.01) {
+        return;
+      }
+      const previous: number = this.lastPinchAxisScale > 0.01 ? this.lastPinchAxisScale : 1;
+      if (Math.abs(pinch - previous) <= 0.0005) {
+        this.lastPinchAxisScale = pinch;
+        return;
+      }
+      this.lastPinchAxisScale = pinch;
+      this.zoomGarden(pinch / previous);
+      return;
+    }
+    if (!event.hasAxis(AxisType.VERTICAL_AXIS) || event.action !== AxisAction.UPDATE) {
+      return;
+    }
+    const vertical: number = event.getVerticalAxisValue();
+    if (!Number.isFinite(vertical) || Math.abs(vertical) < 0.01) {
+      return;
+    }
+    // 与浏览器 wheel 语义一致：deltaY < 0（向前滚）放大，deltaY > 0 缩小。
+    this.zoomGarden(Math.pow(WHEEL_ZOOM_BASE, -vertical / WHEEL_ZOOM_UNIT_VP));
+  }
+
   private handleGestureEnd(): void {
     // 拖动/捏合结束后短暂屏蔽点击，避免手势尾帧误开详情。
     if (this.panMoved > 4) {
@@ -952,7 +1008,7 @@ export struct GardenPage {
             Circle({ width: 62, height: 62 })
               .fill('#66FFD27A')
             Circle({ width: 26, height: 26 })
-              .fill(ThemeColor.ACCENT)
+              .fill(ThemeColor.SUN)
           }
           .width(156)
           .height(156)
@@ -1154,8 +1210,13 @@ export struct GardenPage {
     .width('100%')
     .height('100%')
     .backgroundColor(ThemeColor.BG_ROOT)
+    .backgroundImage($r('app.media.god_cloud_bg'))
+    .backgroundImageSize(ImageSize.Cover)
     .onAreaChange((_oldArea: Area, newArea: Area) => {
       this.handleAreaChange(newArea);
+    })
+    .onAxisEvent((event: AxisEvent) => {
+      this.handleAxisZoom(event);
     })
     .gesture(
       GestureGroup(GestureMode.Parallel,

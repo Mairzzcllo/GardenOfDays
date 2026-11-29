@@ -100,14 +100,14 @@ export struct CatalogCard {
             .layoutWeight(1)
           Text(this.rarityLabel())
             .fontSize(ThemeFont.TINY)
-            .fontColor(ThemeColor.ACCENT)
+            .fontColor(ThemeColor.TEXT_ON_PRIMARY)
             .padding({
               left: ThemeSpace.MD,
               right: ThemeSpace.MD,
               top: ThemeSpace.XS,
               bottom: ThemeSpace.XS
             })
-            .backgroundColor(ThemeColor.BG_ACCENT_SOFT)
+            .backgroundColor(ThemeColor.PRIMARY)
             .borderRadius(ThemeRadius.PILL)
         }
         .width('100%')
@@ -134,7 +134,7 @@ export struct CatalogCard {
         FlowerSilhouette({ color: ThemeColor.BG_EDGE })
         Text(OBSCURED_NAME)
           .fontSize(ThemeFont.BODY)
-          .fontColor(ThemeColor.TEXT_DISABLED)
+          .fontColor(ThemeColor.TEXT_MUTED)
           .maxLines(1)
         if (this.card.showHint) {
           Text(this.card.hint)

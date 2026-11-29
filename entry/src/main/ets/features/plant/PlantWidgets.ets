@@ -1,4 +1,4 @@
-// M4 种花页展示组件：文案映射、阶段标记、可勾选行、心情行、今日已种花卡片。
+// M4 种花页展示组件：文案映射、阶段标记、可勾选行、心情胶囊、今日已种花卡片。
 import { ThemeColor, ThemeFont, ThemeMoodColor, ThemeRadius, ThemeSpace } from '../../core/Theme';
 import { DayMode, DayStatus, STAGE_BLOOM } from '../../data/Dto';
 
@@ -91,7 +91,7 @@ export struct PlantStageMark {
         .width(this.markSize())
         .height(this.markSize())
         .backgroundColor(this.stage >= STAGE_BLOOM ? ThemeMoodColor.colorOf(this.colorId) :
-          ThemeColor.BG_CONTROL)
+          ThemeColor.BG_SURFACE_ALT)
         .border({ width: 1, color: ThemeMoodColor.colorOf(this.colorId) })
         .borderRadius(this.markSize() / 2)
         .opacity(this.stage <= 0 ? 0.6 : 1)
@@ -114,15 +114,16 @@ export struct PlantSectionLabel {
       Text(this.text)
         .fontSize(ThemeFont.LABEL)
         .fontWeight(FontWeight.Medium)
-        .fontColor(ThemeColor.ACCENT)
+        .fontColor(ThemeColor.TEXT_SECONDARY)
       Blank()
       if (this.hint.length > 0) {
         Text(this.hint)
           .fontSize(ThemeFont.MICRO)
-          .fontColor(ThemeColor.TEXT_FAINT)
+          .fontColor(ThemeColor.ACCENT)
       }
     }
     .width('100%')
+    .padding({ left: ThemeSpace.XS, right: ThemeSpace.XS })
   }
 }
 
@@ -137,43 +138,51 @@ export struct PlantCheckRow {
   };
 
   build() {
-    Row({ space: ThemeSpace.LG }) {
-      Row()
-        .width(10)
-        .height(10)
-        .borderRadius(5)
-        .backgroundColor(ThemeMoodColor.colorOf(this.colorId))
-      Text(this.title)
-        .fontSize(ThemeFont.BODY)
-        .fontColor(this.locked ? ThemeColor.TEXT_MUTED : ThemeColor.TEXT_PRIMARY)
-        .layoutWeight(1)
-        .maxLines(1)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-      if (this.locked) {
-        Text('已完成')
-          .fontSize(ThemeFont.MICRO)
-          .fontColor(ThemeColor.TEXT_FAINT)
-      }
+    Row({ space: ThemeSpace.XL }) {
       Row() {
         if (this.selected) {
           Text('✓')
-            .fontSize(ThemeFont.MICRO)
+            .fontSize(ThemeFont.LABEL)
             .fontColor(ThemeColor.TEXT_ON_PRIMARY)
         }
       }
-      .width(22)
-      .height(22)
+      .width(26)
+      .height(26)
       .justifyContent(FlexAlign.Center)
-      .borderRadius(11)
-      .backgroundColor(this.selected ? ThemeColor.PRIMARY : ThemeColor.BG_SURFACE_ALT)
-      .border({ width: 1, color: this.selected ? ThemeColor.PRIMARY : ThemeColor.BORDER })
+      .borderRadius(13)
+      .backgroundColor(this.selected ? ThemeColor.PRIMARY : Color.Transparent)
+      .border({
+        width: 1.5,
+        color: this.selected ? ThemeColor.PRIMARY : ThemeColor.TEXT_MUTED
+      })
+
+      Text(this.title)
+        .fontSize(ThemeFont.BODY)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(this.locked ? ThemeColor.TEXT_SECONDARY : ThemeColor.TEXT_PRIMARY)
+        .layoutWeight(1)
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+      Row()
+        .width(9)
+        .height(9)
+        .borderRadius(5)
+        .backgroundColor(ThemeMoodColor.colorOf(this.colorId))
+
+      Text(this.selected ? '已完成' : '待完成')
+        .fontSize(ThemeFont.MICRO)
+        .fontColor(this.selected ? ThemeColor.TEXT_SECONDARY : ThemeColor.TEXT_FAINT)
     }
     .width('100%')
-    .height(46)
-    .padding({ left: ThemeSpace.XXL, right: ThemeSpace.XXL })
-    .backgroundColor(this.selected ? ThemeColor.BG_SELECTED : ThemeColor.BG_SURFACE)
-    .border({ width: 1, color: this.selected ? ThemeColor.BORDER_ACCENT : ThemeColor.BORDER_SOFT })
-    .borderRadius(ThemeRadius.MD)
+    .height(54)
+    .padding({ left: ThemeSpace.SECTION, right: ThemeSpace.SECTION })
+    .backgroundColor(ThemeColor.BG_SURFACE)
+    .border({
+      width: this.selected ? 1.5 : 1,
+      color: this.selected ? ThemeColor.BORDER_ACCENT : ThemeColor.BORDER_SOFT
+    })
+    .borderRadius(ThemeRadius.LG)
     .onClick(() => {
       if (!this.locked) {
         this.onToggle();
@@ -182,7 +191,7 @@ export struct PlantCheckRow {
   }
 }
 
-/** 心情单选行：色点直径随选中放大，右侧显示选择态。 */
+/** 心情胶囊：色点 + 心情名；选中时琥珀描边与浅色底。用于 3 列换行网格。 */
 @Component
 export struct PlantMoodRow {
   @Prop title: string = '';
@@ -194,24 +203,24 @@ export struct PlantMoodRow {
   build() {
     Row({ space: ThemeSpace.LG }) {
       Row()
-        .width(this.selected ? 16 : 12)
-        .height(this.selected ? 16 : 12)
-        .borderRadius(this.selected ? 8 : 6)
+        .width(16)
+        .height(16)
+        .borderRadius(8)
         .backgroundColor(ThemeMoodColor.colorOf(this.colorId))
       Text(this.title)
         .fontSize(ThemeFont.BODY)
+        .fontWeight(this.selected ? FontWeight.Medium : FontWeight.Normal)
         .fontColor(this.selected ? ThemeColor.TEXT_PRIMARY : ThemeColor.TEXT_SECONDARY)
-        .layoutWeight(1)
-      Text(this.selected ? '已选' : '选择')
-        .fontSize(ThemeFont.MICRO)
-        .fontColor(this.selected ? ThemeColor.ACCENT : ThemeColor.TEXT_DIM)
     }
     .width('100%')
-    .height(48)
-    .padding({ left: ThemeSpace.XXL, right: ThemeSpace.XXL })
+    .height(50)
+    .justifyContent(FlexAlign.Center)
     .backgroundColor(this.selected ? ThemeColor.BG_SELECTED : ThemeColor.BG_SURFACE)
-    .border({ width: 1, color: this.selected ? ThemeColor.BORDER_ACCENT : ThemeColor.BORDER })
-    .borderRadius(ThemeRadius.MD)
+    .border({
+      width: this.selected ? 1.5 : 1,
+      color: this.selected ? ThemeColor.BORDER_ACCENT : ThemeColor.BORDER_SOFT
+    })
+    .borderRadius(ThemeRadius.LG)
     .onClick(() => {
       this.onSelect();
     })
@@ -253,7 +262,7 @@ export struct PlantExistingCard {
 
       Text(`模式 ${this.modeLabel} · 阶段 ${plantStageLabel(this.stage)} · ${this.statusLabel}`)
         .fontSize(ThemeFont.CAPTION)
-        .fontColor(ThemeColor.TEXT_TERTIARY)
+        .fontColor(ThemeColor.TEXT_MUTED)
         .width('100%')
 
       if (this.progressText.length > 0) {
@@ -276,7 +285,7 @@ export struct PlantExistingCard {
     .alignItems(HorizontalAlign.Start)
     .padding(ThemeSpace.SECTION)
     .backgroundColor(ThemeColor.BG_SURFACE)
-    .borderRadius(ThemeRadius.MD)
-    .border({ width: 1, color: ThemeColor.BORDER })
+    .borderRadius(ThemeRadius.LG)
+    .border({ width: 1, color: ThemeColor.BORDER_SOFT })
   }
 }

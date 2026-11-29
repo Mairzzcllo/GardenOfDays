@@ -1,54 +1,62 @@
 /**
  * M1 设计 token 契约：颜色、字号、间距、圆角、时长集中定义。
  * 页面不得硬编码色值/字号；新增 token 先改本文件，再同步资源文件。
- * 设计基准 750×1334 竖屏（docs/技术路线与约束.md §6.9）。
+ * 设计基准：Penpot 原型「日历花园」浅色云朵风格（薄荷天空 → 暖阳云海）。
+ * 表面色带 alpha，用于让云朵背景透出（#AARRGGBB）。
  */
 export class ThemeColor {
-  static readonly BG_ROOT: string = '#0B1220';
-  static readonly BG_SURFACE: string = '#0E1726';
-  static readonly BG_SURFACE_ALT: string = '#101A2B';
-  static readonly BG_RAISED: string = '#141F33';
-  static readonly BG_CONTROL: string = '#22314A';
-  static readonly BG_EDGE: string = '#1B2C46';
-  static readonly BG_SELECTED: string = '#1E3A5F';
-  static readonly BG_ACCENT_SOFT: string = '#3A2F12';
+  /** 云朵背景加载失败时的兜底底色（薄荷天空）。 */
+  static readonly BG_ROOT: string = '#CFE6D8';
+  static readonly BG_SURFACE: string = '#E0FBF4E6';
+  static readonly BG_SURFACE_ALT: string = '#E6FDF9EF';
+  static readonly BG_RAISED: string = '#F2FFFCF4';
+  static readonly BG_CONTROL: string = '#E6F3ECDB';
+  static readonly BG_EDGE: string = '#CBDDCE';
+  static readonly BG_SELECTED: string = '#E6F7E7C0';
+  static readonly BG_ACCENT_SOFT: string = '#F0F8E6BC';
+  /** 覆盖层药丸底色（日期标签/调试 HUD），半透明白。 */
+  static readonly BG_OVERLAY: string = '#D9FFFAF0';
 
-  static readonly BORDER: string = '#2A3B55';
-  static readonly BORDER_SOFT: string = '#22314A';
-  static readonly BORDER_ACCENT: string = '#5A4A22';
-  static readonly MASK: string = '#80000000';
+  static readonly BORDER: string = '#D8CBB0';
+  static readonly BORDER_SOFT: string = '#E6DAC2';
+  static readonly BORDER_ACCENT: string = '#E8C079';
+  /** 弹窗遮罩（唯一）：半透明深色。 */
+  static readonly MASK: string = '#66000000';
 
-  static readonly TEXT_PRIMARY: string = '#E6F0FF';
-  static readonly TEXT_ON_PRIMARY: string = '#EAF7F0';
-  static readonly TEXT_SECONDARY: string = '#B8CBE4';
-  static readonly TEXT_TERTIARY: string = '#9FB6D4';
-  static readonly TEXT_MUTED: string = '#8FA6C4';
-  static readonly TEXT_FAINT: string = '#7F94AE';
-  static readonly TEXT_DIM: string = '#6F86A6';
-  static readonly TEXT_DISABLED: string = '#5C6E88';
+  static readonly TEXT_PRIMARY: string = '#3E5A48';
+  static readonly TEXT_ON_PRIMARY: string = '#FFF9ED';
+  static readonly TEXT_SECONDARY: string = '#5E7866';
+  static readonly TEXT_TERTIARY: string = '#6E8877';
+  static readonly TEXT_MUTED: string = '#86A48F';
+  static readonly TEXT_FAINT: string = '#9AAE9E';
+  static readonly TEXT_DIM: string = '#A6B8A8';
+  static readonly TEXT_DISABLED: string = '#B8C8B9';
 
-  static readonly ACCENT: string = '#FFD27A';
-  static readonly ACCENT_DIM: string = '#C9B37A';
-  static readonly PRIMARY: string = '#2E7D5B';
-  static readonly SUCCESS: string = '#A9E5C0';
-  static readonly DANGER: string = '#FFB4A2';
-  static readonly WARNING: string = '#FFD27A';
+  /** 可读的金色文本；SUN 用于填充（太阳、选中点）。 */
+  static readonly ACCENT: string = '#BC8E44';
+  static readonly ACCENT_DIM: string = '#CDA35A';
+  static readonly SUN: string = '#F5D78E';
+  static readonly SUN_CORE: string = '#FBE9B9';
+  static readonly PRIMARY: string = '#6E9B7E';
+  static readonly SUCCESS: string = '#5D9E78';
+  static readonly DANGER: string = '#C9705E';
+  static readonly WARNING: string = '#C99A4E';
 }
 
 /** 12 色板（与 data/Dto.MOOD_COLOR_IDS 顺序一致）；页面只经 colorOf 取色。 */
 export class ThemeMoodColor {
-  static readonly AMBER: string = '#FFCF7A';
-  static readonly AQUA: string = '#7FE3D4';
-  static readonly BLUE: string = '#7FB2FF';
-  static readonly CORAL: string = '#FF9C8A';
-  static readonly VIOLET: string = '#B79CFF';
-  static readonly MINT: string = '#9FE7B8';
-  static readonly PEACH: string = '#FFC1A6';
-  static readonly LILAC: string = '#D6B4FF';
-  static readonly SKY: string = '#9CD8FF';
-  static readonly ROSE: string = '#FFA6C9';
-  static readonly SAND: string = '#E8D3A3';
-  static readonly SAGE: string = '#B8D6B0';
+  static readonly AMBER: string = '#F5D78E';
+  static readonly AQUA: string = '#9FD8CD';
+  static readonly BLUE: string = '#A9C4D9';
+  static readonly CORAL: string = '#E6A9A0';
+  static readonly VIOLET: string = '#C3AEDC';
+  static readonly MINT: string = '#8FC9A8';
+  static readonly PEACH: string = '#F3C4A6';
+  static readonly LILAC: string = '#D6B4E6';
+  static readonly SKY: string = '#AED6EA';
+  static readonly ROSE: string = '#EDB4C6';
+  static readonly SAND: string = '#E6D3A8';
+  static readonly SAGE: string = '#BFD6B2';
 
   static colorOf(colorId: string): string {
     if (colorId === 'amber') {
@@ -87,13 +95,13 @@ export class ThemeMoodColor {
     if (colorId === 'sage') {
       return ThemeMoodColor.SAGE;
     }
-    return ThemeColor.ACCENT;
+    return ThemeMoodColor.AMBER;
   }
 }
 
 export class ThemeFont {
-  static readonly DISPLAY: number = 32;
-  static readonly TITLE: number = 18;
+  static readonly DISPLAY: number = 30;
+  static readonly TITLE: number = 20;
   static readonly HEADLINE: number = 17;
   static readonly BODY: number = 14;
   static readonly LABEL: number = 13;
@@ -115,9 +123,9 @@ export class ThemeSpace {
 }
 
 export class ThemeRadius {
-  static readonly SM: number = 6;
-  static readonly MD: number = 8;
-  static readonly LG: number = 14;
+  static readonly SM: number = 8;
+  static readonly MD: number = 12;
+  static readonly LG: number = 16;
   static readonly PILL: number = 999;
 }
 

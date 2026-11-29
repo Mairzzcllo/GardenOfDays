@@ -1,4 +1,5 @@
-import { hilog } from '@kit.PerformanceAnalysisKit';
+﻿import { hilog } from '@kit.PerformanceAnalysisKit';
+import { AppBackground } from '../../components/AppBackground';
 import { AppButton, ButtonVariant } from '../../components/AppButton';
 import { PROBE_ENABLED } from '../../core/BuildFlags';
 import { DataService } from '../../core/DataService';
@@ -18,9 +19,9 @@ import { toDayKey } from '../../domain/dateKey';
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
 const FALLBACK_TOP_VP: number = 28;
-const FALLBACK_BOTTOM_VP: number = 20;
-const PANEL_BORDER_WIDTH: number = 1;
-const HALO_SIZE_VP: number = 46;
+const FALLBACK_BOTTOM_VP: number = 24;
+const PILL_WIDTH: number = 92;
+const HALO_SIZE_VP: number = 54;
 const HALO_OPACITY: number = 0.28;
 
 function stageText(stage: number): string {
@@ -70,7 +71,7 @@ function formatToday(now: Date): string {
 }
 
 /**
- * M4 产品首页：Navigation 根内容。
+ * M4 产品首页：Navigation 根内容，视觉对齐 Penpot 原型「主页 3D 主场景」。
  * 只读 DataService（今日状态 + 花肥），写操作全部交给种花/设置等页面。
  */
 @Component
@@ -89,7 +90,7 @@ export struct HomePage {
   @State hasToday: boolean = false;
   @State flowerName: string = '';
   @State flowerMeaning: string = '';
-  @State flowerColor: string = ThemeColor.ACCENT;
+  @State flowerColor: string = ThemeColor.SUN;
   @State stageLabel: string = '';
   @State statusLabel: string = '';
   @State modeLabel: string = '';
@@ -159,215 +160,180 @@ export struct HomePage {
     return this.repoReady ? '种下今天，第一朵花会在这里发光' : '数据未就绪，稍后重试';
   }
 
+  @Builder
+  sidePill(label: string, primary: boolean, onTap: () => void) {
+    AppButton({
+      label: label,
+      compact: true,
+      variant: primary ? ButtonVariant.PRIMARY : ButtonVariant.GHOST,
+      onTap: onTap
+    })
+      .width(PILL_WIDTH)
+  }
+
+  @Builder
+  todayStatus() {
+    if (this.hasToday) {
+      Column({ space: ThemeSpace.XS }) {
+        Stack({ alignContent: Alignment.Center }) {
+          Circle({ width: HALO_SIZE_VP, height: HALO_SIZE_VP })
+            .fill(this.flowerColor)
+            .opacity(HALO_OPACITY)
+          Circle({ width: 22, height: 22 })
+            .fill(this.flowerColor)
+        }
+        .width(HALO_SIZE_VP)
+        .height(HALO_SIZE_VP)
+
+        Text(`${this.todayLabel} · 已种花`)
+          .fontSize(ThemeFont.CAPTION)
+          .fontColor(ThemeColor.TEXT_MUTED)
+        Text(this.flowerName)
+          .fontSize(ThemeFont.HEADLINE)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(ThemeColor.TEXT_PRIMARY)
+        Text(`${this.flowerMeaning}`)
+          .fontSize(ThemeFont.CAPTION)
+          .fontColor(ThemeColor.TEXT_MUTED)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(`${this.statusLabel} · ${this.stageLabel} · ${this.modeLabel}`)
+          .fontSize(ThemeFont.MICRO)
+          .fontColor(ThemeColor.TEXT_FAINT)
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Center)
+    } else {
+      Column({ space: ThemeSpace.SM }) {
+        Text(this.todayLabel)
+          .fontSize(ThemeFont.CAPTION)
+          .fontColor(ThemeColor.TEXT_MUTED)
+        Text(this.emptyHint())
+          .fontSize(ThemeFont.LABEL)
+          .fontColor(ThemeColor.TEXT_FAINT)
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Center)
+    }
+  }
+
   build() {
     Stack() {
-      Text('')
-        .width('100%')
-        .height('100%')
-        .linearGradient({
-          angle: 165,
-          colors: [
-            [ThemeColor.BG_ROOT, 0.0],
-            [ThemeColor.BG_SURFACE_ALT, 0.55],
-            [ThemeColor.BG_ROOT, 1.0]
-          ]
-        })
-        .hitTestBehavior(HitTestMode.None)
+      AppBackground()
 
-      Scroll() {
-        Column({ space: ThemeSpace.SECTION }) {
-          Row({ space: ThemeSpace.LG }) {
-            Column({ space: ThemeSpace.XS }) {
-              Text('日历花园')
-                .fontSize(ThemeFont.DISPLAY)
-                .fontWeight(FontWeight.Bold)
-                .fontColor(ThemeColor.TEXT_PRIMARY)
-              Text('Garden of Days')
-                .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_MUTED)
-                .letterSpacing(2)
-            }
-            .alignItems(HorizontalAlign.Start)
-            .layoutWeight(1)
-
-            Column({ space: ThemeSpace.XS }) {
-              Text(`${this.fertilizer}`)
-                .fontSize(ThemeFont.TITLE)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(ThemeColor.ACCENT)
-              Text('花肥')
-                .fontSize(ThemeFont.TINY)
-                .fontColor(ThemeColor.TEXT_TERTIARY)
-            }
-            .alignItems(HorizontalAlign.End)
+      Column() {
+        Row() {
+          Column({ space: ThemeSpace.XS }) {
+            Text('3D 花园主场景')
+              .fontSize(ThemeFont.TITLE)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(ThemeColor.TEXT_PRIMARY)
+            Text('Component3D · 365 朵光之花')
+              .fontSize(ThemeFont.CAPTION)
+              .fontColor(ThemeColor.TEXT_MUTED)
           }
-          .width('100%')
-
-          Column({ space: ThemeSpace.MD }) {
-            Row({ space: ThemeSpace.LG }) {
-              Text('今日')
-                .fontSize(ThemeFont.LABEL)
-                .fontColor(ThemeColor.TEXT_TERTIARY)
-              Blank()
-              Text(this.todayLabel)
-                .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_DIM)
-            }
-            .width('100%')
-
-            if (this.hasToday) {
-              Row({ space: ThemeSpace.XXL }) {
-                Stack({ alignContent: Alignment.Center }) {
-                  Circle({ width: HALO_SIZE_VP, height: HALO_SIZE_VP })
-                    .fill(this.flowerColor)
-                    .opacity(HALO_OPACITY)
-                  Circle({ width: 18, height: 18 })
-                    .fill(this.flowerColor)
-                }
-                .width(HALO_SIZE_VP)
-                .height(HALO_SIZE_VP)
-
-                Column({ space: ThemeSpace.XS }) {
-                  Text('今日已种花')
-                    .fontSize(ThemeFont.HEADLINE)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(this.flowerColor)
-                  Text(`${this.flowerName} · ${this.flowerMeaning}`)
-                    .fontSize(ThemeFont.CAPTION)
-                    .fontColor(ThemeColor.TEXT_SECONDARY)
-                    .maxLines(2)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  Text(`${this.statusLabel} · ${this.stageLabel} · ${this.modeLabel}`)
-                    .fontSize(ThemeFont.MICRO)
-                    .fontColor(ThemeColor.TEXT_TERTIARY)
-                }
-                .alignItems(HorizontalAlign.Start)
-                .layoutWeight(1)
-              }
-              .width('100%')
-              .alignItems(VerticalAlign.Center)
-            } else {
-              Column({ space: ThemeSpace.XS }) {
-                Text('今天还未种花')
-                  .fontSize(ThemeFont.HEADLINE)
-                  .fontColor(ThemeColor.TEXT_SECONDARY)
-                Text(this.emptyHint())
-                  .fontSize(ThemeFont.CAPTION)
-                  .fontColor(ThemeColor.TEXT_MUTED)
-              }
-              .width('100%')
-              .alignItems(HorizontalAlign.Start)
-            }
-          }
-          .width('100%')
           .alignItems(HorizontalAlign.Start)
-          .padding(ThemeSpace.SECTION)
-          .backgroundColor(ThemeColor.BG_SURFACE)
-          .borderRadius(ThemeRadius.MD)
-          .border({ width: PANEL_BORDER_WIDTH, color: ThemeColor.BORDER })
+          .layoutWeight(1)
 
-          Column({ space: ThemeSpace.XXL }) {
-            AppButton({
-              label: '今日种花',
-              onTap: (): void => {
-                this.onPlant();
-              }
+          Column({ space: ThemeSpace.LG }) {
+            this.sidePill(`花肥 ${this.fertilizer}`, false, (): void => {
             })
-              .width('100%')
-
-            Row({ space: ThemeSpace.LG }) {
-              AppButton({
-                label: '花园',
-                variant: ButtonVariant.GHOST,
-                onTap: (): void => {
-                  this.onGarden();
-                }
-              })
-                .layoutWeight(1)
-              AppButton({
-                label: '图鉴',
-                variant: ButtonVariant.GHOST,
-                onTap: (): void => {
-                  this.onCatalog();
-                }
-              })
-                .layoutWeight(1)
-              AppButton({
-                label: '设置',
-                variant: ButtonVariant.GHOST,
-                onTap: (): void => {
-                  this.onSettings();
-                }
-              })
-                .layoutWeight(1)
-            }
-            .width('100%')
-
-            Text('花园里，每一天都是一朵会发光的花')
-              .fontSize(ThemeFont.MICRO)
-              .fontColor(ThemeColor.TEXT_DIM)
-              .width('100%')
-              .textAlign(TextAlign.Center)
+            this.sidePill('设置', false, (): void => {
+              this.onSettings();
+            })
+            this.sidePill('图鉴', false, (): void => {
+              this.onCatalog();
+            })
+            this.sidePill('今日种花', true, (): void => {
+              this.onPlant();
+            })
           }
-          .width('100%')
-
-          if (PROBE_ENABLED) {
-            Column({ space: ThemeSpace.MD }) {
-              Text('调试 · 探针')
-                .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_DIM)
-                .width('100%')
-              Row({ space: ThemeSpace.LG }) {
-                AppButton({
-                  label: 'ProbeM1',
-                  compact: true,
-                  variant: ButtonVariant.GHOST,
-                  onTap: (): void => {
-                    this.nav.push(ROUTE_PROBE_M1);
-                  }
-                })
-                  .layoutWeight(1)
-                AppButton({
-                  label: 'Probe3D',
-                  compact: true,
-                  variant: ButtonVariant.GHOST,
-                  onTap: (): void => {
-                    this.nav.push(ROUTE_PROBE_3D);
-                  }
-                })
-                  .layoutWeight(1)
-                AppButton({
-                  label: 'ProbeUI',
-                  compact: true,
-                  variant: ButtonVariant.GHOST,
-                  onTap: (): void => {
-                    this.nav.push(ROUTE_PROBE_UI);
-                  }
-                })
-                  .layoutWeight(1)
-              }
-              .width('100%')
-            }
-            .width('100%')
-          }
+          .alignItems(HorizontalAlign.End)
         }
         .width('100%')
-        .alignItems(HorizontalAlign.Start)
+        .alignItems(VerticalAlign.Top)
         .padding({
-          left: ThemeSpace.PAGE,
-          right: ThemeSpace.PAGE,
-          top: this.topPadding(),
-          bottom: this.bottomPadding()
+          left: ThemeSpace.PAGE_WIDE,
+          right: ThemeSpace.PAGE_WIDE,
+          top: this.topPadding()
         })
+
+        Blank().layoutWeight(1)
+
+        this.todayStatus()
+
+        Blank().layoutWeight(1)
+
+        AppButton({
+          label: '进入花园',
+          onTap: (): void => {
+            this.onGarden();
+          }
+        })
+          .width('100%')
+
+        Row().height(ThemeSpace.MD)
+
+        Row() {
+          Text('轻触花朵查看当天记录')
+            .fontSize(ThemeFont.MICRO)
+            .fontColor(ThemeColor.TEXT_SECONDARY)
+        }
+        .padding({
+          left: ThemeSpace.SECTION,
+          right: ThemeSpace.SECTION,
+          top: ThemeSpace.MD,
+          bottom: ThemeSpace.MD
+        })
+        .backgroundColor(ThemeColor.BG_SURFACE)
+        .borderRadius(ThemeRadius.PILL)
+        .onClick(() => {
+          this.onGarden();
+        })
+
+        if (PROBE_ENABLED) {
+          Row({ space: ThemeSpace.LG }) {
+            AppButton({
+              label: 'ProbeM1',
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              onTap: (): void => {
+                this.nav.push(ROUTE_PROBE_M1);
+              }
+            })
+              .layoutWeight(1)
+            AppButton({
+              label: 'Probe3D',
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              onTap: (): void => {
+                this.nav.push(ROUTE_PROBE_3D);
+              }
+            })
+              .layoutWeight(1)
+            AppButton({
+              label: 'ProbeUI',
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              onTap: (): void => {
+                this.nav.push(ROUTE_PROBE_UI);
+              }
+            })
+              .layoutWeight(1)
+          }
+          .width('100%')
+          .margin({ top: ThemeSpace.SECTION })
+        }
+
+        Row().height(this.bottomPadding())
       }
       .width('100%')
       .height('100%')
-      .scrollBar(BarState.Off)
-      .edgeEffect(EdgeEffect.Spring)
+      .alignItems(HorizontalAlign.Center)
+      .padding({ left: ThemeSpace.PAGE_WIDE, right: ThemeSpace.PAGE_WIDE })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(ThemeColor.BG_ROOT)
     .onVisibleAreaChange([0.0, 1.0], (isVisible: boolean, _ratio: number): void => {
       if (isVisible) {
         this.refresh();

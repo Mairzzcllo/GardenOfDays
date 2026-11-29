@@ -647,25 +647,39 @@ export struct SettingsPage {
   build() {
     NavDestination() {
       Column() {
-        Row({ space: ThemeSpace.LG }) {
-          AppButton({
-            label: TEXT_BACK,
-            compact: true,
-            variant: ButtonVariant.GHOST,
-            onTap: (): void => {
+        Row({ space: ThemeSpace.MD }) {
+          Button('‹')
+            .width(36)
+            .height(36)
+            .padding(0)
+            .fontSize(22)
+            .fontColor(ThemeColor.TEXT_PRIMARY)
+            .backgroundColor(ThemeColor.BG_SURFACE)
+            .borderRadius(18)
+            .border({ width: 1, color: ThemeColor.BORDER_SOFT })
+            .accessibilityText(TEXT_BACK)
+            .onClick(() => {
               this.goBack();
-            }
-          })
+            })
           Text(TEXT_TITLE)
             .fontSize(ThemeFont.TITLE)
-            .fontWeight(FontWeight.Medium)
+            .fontWeight(FontWeight.Bold)
             .fontColor(ThemeColor.TEXT_PRIMARY)
             .layoutWeight(1)
           Text(`花肥 ${this.wallet.fertilizer}`)
             .fontSize(ThemeFont.MICRO)
-            .fontColor(ThemeColor.TEXT_TERTIARY)
+            .fontColor(ThemeColor.TEXT_SECONDARY)
+            .padding({
+              left: ThemeSpace.XL,
+              right: ThemeSpace.XL,
+              top: ThemeSpace.SM,
+              bottom: ThemeSpace.SM
+            })
+            .backgroundColor(ThemeColor.BG_SURFACE)
+            .borderRadius(ThemeRadius.PILL)
         }
         .width('100%')
+        .alignItems(VerticalAlign.Center)
         .padding({ left: ThemeSpace.PAGE, right: ThemeSpace.PAGE, top: ThemeSpace.LG })
 
         Scroll() {
@@ -677,57 +691,63 @@ export struct SettingsPage {
                 .width('100%')
             }
 
-            // 1 · 当前模式
+            // 1 · 当前模式（2×2 卡片）
             Column({ space: ThemeSpace.MD }) {
-              Text('当前模式')
-                .fontSize(ThemeFont.TITLE)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(ThemeColor.TEXT_PRIMARY)
-                .width('100%')
-              Text('只影响之后创建的花；今天已种下的花不变')
+              Text('切换模式 · 只影响之后创建的花')
                 .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_FAINT)
+                .fontColor(ThemeColor.TEXT_MUTED)
                 .width('100%')
-              Row({ space: ThemeSpace.MD }) {
+              Grid() {
                 ForEach(MODE_CHOICES, (choice: ModeChoice) => {
-                  Column({ space: ThemeSpace.XS }) {
-                    Text(choice.label)
-                      .fontSize(ThemeFont.LABEL)
-                      .fontColor(choice.mode === this.settings.currentMode ?
-                        ThemeColor.ACCENT : ThemeColor.TEXT_SECONDARY)
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    Text(choice.hint)
-                      .fontSize(ThemeFont.TINY)
-                      .fontColor(ThemeColor.TEXT_DIM)
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  GridItem() {
+                    Column({ space: ThemeSpace.XS }) {
+                      Text(choice.label)
+                        .fontSize(ThemeFont.LABEL)
+                        .fontWeight(FontWeight.Medium)
+                        .fontColor(choice.mode === this.settings.currentMode ?
+                          ThemeColor.ACCENT : ThemeColor.TEXT_PRIMARY)
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      Text(choice.hint)
+                        .fontSize(ThemeFont.TINY)
+                        .fontColor(ThemeColor.TEXT_MUTED)
+                        .maxLines(1)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    }
+                    .width('100%')
+                    .height('100%')
+                    .justifyContent(FlexAlign.Center)
+                    .alignItems(HorizontalAlign.Start)
+                    .padding({ left: ThemeSpace.XXL, right: ThemeSpace.XXL })
+                    .backgroundColor(choice.mode === this.settings.currentMode ?
+                      ThemeColor.BG_SELECTED : ThemeColor.BG_SURFACE_ALT)
+                    .borderRadius(ThemeRadius.LG)
+                    .border({
+                      width: choice.mode === this.settings.currentMode ? 1.5 : 1,
+                      color: choice.mode === this.settings.currentMode ?
+                        ThemeColor.BORDER_ACCENT : ThemeColor.BORDER_SOFT
+                    })
+                    .accessibilityText(`${choice.label}${choice.mode === this.settings.currentMode ? '已选' : ''}`)
+                    .onClick(() => {
+                      this.selectMode(choice.mode);
+                    })
                   }
-                  .layoutWeight(1)
-                  .padding({ top: ThemeSpace.MD, bottom: ThemeSpace.MD })
-                  .alignItems(HorizontalAlign.Center)
-                  .backgroundColor(choice.mode === this.settings.currentMode ?
-                    ThemeColor.BG_SELECTED : ThemeColor.BG_SURFACE_ALT)
-                  .borderRadius(ThemeRadius.MD)
-                  .border({
-                    width: 1,
-                    color: choice.mode === this.settings.currentMode ?
-                      ThemeColor.ACCENT : ThemeColor.BORDER_SOFT
-                  })
-                  .accessibilityText(`${choice.label}${choice.mode === this.settings.currentMode ? '已选' : ''}`)
-                  .onClick(() => {
-                    this.selectMode(choice.mode);
-                  })
+                  .height(64)
                 }, (choice: ModeChoice) => `${choice.mode}:${choice.mode === this.settings.currentMode}`)
               }
               .width('100%')
+              .height(64 * 2 + ThemeSpace.MD)
+              .columnsTemplate('1fr 1fr')
+              .columnsGap(ThemeSpace.MD)
+              .rowsGap(ThemeSpace.MD)
+              .scrollBar(BarState.Off)
             }
             .width('100%')
             .alignItems(HorizontalAlign.Start)
             .padding(ThemeSpace.XXL)
             .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(ThemeRadius.MD)
-            .border({ width: 1, color: ThemeColor.BORDER })
+            .borderRadius(ThemeRadius.LG)
+            .border({ width: 1, color: ThemeColor.BORDER_SOFT })
 
             // 2 · 习惯
             Column({ space: ThemeSpace.SM }) {
@@ -1026,6 +1046,8 @@ export struct SettingsPage {
       .width('100%')
       .height('100%')
       .backgroundColor(ThemeColor.BG_ROOT)
+      .backgroundImage($r('app.media.god_cloud_bg'))
+      .backgroundImageSize(ImageSize.Cover)
       .padding({ top: this.insets.top, bottom: this.insets.bottom })
     }
     .hideTitleBar(true)

@@ -1,17 +1,19 @@
+﻿import { AppBackground } from '../../components/AppBackground';
 import { AppButton, ButtonVariant } from '../../components/AppButton';
 import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
-import { ThemeColor, ThemeDuration, ThemeFont, ThemeMoodColor, ThemeSpace } from '../../core/Theme';
+import { ThemeColor, ThemeDuration, ThemeFont, ThemeMoodColor, ThemeRadius, ThemeSpace } from '../../core/Theme';
 
 const PAGE_COUNT: number = 3;
 const FALLBACK_TOP_VP: number = 28;
-const FALLBACK_BOTTOM_VP: number = 20;
-const ART_SIZE_VP: number = 180;
+const FALLBACK_BOTTOM_VP: number = 24;
+const ART_SIZE_VP: number = 200;
 const DOT_SIZE_VP: number = 7;
-const DOT_ACTIVE_SIZE_VP: number = 18;
+const DOT_ACTIVE_WIDTH_VP: number = 18;
+const BODY_WIDTH_VP: number = 300;
 
 /**
- * M4 引导：3 页 Swiper + 圆点。页码由外壳写入 index（系统返回键也走同一条路）。
- * 只负责展示与手势同步；完成回调由外壳标记 onboardingDone。
+ * M4 引导：3 页 Swiper + 圆点，视觉对齐 Penpot 原型。页码由外壳写入 index
+ * （系统返回键也走同一条路）。只负责展示与手势同步；完成回调由外壳标记 onboardingDone。
  */
 @Component
 export struct OnboardingView {
@@ -53,7 +55,13 @@ export struct OnboardingView {
   }
 
   private primaryLabel(): string {
-    return this.index >= PAGE_COUNT - 1 ? '开始' : '下一步';
+    if (this.index === 0) {
+      return '下一步';
+    }
+    if (this.index === 1) {
+      return '开出第一朵花';
+    }
+    return '开始';
   }
 
   private handlePrimary(): void {
@@ -65,52 +73,79 @@ export struct OnboardingView {
   }
 
   @Builder
-  pageArt(kind: number) {
+  sunArt() {
     Stack({ alignContent: Alignment.Center }) {
-      Circle({ width: 150, height: 150 })
-        .fill(ThemeColor.ACCENT)
-        .opacity(0.07)
-      Circle({ width: 98, height: 98 })
-        .fill(ThemeColor.ACCENT)
-        .opacity(0.1)
+      Circle({ width: 168, height: 168 })
+        .fill(ThemeColor.SUN)
+        .opacity(0.16)
+      Circle({ width: 108, height: 108 })
+        .fill(ThemeColor.SUN)
+        .opacity(0.55)
+      Circle({ width: 76, height: 76 })
+        .fill(ThemeColor.SUN)
+      Circle({ width: 26, height: 26 })
+        .fill(ThemeColor.SUN_CORE)
+      Circle({ width: 6, height: 6 })
+        .fill(ThemeColor.SUN_CORE)
+        .opacity(0.85)
+        .translate({ x: -58, y: 48 })
+    }
+    .width(ART_SIZE_VP)
+    .height(ART_SIZE_VP)
+  }
 
-      if (kind === 0) {
-        Circle({ width: 34, height: 34 })
-          .fill(ThemeMoodColor.colorOf('amber'))
-          .shadow({ radius: 18, color: ThemeColor.ACCENT })
-        Circle({ width: 8, height: 8 })
-          .fill(ThemeColor.TEXT_ON_PRIMARY)
-          .opacity(0.9)
-          .translate({ x: -26, y: -28 })
-        Circle({ width: 5, height: 5 })
-          .fill(ThemeColor.ACCENT_DIM)
-          .translate({ x: 30, y: 22 })
-      } else if (kind === 1) {
-        Circle({ width: 22, height: 22 })
-          .fill(ThemeMoodColor.colorOf('mint'))
-          .translate({ x: -30, y: 10 })
-        Circle({ width: 32, height: 32 })
-          .fill(ThemeMoodColor.colorOf('aqua'))
-          .translate({ x: 0, y: -4 })
-        Circle({ width: 18, height: 18 })
-          .fill(ThemeMoodColor.colorOf('sky'))
-          .translate({ x: 30, y: 12 })
-        Circle({ width: 6, height: 6 })
-          .fill(ThemeColor.TEXT_ON_PRIMARY)
-          .opacity(0.7)
-          .translate({ x: 0, y: 34 })
-      } else {
-        Circle({ width: 30, height: 30 })
-          .fill(ThemeMoodColor.colorOf('sand'))
-          .opacity(0.4)
-          .translate({ x: -24, y: 4 })
-        Circle({ width: 34, height: 34 })
-          .fill(ThemeMoodColor.colorOf('rose'))
-          .translate({ x: 24, y: -6 })
-        Circle({ width: 10, height: 10 })
-          .fill(ThemeColor.SUCCESS)
-          .translate({ x: 2, y: 30 })
+  @Builder
+  flower(colorId: string, size: number) {
+    Stack({ alignContent: Alignment.Center }) {
+      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: 0, y: -size * 0.62 })
+      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: size * 0.6, y: -size * 0.2 })
+      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: size * 0.37, y: size * 0.5 })
+      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: -size * 0.37, y: size * 0.5 })
+      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: -size * 0.6, y: -size * 0.2 })
+      Circle({ width: size * 0.7, height: size * 0.7 }).fill(ThemeColor.SUN)
+    }
+    .width(size * 2.8)
+    .height(size * 2.8)
+  }
+
+  @Builder
+  flowersArt() {
+    Column({ space: ThemeSpace.MD }) {
+      Row({ space: ThemeSpace.MD }) {
+        this.flower('amber', 11)
+        this.flower('mint', 13)
+        this.flower('blue', 12)
+        this.flower('coral', 11)
+        this.flower('violet', 13)
       }
+      .justifyContent(FlexAlign.Center)
+      Row()
+        .width(180)
+        .height(3)
+        .backgroundColor(ThemeColor.TEXT_MUTED)
+        .opacity(0.3)
+        .borderRadius(2)
+    }
+    .width(ART_SIZE_VP)
+    .height(ART_SIZE_VP)
+    .justifyContent(FlexAlign.Center)
+  }
+
+  @Builder
+  videoArt() {
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width(200)
+        .height(150)
+        .backgroundColor(ThemeColor.BG_SURFACE)
+        .borderRadius(ThemeRadius.LG)
+        .border({ width: 1.5, color: ThemeColor.BORDER_ACCENT, style: BorderStyle.Dashed })
+      Circle({ width: 60, height: 60 })
+        .fill(ThemeColor.SUN)
+        .opacity(0.85)
+      Text('▶')
+        .fontSize(22)
+        .fontColor(ThemeColor.TEXT_PRIMARY)
     }
     .width(ART_SIZE_VP)
     .height(ART_SIZE_VP)
@@ -118,53 +153,63 @@ export struct OnboardingView {
 
   @Builder
   pageBlock(kind: number, title: string, body: string) {
-    Column({ space: ThemeSpace.SECTION }) {
-      this.pageArt(kind)
+    Column() {
+      if (kind === 0) {
+        this.sunArt()
+      } else if (kind === 1) {
+        this.flowersArt()
+      } else {
+        this.videoArt()
+      }
+
+      Row().height(28)
+
       Text(title)
-        .fontSize(ThemeFont.TITLE)
-        .fontWeight(FontWeight.Medium)
+        .fontSize(22)
+        .fontWeight(FontWeight.Bold)
         .fontColor(ThemeColor.TEXT_PRIMARY)
         .textAlign(TextAlign.Center)
         .width('100%')
+
+      Row().height(ThemeSpace.XXL)
+
       Text(body)
         .fontSize(ThemeFont.BODY)
-        .fontColor(ThemeColor.TEXT_SECONDARY)
+        .fontColor(ThemeColor.TEXT_MUTED)
         .textAlign(TextAlign.Center)
         .lineHeight(22)
-        .width('100%')
+        .width(BODY_WIDTH_VP)
     }
     .width('100%')
     .height('100%')
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
-    .padding({ left: ThemeSpace.PAGE_WIDE, right: ThemeSpace.PAGE_WIDE })
+  }
+
+  @Builder
+  dot(active: boolean) {
+    Row()
+      .width(active ? DOT_ACTIVE_WIDTH_VP : DOT_SIZE_VP)
+      .height(DOT_SIZE_VP)
+      .borderRadius(DOT_SIZE_VP / 2)
+      .backgroundColor(active ? ThemeColor.SUN : ThemeColor.TEXT_MUTED)
+      .opacity(active ? 1 : 0.55)
   }
 
   build() {
     Stack() {
-      Text('')
-        .width('100%')
-        .height('100%')
-        .linearGradient({
-          angle: 170,
-          colors: [
-            [ThemeColor.BG_ROOT, 0.0],
-            [ThemeColor.BG_SURFACE_ALT, 0.6],
-            [ThemeColor.BG_ROOT, 1.0]
-          ]
-        })
-        .hitTestBehavior(HitTestMode.None)
+      AppBackground()
 
       Column() {
         Row({ space: ThemeSpace.LG }) {
           Text('Garden of Days')
-            .fontSize(ThemeFont.MICRO)
+            .fontSize(ThemeFont.LABEL)
             .fontColor(ThemeColor.TEXT_MUTED)
             .letterSpacing(2)
           Blank()
           Text(`${this.index + 1} / ${PAGE_COUNT}`)
-            .fontSize(ThemeFont.MICRO)
-            .fontColor(ThemeColor.TEXT_DIM)
+            .fontSize(ThemeFont.LABEL)
+            .fontColor(ThemeColor.TEXT_MUTED)
         }
         .width('100%')
         .padding({
@@ -175,12 +220,12 @@ export struct OnboardingView {
         })
 
         Swiper() {
-          this.pageBlock(0, '每天一朵光之花',
+          this.pageBlock(0, '每天种下一朵花',
             '完成今天的小小坚持，花园里就会多开一朵只属于今天的花。')
-          this.pageBlock(1, '花园记录与图鉴',
-            '所有日子在花园里排成一片花田，遇见过的花都会收进图鉴。')
-          this.pageBlock(2, '断签可补救',
-            '偶尔中断也不必担心：用花肥可以补救枯萎的花，越早越省。')
+          this.pageBlock(1, '花园种下每一天',
+            '每一朵花，都是你走过的一天。花园会记得你所有的坚持。')
+          this.pageBlock(2, '花开视频 · 尾帧',
+            '视频尾帧就是这帧 3D 花园场景，播完无缝衔接到主页 3D 主场景。')
         }
         .layoutWeight(1)
         .width('100%')
@@ -193,36 +238,47 @@ export struct OnboardingView {
           this.handleChange(next);
         })
 
+        if (this.index >= PAGE_COUNT - 1) {
+          AppButton({
+            label: '无缝进入 3D 花园',
+            variant: ButtonVariant.GHOST,
+            compact: true,
+            onTap: (): void => {
+              this.onDone();
+            }
+          })
+            .margin({ bottom: ThemeSpace.SECTION })
+        }
+
         Row({ space: ThemeSpace.MD }) {
-          Circle({ width: this.index === 0 ? DOT_ACTIVE_SIZE_VP : DOT_SIZE_VP, height: DOT_SIZE_VP })
-            .fill(this.index === 0 ? ThemeColor.ACCENT : ThemeColor.BORDER)
-          Circle({ width: this.index === 1 ? DOT_ACTIVE_SIZE_VP : DOT_SIZE_VP, height: DOT_SIZE_VP })
-            .fill(this.index === 1 ? ThemeColor.ACCENT : ThemeColor.BORDER)
-          Circle({ width: this.index === 2 ? DOT_ACTIVE_SIZE_VP : DOT_SIZE_VP, height: DOT_SIZE_VP })
-            .fill(this.index === 2 ? ThemeColor.ACCENT : ThemeColor.BORDER)
+          this.dot(this.index === 0)
+          this.dot(this.index === 1)
+          this.dot(this.index === 2)
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
-        .padding({ top: ThemeSpace.SECTION, bottom: ThemeSpace.SECTION })
+        .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.SECTION })
 
         Row({ space: ThemeSpace.LG }) {
-          if (this.index > 0) {
+          if (this.index >= PAGE_COUNT - 1) {
             AppButton({
-              label: '上一步',
-              variant: ButtonVariant.GHOST,
+              label: this.primaryLabel(),
               onTap: (): void => {
-                this.onBack();
+                this.handlePrimary();
               }
             })
-              .layoutWeight(1)
+              .width(120)
+            Blank()
+          } else {
+            Blank()
+            AppButton({
+              label: this.primaryLabel(),
+              onTap: (): void => {
+                this.handlePrimary();
+              }
+            })
+              .width(120)
           }
-          AppButton({
-            label: this.primaryLabel(),
-            onTap: (): void => {
-              this.handlePrimary();
-            }
-          })
-            .layoutWeight(1)
         }
         .width('100%')
         .padding({
@@ -236,6 +292,5 @@ export struct OnboardingView {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(ThemeColor.BG_ROOT)
   }
 }
