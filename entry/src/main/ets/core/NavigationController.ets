@@ -21,12 +21,18 @@ export class NavigationController {
   private readonly stack: NavPathStack = new NavPathStack();
   private lastPushName: string = '';
   private lastPushAtMs: number = 0;
+  /** 出栈到根（depth=0）时回调外壳：用于把根页切回 3D 花园主页。 */
+  private atRootHandler: (() => void) | null = null;
 
   static getInstance(): NavigationController {
     if (NavigationController.sharedInstance === null) {
       NavigationController.sharedInstance = new NavigationController();
     }
     return NavigationController.sharedInstance;
+  }
+
+  setOnRoot(handler: (() => void) | null): void {
+    this.atRootHandler = handler;
   }
 
   get pathStack(): NavPathStack {
@@ -58,6 +64,9 @@ export class NavigationController {
     this.stack.pop();
     this.lastPushName = '';
     hilog.info(DOMAIN, TAG, '[GOD] nav pop depth=%{public}d', this.stack.size());
+    if (this.stack.size() === 0 && this.atRootHandler !== null) {
+      this.atRootHandler();
+    }
   }
 
   replaceToRoot(): void {

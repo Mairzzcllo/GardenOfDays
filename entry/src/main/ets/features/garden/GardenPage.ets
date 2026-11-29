@@ -47,6 +47,8 @@ const TAP_SUPPRESS_MS: number = 220;
 const RAYCAST_WAIT_MS: number = 700;
 const FALLBACK_TOP_VP: number = 24;
 const FALLBACK_BOTTOM_VP: number = 16;
+/** 05 主页右侧药丸宽度。 */
+const HOME_PILL_WIDTH: number = 92;
 /** 鼠标滚轮每 20vp 轴量对应 1.25× 视高变化；滚轮向前放大、向后缩小。 */
 const WHEEL_ZOOM_BASE: number = 1.25;
 const WHEEL_ZOOM_UNIT_VP: number = 20;
@@ -139,17 +141,22 @@ export struct GardenPage {
   @State growBlocked: boolean = false;
   @State demoActive: boolean = false;
   @State recordCount: number = 0;
+  @State fertilizer: number = 0;
   @State dataBusy: boolean = false;
+  /** 调试面板默认隐藏：长按底部提示切换（仅 debug 构建有探针按钮）。 */
+  @State showDebug: boolean = false;
   @State insets: SafeAreaInsets = new SafeAreaInsets();
   @StorageProp('god_app_foreground') @Watch('onForegroundChanged') appForeground: boolean = true;
 
   /** 外壳在进入花园时传入：今天新种的花按 full/stage 请求播放一次。 */
   growRequest: GrowRequest | null = null;
-  onExit: () => void = () => {
-  };
   onBlockedChange: (blocked: boolean) => void = () => {
   };
   onPlantRequest: () => void = () => {
+  };
+  onSettings: () => void = () => {
+  };
+  onCatalog: () => void = () => {
   };
 
   private readonly dialog: DialogManager = DialogManager.getInstance();
@@ -266,6 +273,7 @@ export struct GardenPage {
     const repo: IDataRepository | null = DataService.getRepository();
     let records: DayRecord[] = repo !== null ? repo.listDays() : [];
     this.powerSave = repo !== null ? repo.getSettings().powerSave : false;
+    this.fertilizer = repo !== null ? repo.getWallet().fertilizer : 0;
     this.todayKey = toDayKey(new Date());
     // 空仓库必须展示空花田；演示数据只由「演示 365」按钮显式触发。
     await this.applyRecords(garden, records, false);
@@ -952,6 +960,7 @@ export struct GardenPage {
     return `生长中… ${Math.round(state.progress * 100)}%`;
   }
 
+  /** 05 主页右侧药丸：花肥/设置/图鉴/今日种花。 */
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       Text('')
@@ -998,106 +1007,116 @@ export struct GardenPage {
         .hitTestBehavior(HitTestMode.None)
       }
 
-      if (this.ready && this.isEmpty && this.errorText.length === 0) {
-        Column({ space: ThemeSpace.LG }) {
-          Stack({ alignContent: Alignment.Center }) {
-            Circle({ width: 156, height: 156 })
-              .fill('#14FFD27A')
-            Circle({ width: 108, height: 108 })
-              .fill('#33FFD27A')
-            Circle({ width: 62, height: 62 })
-              .fill('#66FFD27A')
-            Circle({ width: 26, height: 26 })
-              .fill(ThemeColor.SUN)
-          }
-          .width(156)
-          .height(156)
-
-          Text('空花田')
-            .fontSize(ThemeFont.TITLE)
-            .fontColor(ThemeColor.TEXT_SECONDARY)
-          Text('种下今天，第一朵花会在这里发光')
-            .fontSize(ThemeFont.CAPTION)
-            .fontColor(ThemeColor.TEXT_MUTED)
-        }
-        .width('100%')
-        .height('100%')
-        .justifyContent(FlexAlign.Center)
-        .alignItems(HorizontalAlign.Center)
-        .hitTestBehavior(HitTestMode.None)
-      }
-
       if (this.labels.length > 0) {
         GardenLabels({ labels: this.labels })
       }
 
       Column() {
-        Column({ space: ThemeSpace.SM }) {
-          Row({ space: ThemeSpace.LG }) {
-            Text('花园')
+        Row() {
+          Column({ space: ThemeSpace.XS }) {
+            Text('3D 花园主场景')
               .fontSize(ThemeFont.TITLE)
-              .fontWeight(FontWeight.Medium)
+              .fontWeight(FontWeight.Bold)
               .fontColor(ThemeColor.TEXT_PRIMARY)
-            Blank()
-            Text(this.ready ? (this.isEmpty ? '空态' :
-              `${this.recordCount} 条记录${this.demoActive ? ' · 演示' : ''}`) : '加载中')
-              .fontSize(ThemeFont.MICRO)
-              .fontColor(ThemeColor.TEXT_TERTIARY)
-          }
-          .width('100%')
+            Text('Component3D · 365 朵光之花')
+              .fontSize(ThemeFont.CAPTION)
+              .fontColor(ThemeColor.TEXT_MUTED)
 
-          if (this.growBlocked) {
-            Text(this.growText())
-              .fontSize(ThemeFont.LABEL)
-              .fontColor(ThemeColor.ACCENT)
-              .width('100%')
-              .padding({
-                left: ThemeSpace.LG,
-                right: ThemeSpace.LG,
-                top: ThemeSpace.SM,
-                bottom: ThemeSpace.SM
-              })
-              .backgroundColor(ThemeColor.BG_ACCENT_SOFT)
-              .borderRadius(ThemeRadius.SM)
-          }
+            if (this.growBlocked) {
+              Text(this.growText())
+                .fontSize(ThemeFont.LABEL)
+                .fontColor(ThemeColor.ACCENT)
+                .padding({
+                  left: ThemeSpace.LG,
+                  right: ThemeSpace.LG,
+                  top: ThemeSpace.SM,
+                  bottom: ThemeSpace.SM
+                })
+                .backgroundColor(ThemeColor.BG_ACCENT_SOFT)
+                .borderRadius(ThemeRadius.PILL)
+                .margin({ top: ThemeSpace.SM })
+            }
 
-          if (PROBE_ENABLED && this.hudText.length > 0) {
-            GardenHud({ text: this.hudText })
+            if (PROBE_ENABLED && this.showDebug && this.hudText.length > 0) {
+              GardenHud({ text: this.hudText })
+            }
           }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+
+          Column({ space: ThemeSpace.LG }) {
+            AppButton({
+              label: `花肥 ${this.fertilizer}`,
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              isEnabled: !this.growBlocked && !this.dataBusy,
+              onTap: (): void => {
+              }
+            })
+              .width(HOME_PILL_WIDTH)
+            AppButton({
+              label: '设置',
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              isEnabled: !this.growBlocked && !this.dataBusy,
+              onTap: (): void => {
+                this.onSettings();
+              }
+            })
+              .width(HOME_PILL_WIDTH)
+            AppButton({
+              label: '图鉴',
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              isEnabled: !this.growBlocked && !this.dataBusy,
+              onTap: (): void => {
+                this.onCatalog();
+              }
+            })
+              .width(HOME_PILL_WIDTH)
+            AppButton({
+              label: '今日种花',
+              compact: true,
+              isEnabled: !this.growBlocked && !this.dataBusy,
+              onTap: (): void => {
+                this.onPlantRequest();
+              }
+            })
+              .width(HOME_PILL_WIDTH)
+          }
+          .alignItems(HorizontalAlign.End)
         }
         .width('100%')
+        .alignItems(VerticalAlign.Top)
         .padding({
           left: ThemeSpace.PAGE,
           right: ThemeSpace.PAGE,
-          top: this.topPadding(),
-          bottom: ThemeSpace.SM
+          top: this.topPadding()
         })
-        .alignItems(HorizontalAlign.Start)
 
         Blank()
 
-        Column({ space: ThemeSpace.LG }) {
-          AppButton({
-            label: '种花',
-            isEnabled: !this.growBlocked && !this.dataBusy,
-            onTap: (): void => {
-              this.onPlantRequest();
-            }
-          })
-            .width('100%')
+        Row() {
+          Text('轻触花朵查看当天记录')
+            .fontSize(ThemeFont.MICRO)
+            .fontColor(ThemeColor.TEXT_SECONDARY)
+        }
+        .padding({
+          left: ThemeSpace.SECTION,
+          right: ThemeSpace.SECTION,
+          top: ThemeSpace.MD,
+          bottom: ThemeSpace.MD
+        })
+        .backgroundColor(ThemeColor.BG_SURFACE)
+        .borderRadius(ThemeRadius.PILL)
+        .gesture(LongPressGesture({ repeat: false })
+          .onAction((): void => {
+            this.showDebug = !this.showDebug;
+          }))
 
-          Row({ space: ThemeSpace.LG }) {
-            AppButton({
-              label: '返回导航',
-              compact: true,
-              variant: ButtonVariant.GHOST,
-              isEnabled: !this.growBlocked,
-              onTap: (): void => {
-                this.onExit();
-              }
-            })
-              .layoutWeight(1)
-            if (PROBE_ENABLED) {
+        if (PROBE_ENABLED && this.showDebug) {
+          Column({ space: ThemeSpace.LG }) {
+            Row({ space: ThemeSpace.LG }) {
               AppButton({
                 label: '生长演示',
                 compact: true,
@@ -1108,12 +1127,6 @@ export struct GardenPage {
                 }
               })
                 .layoutWeight(1)
-            }
-          }
-          .width('100%')
-
-          if (PROBE_ENABLED) {
-            Row({ space: ThemeSpace.LG }) {
               AppButton({
                 label: this.demoActive ? '演示 365 ✓' : '演示 365',
                 compact: true,
@@ -1138,9 +1151,7 @@ export struct GardenPage {
                 .layoutWeight(1)
             }
             .width('100%')
-          }
 
-          if (PROBE_ENABLED) {
             Row({ space: ThemeSpace.SM }) {
               AppButton({
                 label: 'LOD 自动',
@@ -1195,13 +1206,11 @@ export struct GardenPage {
             }
             .width('100%')
           }
+          .width('100%')
+          .margin({ top: ThemeSpace.SECTION })
         }
-        .width('100%')
-        .padding({
-          left: ThemeSpace.PAGE,
-          right: ThemeSpace.PAGE,
-          bottom: this.bottomPadding() + ThemeSpace.SM
-        })
+
+        Row().height(this.bottomPadding())
       }
       .width('100%')
       .height('100%')

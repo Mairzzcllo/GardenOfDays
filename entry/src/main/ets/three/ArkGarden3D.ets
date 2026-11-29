@@ -66,6 +66,16 @@ const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
 
 const CAMERA_FOV: number = 1.05;
+// ArkGraphics3D 的 Camera 只暴露透视 fov，没有正交投影开关（API 26 SDK 仅有 fov/near/far）。
+// 2.5D 等距正交观感用“长焦远距”近似：视高固定为 2*distance*tan(CAMERA_FOV/2)，
+// 相机推到 ORTHO_CAMERA_DISTANCE 并同步收窄 fov；全岛前后景尺寸差约 2.5%，近大远小几乎消失。
+// ISO_DIR = 左前上方 45°/45° 等距视角（-X 左、+Z 前、Y 上），同时看到顶面、正面和侧面。
+const ORTHO_CAMERA_DISTANCE: number = 480;
+const ISO_DIR_X: number = -0.5;
+const ISO_DIR_Y: number = 0.7071;
+const ISO_DIR_Z: number = 0.5;
+const CAMERA_NEAR_PLANE: number = 400;
+const CAMERA_FAR_PLANE: number = 580;
 // 月度岛屿固定 31 个种植槽，每个槽只放一朵花，节点预算随之收口到 31。
 const SLOT_CAP: number = 31;
 const GROW_ASSET_FILE: string = 'models/flower_daisy_c0_lod0.glb';
@@ -95,7 +105,8 @@ const LABEL_SCREEN_MARGIN_VP: number = 48;
 const LABEL_MAX: number = 12;
 const PICK_HEIGHT_M: number = 0.16;
 // 月度岛屿宽 12m、深 8m；默认镜头拉远到能看到种植网格与部分岛屿，最大可 Zoom 到全岛。
-const MIN_CAMERA_DISTANCE: number = 7;
+// 最小视高距离 2.5（约 2.9m 视高）用于贴近单朵花；最大 30 用于看全岛。
+const MIN_CAMERA_DISTANCE: number = 2.5;
 const MAX_CAMERA_DISTANCE: number = 30;
 const DEFAULT_CAMERA_DISTANCE: number = 17;
 const DEFAULT_VIEWPORT_HEIGHT_VP: number = 780;
@@ -520,10 +531,11 @@ export class ArkGarden3D implements Garden3DM3 {
 
   private async createCamera(scene: Scene): Promise<Camera> {
     const camera: Camera = await scene.getResourceFactory().createCamera({ name: 'gardenCamera' });
-    camera.fov = CAMERA_FOV;
-    camera.nearPlane = 0.01;
-    camera.farPlane = 200;
-    camera.clearColor = { r: 0.04, g: 0.06, b: 0.10, a: 1.0 };
+    camera.fov = this.orthographicFov(this.distance);
+    camera.nearPlane = CAMERA_NEAR_PLANE;
+    camera.farPlane = CAMERA_FAR_PLANE;
+    // 浅色云朵风格：清屏色取薄荷天空（线性），与 05 主页背景一致。
+    camera.clearColor = { r: 0.68, g: 0.83, b: 0.72, a: 1.0 };
     camera.enabled = true;
     return camera;
   }
@@ -1207,8 +1219,7 @@ export class ArkGarden3D implements Garden3DM3 {
   }
 
   private collectCandidates(layout: GardenLayout): SlotCandidate[] {
-    const eye: Position3 = this.cameraValue !== null ?
-      this.cameraValue.position : pos(this.focusX, 2.0, this.focusZ);
+    const eye: Position3 = this.referenceEye();
     const out: SlotCandidate[] = [];
     for (let i = 0; i < layout.cells.length; i++) {
       const cell: GardenCell = layout.cells[i];
@@ -1626,13 +1637,35 @@ export class ArkGarden3D implements Garden3DM3 {
     try {
       this.focusX = clampValue(this.focusX, this.bounds.minX, this.bounds.maxX);
       this.focusZ = clampValue(this.focusZ, this.bounds.minZ, this.bounds.maxZ);
-      const eye: Position3 = pos(this.focusX, this.distance * 0.55, this.focusZ + this.distance * 0.84);
+      camera.fov = this.orthographicFov(this.distance);
+      const eye: Position3 = pos(
+        this.focusX + ISO_DIR_X * ORTHO_CAMERA_DISTANCE,
+        0.2 + ISO_DIR_Y * ORTHO_CAMERA_DISTANCE,
+        this.focusZ + ISO_DIR_Z * ORTHO_CAMERA_DISTANCE
+      );
       camera.position = eye;
       camera.rotation = ProbeMath.quatFromLookAt(eye, pos(this.focusX, 0.2, this.focusZ));
     } catch (err) {
       hilog.warn(DOMAIN, TAG, '[GOD] garden camera write failed: %{public}s',
         (err as Error).message);
     }
+  }
+
+  /** 长焦远距近似的 fov：保持原透视相机的视高，距离越远 fov 越窄。 */
+  private orthographicFov(distance: number): number {
+    const viewHeight: number = 2 * distance * Math.tan(CAMERA_FOV * 0.5);
+    const fov: number = 2 * Math.atan(viewHeight / (2 * ORTHO_CAMERA_DISTANCE));
+    // 下限放到 0.002 rad（约 0.11°），否则最近 2.5 距离会被夹到 0.02，放大提前停住。
+    return clampValue(fov, 0.002, CAMERA_FOV);
+  }
+
+  /** LOD/Label 的参考视点：保留原透视相机的距离语义与同一等距角度，不受远距近似影响。 */
+  private referenceEye(): Position3 {
+    return pos(
+      this.focusX + ISO_DIR_X * this.distance,
+      0.2 + ISO_DIR_Y * this.distance,
+      this.focusZ + ISO_DIR_Z * this.distance
+    );
   }
 
   panBy(dxVp: number, dyVp: number): void {
@@ -1644,8 +1677,30 @@ export class ArkGarden3D implements Garden3DM3 {
     const size: ViewportSize = this.viewportSize();
     const metersPerVp: number = (2 * this.distance * Math.tan(CAMERA_FOV * 0.5)) /
       Math.max(1, size.heightVp);
-    this.focusX = clampValue(this.focusX - dxVp * metersPerVp, this.bounds.minX, this.bounds.maxX);
-    this.focusZ = clampValue(this.focusZ - dyVp * metersPerVp, this.bounds.minZ, this.bounds.maxZ);
+    // 等距相机有 45° 偏航，拖拽必须沿屏幕右/下在地面的投影，而不是世界 X/Z，否则方向会歪。
+    let rightX: number = 1;
+    let rightZ: number = 0;
+    let downX: number = 0;
+    let downZ: number = 1;
+    const camera: Camera | null = this.cameraValue;
+    if (camera !== null) {
+      const camRight: Vec3 = ProbeMath.rotate(camera.rotation, vec(1, 0, 0));
+      const camUp: Vec3 = ProbeMath.rotate(camera.rotation, vec(0, 1, 0));
+      const rightLen: number = Math.sqrt(camRight.x * camRight.x + camRight.z * camRight.z);
+      const upLen: number = Math.sqrt(camUp.x * camUp.x + camUp.z * camUp.z);
+      if (rightLen > 0.001) {
+        rightX = camRight.x / rightLen;
+        rightZ = camRight.z / rightLen;
+      }
+      if (upLen > 0.001) {
+        downX = -camUp.x / upLen;
+        downZ = -camUp.z / upLen;
+      }
+    }
+    this.focusX = clampValue(this.focusX - (dxVp * rightX + dyVp * downX) * metersPerVp,
+      this.bounds.minX, this.bounds.maxX);
+    this.focusZ = clampValue(this.focusZ - (dxVp * rightZ + dyVp * downZ) * metersPerVp,
+      this.bounds.minZ, this.bounds.maxZ);
     this.applyCamera();
     if (this.resolveTargetChunk() !== before) {
       this.rebuildSlots();
@@ -1789,7 +1844,8 @@ export class ArkGarden3D implements Garden3DM3 {
 
   private appendLabel(out: DayLabel[], dayKey: string, world: Vec3, camera: Camera,
     size: ViewportSize, forward: Vec3, aspect: number): void {
-    const depth: number = ProbeMath.dot(ProbeMath.sub(world, camera.position), forward);
+    const referenceEye: Position3 = this.referenceEye();
+    const depth: number = ProbeMath.dot(ProbeMath.sub(world, referenceEye), forward);
     if (depth <= 0 || depth > LABEL_MAX_DEPTH_M) {
       return;
     }
@@ -1859,7 +1915,7 @@ export class ArkGarden3D implements Garden3DM3 {
       return null;
     }
     const slot: FlowerSlot | null = this.slotForDay(result.dayKey);
-    const distance: number = slot !== null ? this.distanceTo(camera.position, slot.world) : result.delta;
+    const distance: number = slot !== null ? this.distanceTo(this.referenceEye(), slot.world) : result.delta;
     const hit: Garden3DHit = { dayKey: result.dayKey, distance: distance };
     return hit;
   }
@@ -2699,9 +2755,9 @@ export class ArkGarden3D implements Garden3DM3 {
   }
 
   private envChunkDistance(chunk: EnvChunk): number {
-    const camera: Camera | null = this.cameraValue;
-    const eyeX: number = camera !== null ? camera.position.x : this.focusX;
-    const eyeZ: number = camera !== null ? camera.position.z : this.focusZ;
+    const eye: Position3 = this.referenceEye();
+    const eyeX: number = eye.x;
+    const eyeZ: number = eye.z;
     const dz: number = chunk.centerZ - eyeZ;
     const dx: number = 0 - eyeX;
     return Math.sqrt(dx * dx + dz * dz);
