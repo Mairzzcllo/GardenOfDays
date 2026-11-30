@@ -18,6 +18,10 @@ DEFAULT_INPUT = Path(__file__).resolve().parents[2] / (
     "entry/src/main/resources/rawfile/models/monthly_garden.glb"
 )
 
+SLOT_FRAME_MESH = "PlantingSlotFrameMesh"
+SLOT_FRAME_MATERIAL = "SlotFrameGray"
+SLOT_FRAME_COLOR = "#C6D0CC"
+
 # material name -> (sRGB hex, roughness, sRGB emissive hex or None)
 MATERIALS = {
     "GrassTop": ("#93D6A6", 0.96, None),
@@ -108,6 +112,33 @@ def apply_retint(doc):
     return changed
 
 
+def apply_slot_frame_gray(doc):
+    """只把种植槽白框换成独立的灰奶油材质，不动门/木牌等 CreamTrim。"""
+    materials = doc.get("materials", [])
+    source = next((m for m in materials if m.get("name") == "CreamTrim"), None)
+    if source is None:
+        return None
+    gray = next((m for m in materials if m.get("name") == SLOT_FRAME_MATERIAL), None)
+    if gray is None:
+        gray = json.loads(json.dumps(source))
+        gray["name"] = SLOT_FRAME_MATERIAL
+        materials.append(gray)
+    base = hex_to_linear(SLOT_FRAME_COLOR)
+    pbr = gray.setdefault("pbrMetallicRoughness", {})
+    pbr["baseColorFactor"] = [base[0], base[1], base[2], 1.0]
+    pbr["metallicFactor"] = 0.0
+    pbr["roughnessFactor"] = 0.9
+    material_index = materials.index(gray)
+    remapped = 0
+    for mesh in doc.get("meshes", []):
+        if mesh.get("name") != SLOT_FRAME_MESH:
+            continue
+        for primitive in mesh.get("primitives", []):
+            primitive["material"] = material_index
+            remapped += 1
+    return remapped
+
+
 def main():
     parser = argparse.ArgumentParser(prog="retint_monthly_garden.py")
     parser.add_argument("--input", default=str(DEFAULT_INPUT))
@@ -120,13 +151,14 @@ def main():
     nodes_before = len(doc.get("nodes", []))
     meshes_before = len(doc.get("meshes", []))
     changed = apply_retint(doc)
+    remapped = apply_slot_frame_gray(doc)
     nodes_after = len(doc.get("nodes", []))
     meshes_after = len(doc.get("meshes", []))
     if nodes_before != nodes_after or meshes_before != meshes_after:
         raise SystemExit("node/mesh count changed unexpectedly")
     write_glb(target, doc, chunks)
-    print("[retint] materials=%d nodes=%d meshes=%d" %
-          (len(changed), nodes_after, meshes_after))
+    print("[retint] materials=%d nodes=%d meshes=%d slotFramePrimitives=%s" %
+          (len(doc.get("materials", [])), nodes_after, meshes_after, remapped))
     print("[retint] changed=%s" % ", ".join(changed))
     print("[retint] output=%s" % target)
 
