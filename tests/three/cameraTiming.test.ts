@@ -3,36 +3,38 @@ import {
   CAMERA_CLOSEUP_TWEEN_MS,
   CAMERA_TWEEN_STEP_MS,
   cameraTweenStepCount,
-  easeOutCubic
+  easeInOutCubic
 } from '../../entry/src/main/ets/three/pure/cameraTiming';
 
 describe('cameraTiming', () => {
-  it('easeOutCubic 端点固定为 0/1', () => {
-    expect(easeOutCubic(0)).toBe(0);
-    expect(easeOutCubic(1)).toBe(1);
-    expect(easeOutCubic(-0.5)).toBe(0);
-    expect(easeOutCubic(1.5)).toBe(1);
+  it('easeInOutCubic 端点固定为 0/1', () => {
+    expect(easeInOutCubic(0)).toBe(0);
+    expect(easeInOutCubic(1)).toBe(1);
+    expect(easeInOutCubic(-0.5)).toBe(0);
+    expect(easeInOutCubic(1.5)).toBe(1);
   });
 
-  it('easeOutCubic 非有限值回落 0 且单调递增', () => {
-    expect(easeOutCubic(Number.NaN)).toBe(0);
-    expect(easeOutCubic(Number.POSITIVE_INFINITY)).toBe(0);
+  it('easeInOutCubic 非有限值回落 0 且单调递增', () => {
+    expect(easeInOutCubic(Number.NaN)).toBe(0);
+    expect(easeInOutCubic(Number.POSITIVE_INFINITY)).toBe(0);
     let previous: number = 0;
-    for (let i = 1; i <= 10; i++) {
-      const value: number = easeOutCubic(i / 10);
+    for (let i = 1; i <= 20; i++) {
+      const value: number = easeInOutCubic(i / 20);
       expect(value).toBeGreaterThanOrEqual(previous);
       previous = value;
     }
   });
 
-  it('easeOutCubic 先快后慢', () => {
-    expect(easeOutCubic(0.5)).toBeGreaterThan(0.5);
+  it('easeInOutCubic 中点为 0.5 且起止慢、中段快', () => {
+    expect(easeInOutCubic(0.5)).toBeCloseTo(0.5, 6);
+    expect(easeInOutCubic(0.25)).toBeLessThan(0.25);
+    expect(easeInOutCubic(0.75)).toBeGreaterThan(0.75);
   });
 
-  it('400ms 过渡按 40ms 采样为 10 步', () => {
-    expect(CAMERA_CLOSEUP_TWEEN_MS).toBe(400);
+  it('1200ms 过渡按 40ms 采样为 30 步', () => {
+    expect(CAMERA_CLOSEUP_TWEEN_MS).toBe(1200);
     expect(CAMERA_TWEEN_STEP_MS).toBe(40);
-    expect(cameraTweenStepCount(CAMERA_CLOSEUP_TWEEN_MS)).toBe(10);
+    expect(cameraTweenStepCount(CAMERA_CLOSEUP_TWEEN_MS)).toBe(30);
   });
 
   it('非法或非正时长不采样（瞬时聚焦）', () => {

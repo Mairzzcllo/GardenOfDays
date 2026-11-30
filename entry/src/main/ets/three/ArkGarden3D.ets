@@ -68,7 +68,7 @@ import { PickCandidate, ScreenPick, ScreenPickResult } from './ScreenPick';
 import { ProbeMath } from './ProbeMath';
 import { GardenRenderStyle } from './pure/renderStyle';
 import { transitionDuration } from './pure/growthTiming';
-import { CAMERA_TWEEN_STEP_MS, cameraTweenStepCount, easeOutCubic } from './pure/cameraTiming';
+import { CAMERA_TWEEN_STEP_MS, cameraTweenStepCount, easeInOutCubic } from './pure/cameraTiming';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -109,10 +109,11 @@ const CLIP_LOG_INTERVAL_MS: number = 1000;
 const STAGE_TRANSITION_MS: number = 1500;
 const STAGE_STEP_MS: number = 100;
 const PICK_NDC_RADIUS: number = 0.075;
+const PICK_NDC_RADIUS_MAX: number = 0.3;
+const PICK_ANCHOR_HEIGHTS_M: number[] = [0.16, 0.34, 0.52, 0.70];
 const LABEL_MAX_DEPTH_M: number = 12;
 const LABEL_SCREEN_MARGIN_VP: number = 48;
 const LABEL_MAX: number = 12;
-const PICK_HEIGHT_M: number = 0.16;
 // 月度岛屿宽 12m、深 8m；默认镜头拉远到能看到种植网格与部分岛屿，最大可 Zoom 到全岛。
 // 最小视高距离 2.5（约 2.9m 视高）用于贴近单朵花；最大 30 用于看全岛。
 const MIN_CAMERA_DISTANCE: number = GardenRenderStyle.DISTANCE_MIN;
@@ -1796,7 +1797,7 @@ export class ArkGarden3D implements Garden3DM3 {
           return;
         }
         const progress: number = Math.min(1, (Date.now() - startMs) / duration);
-        const eased: number = easeOutCubic(progress);
+        const eased: number = easeInOutCubic(progress);
         this.focusX = fromX + (targetX - fromX) * eased;
         this.focusZ = fromZ + (targetZ - fromZ) * eased;
         this.distance = fromDistance + (targetDistance - fromDistance) * eased;
@@ -2186,18 +2187,22 @@ export class ArkGarden3D implements Garden3DM3 {
     }
     const aspect: number = size.widthVp / size.heightVp;
     const candidates: PickCandidate[] = [];
+    const maxDelta: number = this.pickNdcRadius();
     for (let i = 0; i < this.slots.length; i++) {
       const slot: FlowerSlot = this.slots[i];
       if (slot.node !== null && slot.dayKey.length > 0 && slot.node.visible) {
-        const candidate: PickCandidate = {
-          dayKey: slot.dayKey,
-          world: vec(slot.world.x, slot.world.y + PICK_HEIGHT_M, slot.world.z)
-        };
-        candidates.push(candidate);
+        // 花株较高：沿茎/花头放多个锚点，放大后点击花头也能命中。
+        for (let h = 0; h < PICK_ANCHOR_HEIGHTS_M.length; h++) {
+          const candidate: PickCandidate = {
+            dayKey: slot.dayKey,
+            world: vec(slot.world.x, slot.world.y + PICK_ANCHOR_HEIGHTS_M[h], slot.world.z)
+          };
+          candidates.push(candidate);
+        }
       }
     }
     const result: ScreenPickResult | null = ScreenPick.nearest(camera.position, camera.rotation,
-      camera.fov, aspect, ndcX, ndcY, candidates, PICK_NDC_RADIUS);
+      camera.fov, aspect, ndcX, ndcY, candidates, maxDelta);
     if (result === null) {
       return null;
     }
@@ -2205,6 +2210,13 @@ export class ArkGarden3D implements Garden3DM3 {
     const distance: number = slot !== null ? this.distanceTo(this.referenceEye(), slot.world) : result.delta;
     const hit: Garden3DHit = { dayKey: result.dayKey, distance: distance };
     return hit;
+  }
+
+  /** 远景用固定 NDC 半径；放大后按 sqrt(基准/当前) 增大，覆盖整株花而不误选邻花。 */
+  private pickNdcRadius(): number {
+    const safeDistance: number = Math.max(0.2, this.distance);
+    const scaled: number = PICK_NDC_RADIUS * Math.sqrt(DEFAULT_CAMERA_DISTANCE / safeDistance);
+    return clampValue(scaled, PICK_NDC_RADIUS, PICK_NDC_RADIUS_MAX);
   }
 
   /**
