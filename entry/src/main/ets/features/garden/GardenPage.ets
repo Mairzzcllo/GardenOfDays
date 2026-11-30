@@ -48,8 +48,6 @@ const TAP_SUPPRESS_MS: number = 220;
 const RAYCAST_WAIT_MS: number = 700;
 const FALLBACK_TOP_VP: number = 24;
 const FALLBACK_BOTTOM_VP: number = 16;
-/** 05 主页右侧药丸宽度。 */
-const HOME_PILL_WIDTH: number = 92;
 /** 鼠标滚轮每 20vp 轴量对应 1.25× 视高变化；滚轮向前放大、向后缩小。 */
 const WHEEL_ZOOM_BASE: number = 1.25;
 const WHEEL_ZOOM_UNIT_VP: number = 20;
@@ -982,7 +980,7 @@ export struct GardenPage {
     return `生长中… ${Math.round(state.progress * 100)}%`;
   }
 
-  /** 05 主页右侧药丸：花肥/设置/图鉴/今日种花。 */
+  /** 05 主页覆盖层：左上花肥、右上设置/图鉴、上中提示、下部中间今日种花。 */
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       // 3D 未就绪/加载失败时的兜底天空；正常画面由 garden_sky 云海背景覆盖。
@@ -1050,14 +1048,15 @@ export struct GardenPage {
 
       Column() {
         Row() {
-          Column({ space: ThemeSpace.XS }) {
-            Text('3D 花园主场景')
-              .fontSize(ThemeFont.TITLE)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(ThemeColor.TEXT_PRIMARY)
-            Text('Component3D · 365 朵光之花')
-              .fontSize(ThemeFont.CAPTION)
-              .fontColor(ThemeColor.TEXT_MUTED)
+          Column({ space: ThemeSpace.SM }) {
+            AppButton({
+              label: `花肥 ${this.fertilizer}`,
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              isEnabled: !this.growBlocked && !this.dataBusy,
+              onTap: (): void => {
+              }
+            })
 
             if (this.growBlocked) {
               Text(this.growText())
@@ -1071,26 +1070,39 @@ export struct GardenPage {
                 })
                 .backgroundColor(ThemeColor.BG_ACCENT_SOFT)
                 .borderRadius(ThemeRadius.PILL)
-                .margin({ top: ThemeSpace.SM })
             }
 
             if (PROBE_ENABLED && this.showDebug && this.hudText.length > 0) {
               GardenHud({ text: this.hudText })
             }
           }
-          .layoutWeight(1)
           .alignItems(HorizontalAlign.Start)
 
-          Column({ space: ThemeSpace.LG }) {
-            AppButton({
-              label: `花肥 ${this.fertilizer}`,
-              compact: true,
-              variant: ButtonVariant.GHOST,
-              isEnabled: !this.growBlocked && !this.dataBusy,
-              onTap: (): void => {
-              }
-            })
-              .width(HOME_PILL_WIDTH)
+          Blank()
+
+          // 提示条独立居中，位于花肥与设置之间；长按打开调试面板。
+          Row() {
+            Text('轻触花朵查看当天记录')
+              .fontSize(ThemeFont.MICRO)
+              .fontColor(ThemeColor.TEXT_SECONDARY)
+          }
+          .padding({
+            left: ThemeSpace.SECTION,
+            right: ThemeSpace.SECTION,
+            top: ThemeSpace.MD,
+            bottom: ThemeSpace.MD
+          })
+          .backgroundColor(ThemeColor.BG_SURFACE)
+          .borderRadius(ThemeRadius.PILL)
+          .margin({ left: ThemeSpace.MD, right: ThemeSpace.MD, top: ThemeSpace.SM })
+          .gesture(LongPressGesture({ repeat: false })
+            .onAction((): void => {
+              this.showDebug = !this.showDebug;
+            }))
+
+          Blank()
+
+          Column({ space: ThemeSpace.SM }) {
             AppButton({
               label: '设置',
               compact: true,
@@ -1100,7 +1112,6 @@ export struct GardenPage {
                 this.onSettings();
               }
             })
-              .width(HOME_PILL_WIDTH)
             AppButton({
               label: '图鉴',
               compact: true,
@@ -1110,16 +1121,6 @@ export struct GardenPage {
                 this.onCatalog();
               }
             })
-              .width(HOME_PILL_WIDTH)
-            AppButton({
-              label: '今日种花',
-              compact: true,
-              isEnabled: !this.growBlocked && !this.dataBusy,
-              onTap: (): void => {
-                this.onPlantRequest();
-              }
-            })
-              .width(HOME_PILL_WIDTH)
           }
           .alignItems(HorizontalAlign.End)
         }
@@ -1134,22 +1135,17 @@ export struct GardenPage {
         Blank()
 
         Row() {
-          Text('轻触花朵查看当天记录')
-            .fontSize(ThemeFont.MICRO)
-            .fontColor(ThemeColor.TEXT_SECONDARY)
+          AppButton({
+            label: '今日种花',
+            compact: true,
+            isEnabled: !this.growBlocked && !this.dataBusy,
+            onTap: (): void => {
+              this.onPlantRequest();
+            }
+          })
         }
-        .padding({
-          left: ThemeSpace.SECTION,
-          right: ThemeSpace.SECTION,
-          top: ThemeSpace.MD,
-          bottom: ThemeSpace.MD
-        })
-        .backgroundColor(ThemeColor.BG_SURFACE)
-        .borderRadius(ThemeRadius.PILL)
-        .gesture(LongPressGesture({ repeat: false })
-          .onAction((): void => {
-            this.showDebug = !this.showDebug;
-          }))
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
 
         if (PROBE_ENABLED && this.showDebug) {
           Column({ space: ThemeSpace.LG }) {

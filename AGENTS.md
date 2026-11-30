@@ -28,6 +28,7 @@
 - 2026-11-29：接入九套真实花资产：`rawfile/models/flower_<species>.glb`（`daisy/tulip/cosmos/lavender/lily/camellia/forget_me_not/sakura/bellflower`）按 flowerId 进入花园；图鉴改为 9 种，已解锁卡片显示 Blender 2.5D 正交图 `rawfile/catalog/<flowerId>.png`，渲染脚本 `tools/blender/render_catalog_2p5d.py`；旧 12 种 id 经 `canonicalFlowerId`/`canonicalizeCatalog` 归一。枯萎仍用雏菊资产。证据 `docs/evidence/M6-visual/catalog-2p5d/`。
 - 2026-11-29：修复真实花生长中显示旧雏菊：`playGrow` 对 `flowerId !== flower_placeholder` 不再播固定雏菊 clip，而是用 `Scene.importScene` 把该品种 GLB 连同资产自带 120 帧 `Animation` 导入主场景；`anim.start()` 保持持续渲染，40ms 定时器按真实时间 `seek` 校正到约 4s；导入/播放失败才回退 `three/pure/growPose.ts` 整株缩放。旧占位雏菊仍走 clip。模拟器已验证薰衣草 0%→33%→70%→100%、约 4.1–4.3s、完成无换花。证据 `docs/evidence/M6-visual/grow-species-2026-11-29/`。
 - 2026-11-29：花园真实花整体放大到 1.6×（`GardenRenderStyle.FLOWER_SCALE`）：槽位 `applyPose` 与真实花 grow 节点统一缩放，保持生长起点/终点一致；证据 `flower-scale-1.6-2026-11-29.jpeg`。
+- 2026-11-30：主页覆盖层重排：删除左上「3D 花园主场景 / Component3D · 365 朵光之花」两行标题；花肥药丸移至左上，设置/图鉴竖排右对齐于右上，提示条居中于上部，今日种花居中于下部；长按提示条仍可开调试面板。顶部三处统一贴齐 16vp 边距（`AppButton` 上的 `.width()` 只生成外层盒子、内层 Button 仍按内容宽从左排，故改用居中/末尾对齐的容器而非固定宽），提示条为独立元素、内容宽胶囊，夹在左上「花肥」与右上「设置/图鉴」之间的空白里水平居中（与花肥同一行，长按仍开调试面板）。证据 `docs/evidence/M6-visual/home-layout-2026-11-30.jpeg`。
 
 ## 2. 不可违反的路线
 
