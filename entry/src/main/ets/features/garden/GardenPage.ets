@@ -2,6 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Scene } from '@kit.ArkGraphics3D';
 import { AppButton, ButtonVariant } from '../../components/AppButton';
+import { SoftChip } from '../../components/SoftChip';
 import { PROBE_ENABLED } from '../../core/BuildFlags';
 import { DataService } from '../../core/DataService';
 import { DialogManager, DialogOptions } from '../../core/DialogManager';
@@ -1053,6 +1054,7 @@ export struct GardenPage {
               label: `花肥 ${this.fertilizer}`,
               compact: true,
               variant: ButtonVariant.GHOST,
+              icon: $r('app.media.ic_drop'),
               isEnabled: !this.growBlocked && !this.dataBusy,
               onTap: (): void => {
               }
@@ -1082,18 +1084,8 @@ export struct GardenPage {
 
           // 提示条独立居中，位于花肥与设置之间；长按打开调试面板。
           Row() {
-            Text('轻触花朵查看当天记录')
-              .fontSize(ThemeFont.MICRO)
-              .fontColor(ThemeColor.TEXT_SECONDARY)
+            SoftChip({ label: '轻触花朵查看当天记录', compact: true })
           }
-          .padding({
-            left: ThemeSpace.SECTION,
-            right: ThemeSpace.SECTION,
-            top: ThemeSpace.MD,
-            bottom: ThemeSpace.MD
-          })
-          .backgroundColor(ThemeColor.BG_SURFACE)
-          .borderRadius(ThemeRadius.PILL)
           .margin({ left: ThemeSpace.MD, right: ThemeSpace.MD, top: ThemeSpace.SM })
           .gesture(LongPressGesture({ repeat: false })
             .onAction((): void => {
@@ -1107,6 +1099,7 @@ export struct GardenPage {
               label: '设置',
               compact: true,
               variant: ButtonVariant.GHOST,
+              icon: $r('app.media.ic_gear'),
               isEnabled: !this.growBlocked && !this.dataBusy,
               onTap: (): void => {
                 this.onSettings();
@@ -1116,6 +1109,7 @@ export struct GardenPage {
               label: '图鉴',
               compact: true,
               variant: ButtonVariant.GHOST,
+              icon: $r('app.media.ic_book'),
               isEnabled: !this.growBlocked && !this.dataBusy,
               onTap: (): void => {
                 this.onCatalog();
@@ -1138,6 +1132,7 @@ export struct GardenPage {
           AppButton({
             label: '今日种花',
             compact: true,
+            icon: $r('app.media.ic_sprout'),
             isEnabled: !this.growBlocked && !this.dataBusy,
             onTap: (): void => {
               this.onPlantRequest();

@@ -1,8 +1,8 @@
-import { ThemeColor, ThemeFont, ThemeSpace } from '../core/Theme';
+import { ThemeColor, ThemeFont, ThemeIcon, ThemeSpace } from '../core/Theme';
 import { AppButton, ButtonVariant } from './AppButton';
 
 /**
- * 空状态占位：标题必填，描述与操作按钮可选。
+ * 空状态占位：图标 + 标题必填，描述与操作按钮可选。
  * actionLabel 为空时不渲染按钮，避免空白按钮占位。
  */
 @Component
@@ -10,13 +10,23 @@ export struct EmptyState {
   @Prop title: string = '';
   @Prop description: string = '';
   @Prop actionLabel: string = '';
+  icon: Resource | null = $r('app.media.ic_flower');
   onAction: () => void = () => {
   };
 
   build() {
     Column({ space: ThemeSpace.MD }) {
+      if (this.icon !== null) {
+        Image(this.icon)
+          .width(ThemeIcon.XL + ThemeSpace.SECTION)
+          .height(ThemeIcon.XL + ThemeSpace.SECTION)
+          .objectFit(ImageFit.Contain)
+          .opacity(0.85)
+          .draggable(false)
+          .margin({ bottom: ThemeSpace.MD })
+      }
       Text(this.title)
-        .fontSize(ThemeFont.TITLE)
+        .fontSize(ThemeFont.HEADLINE)
         .fontColor(ThemeColor.TEXT_SECONDARY)
         .textAlign(TextAlign.Center)
         .width('100%')

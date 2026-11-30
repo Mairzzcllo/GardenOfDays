@@ -6,11 +6,11 @@
     },
     {
       "name": "god_font_display",
-      "value": "32fp"
+      "value": "30fp"
     },
     {
       "name": "god_font_title",
-      "value": "18fp"
+      "value": "20fp"
     },
     {
       "name": "god_font_headline",
@@ -71,6 +71,46 @@
     {
       "name": "god_space_page_wide",
       "value": "20vp"
+    },
+    {
+      "name": "god_radius_sm",
+      "value": "8vp"
+    },
+    {
+      "name": "god_radius_md",
+      "value": "12vp"
+    },
+    {
+      "name": "god_radius_lg",
+      "value": "16vp"
+    },
+    {
+      "name": "god_radius_card",
+      "value": "20vp"
+    },
+    {
+      "name": "god_radius_dialog",
+      "value": "24vp"
+    },
+    {
+      "name": "god_icon_sm",
+      "value": "14vp"
+    },
+    {
+      "name": "god_icon_md",
+      "value": "16vp"
+    },
+    {
+      "name": "god_icon_lg",
+      "value": "20vp"
+    },
+    {
+      "name": "god_icon_xl",
+      "value": "24vp"
+    },
+    {
+      "name": "god_icon_touch",
+      "value": "40vp"
     },
     {
       "name": "god_row_height",

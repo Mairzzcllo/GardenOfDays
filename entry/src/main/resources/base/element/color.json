@@ -1,100 +1,45 @@
 ﻿{
   "color": [
-    {
-      "name": "start_window_background",
-      "value": "#F7FAF3"
-    },
-    {
-      "name": "god_color_bg_root",
-      "value": "#F7FAF3"
-    },
-    {
-      "name": "god_color_bg_surface",
-      "value": "#FFF8E9"
-    },
-    {
-      "name": "god_color_bg_surface_alt",
-      "value": "#FFFCF2"
-    },
-    {
-      "name": "god_color_bg_raised",
-      "value": "#FFFCF4"
-    },
-    {
-      "name": "god_color_bg_control",
-      "value": "#F3ECDB"
-    },
-    {
-      "name": "god_color_bg_edge",
-      "value": "#D8EBDD"
-    },
-    {
-      "name": "god_color_bg_selected",
-      "value": "#FBE9B9"
-    },
-    {
-      "name": "god_color_border",
-      "value": "#E9DDC7"
-    },
-    {
-      "name": "god_color_border_soft",
-      "value": "#F0E6D2"
-    },
-    {
-      "name": "god_color_mask",
-      "value": "#66000000"
-    },
-    {
-      "name": "god_color_text_primary",
-      "value": "#3E5A48"
-    },
-    {
-      "name": "god_color_text_secondary",
-      "value": "#5E7866"
-    },
-    {
-      "name": "god_color_text_tertiary",
-      "value": "#6E8877"
-    },
-    {
-      "name": "god_color_text_muted",
-      "value": "#86A48F"
-    },
-    {
-      "name": "god_color_text_faint",
-      "value": "#9AAE9E"
-    },
-    {
-      "name": "god_color_text_dim",
-      "value": "#A6B8A8"
-    },
-    {
-      "name": "god_color_text_disabled",
-      "value": "#B8C8B9"
-    },
-    {
-      "name": "god_color_accent",
-      "value": "#BC8E44"
-    },
-    {
-      "name": "god_color_accent_dim",
-      "value": "#CDA35A"
-    },
-    {
-      "name": "god_color_primary",
-      "value": "#6E9B7E"
-    },
-    {
-      "name": "god_color_success",
-      "value": "#5D9E78"
-    },
-    {
-      "name": "god_color_danger",
-      "value": "#C9705E"
-    },
-    {
-      "name": "god_color_warning",
-      "value": "#C99A4E"
-    }
+    { "name": "start_window_background", "value": "#FFF9EB" },
+    { "name": "god_color_bg_root", "value": "#FFF6E7" },
+    { "name": "god_color_bg_surface", "value": "#FFF9EB" },
+    { "name": "god_color_bg_surface_alt", "value": "#FFF0D7" },
+    { "name": "god_color_bg_raised", "value": "#FFFCF2" },
+    { "name": "god_color_bg_control", "value": "#F7E7D2" },
+    { "name": "god_color_bg_edge", "value": "#E3EDD9" },
+    { "name": "god_color_bg_selected", "value": "#EDF4E4" },
+    { "name": "god_color_border", "value": "#F1D9B8" },
+    { "name": "god_color_border_soft", "value": "#F4E5CC" },
+    { "name": "god_color_mask", "value": "#5C4A3524" },
+    { "name": "god_color_text_primary", "value": "#4F6B54" },
+    { "name": "god_color_text_secondary", "value": "#6C8269" },
+    { "name": "god_color_text_tertiary", "value": "#7C927A" },
+    { "name": "god_color_text_muted", "value": "#8FA48A" },
+    { "name": "god_color_text_faint", "value": "#A4B8A0" },
+    { "name": "god_color_text_dim", "value": "#B4C4AE" },
+    { "name": "god_color_text_disabled", "value": "#C6D0BE" },
+    { "name": "god_color_text_on_primary", "value": "#3F5B46" },
+    { "name": "god_color_text_on_filled", "value": "#FFF9EB" },
+    { "name": "god_color_accent", "value": "#B4802A" },
+    { "name": "god_color_accent_dim", "value": "#C79A4A" },
+    { "name": "god_color_primary", "value": "#91B77F" },
+    { "name": "god_color_primary_deep", "value": "#71976A" },
+    { "name": "god_color_success", "value": "#6E9A64" },
+    { "name": "god_color_danger", "value": "#D98A7A" },
+    { "name": "god_color_warning", "value": "#B4802A" },
+    { "name": "god_color_mint", "value": "#91B77F" },
+    { "name": "god_color_mint_light", "value": "#B8D9B4" },
+    { "name": "god_color_mint_soft", "value": "#EAF2E4" },
+    { "name": "god_color_mint_deep", "value": "#55745A" },
+    { "name": "god_color_cream_bg", "value": "#FFF9EB" },
+    { "name": "god_color_cream_surface", "value": "#FFF0D7" },
+    { "name": "god_color_cream_card", "value": "#FFF9EB" },
+    { "name": "god_color_warm_beige", "value": "#EBCDAE" },
+    { "name": "god_color_sunshine", "value": "#FFD36E" },
+    { "name": "god_color_sunshine_light", "value": "#FFE7A3" },
+    { "name": "god_color_sunshine_deep", "value": "#F5B942" },
+    { "name": "god_color_sakura", "value": "#F3AAA3" },
+    { "name": "god_color_sakura_light", "value": "#F9D6DC" },
+    { "name": "god_color_sage", "value": "#A4BD82" }
   ]
 }

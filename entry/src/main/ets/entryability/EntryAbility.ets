@@ -2,6 +2,7 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { DataService } from '../core/DataService';
+import { ThemeColor } from '../core/Theme';
 import { SCHEMA_VERSION } from '../data/Dto';
 import { LocalRepository } from '../data/LocalRepository';
 import { openPreferencesStore, PreferencesStore } from '../data/PreferencesStore';
@@ -58,8 +59,8 @@ export default class EntryAbility extends UIAbility {
       await win.setWindowSystemBarProperties({
         statusBarColor: '#00000000',
         navigationBarColor: '#00000000',
-        statusBarContentColor: '#3E5A48',
-        navigationBarContentColor: '#3E5A48'
+        statusBarContentColor: ThemeColor.TEXT_PRIMARY,
+        navigationBarContentColor: ThemeColor.TEXT_PRIMARY
       });
       hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] immersive window ready');
     } catch (err) {
