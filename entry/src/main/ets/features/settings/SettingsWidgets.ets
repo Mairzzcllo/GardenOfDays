@@ -1,14 +1,24 @@
-// M4 设置页展示组件：色点/色板、心情映射行、偏好开关行、内联编辑面板。
-// 全部颜色经 ThemeMoodColor.colorOf 取色，字号取 ThemeFont。
+// M4 设置页展示组件：色块/花瓣色板、心情映射行、偏好开关行、内联编辑面板。
+// 全部颜色经 ThemeMoodColor.colorOf 取色，字号取 ThemeFont；材质取 ThemePaper。
 import { AppButton, ButtonVariant } from '../../components/AppButton';
-import { ThemeColor, ThemeFont, ThemeMoodColor, ThemeRadius, ThemeSpace } from '../../core/Theme';
-import { MOOD_COLOR_IDS } from '../../data/Dto';
+import { ColorPetal } from '../../components/ColorPetal';
+import {
+  ThemeColor,
+  ThemeFont,
+  ThemeMoodColor,
+  ThemePaper,
+  ThemeRadius,
+  ThemeShadow,
+  ThemeSpace
+} from '../../core/Theme';
+import { MOOD_PICKER_COLOR_IDS } from '../../data/Dto';
 import { NAME_MAX_CODE_POINTS } from './pure/settingsModel';
 
-const DOT_SIZE: number = 20;
-const INPUT_HEIGHT: number = 40;
+const DOT_SIZE: number = 18;
+const PICK_SIZE: number = 24;
+const INPUT_HEIGHT: number = 42;
 
-/** 单色圆点；选中时描边加粗，避免只靠颜色区分。 */
+/** 当前选中的色块：陶瓷底 + 内圈颜色。 */
 @Component
 export struct ColorDot {
   @Prop colorId: string = 'amber';
@@ -18,25 +28,21 @@ export struct ColorDot {
   };
 
   build() {
-    Row()
-      .width(this.dotSize)
-      .height(this.dotSize)
-      .borderRadius(this.dotSize / 2)
-      .backgroundColor(ThemeMoodColor.colorOf(this.colorId))
-      .border({
-        width: this.selected ? 2 : 1,
-        color: this.selected ? ThemeColor.TEXT_PRIMARY : ThemeColor.BORDER_SOFT
-      })
-      .accessibilityText(this.selected ? `${this.colorId}（已选）` : this.colorId)
-      .onClick(() => {
+    ColorPetal({
+      color: ThemeMoodColor.colorOf(this.colorId),
+      selected: this.selected,
+      petalSize: this.dotSize,
+      onTap: (): void => {
         this.onTap();
-      })
+      }
+    })
+      .accessibilityText(this.selected ? `${this.colorId}（已选）` : this.colorId)
   }
 }
 
 /**
- * 12 色板单选。
- * 平台坑：ForEach 键不变时不会重建条目，选中态必须进入键，否则色点描边不刷新。
+ * 色板单选（10 色，已去掉 mint / sage 两个绿色）。
+ * 平台坑：ForEach 键不变时不会重建条目，选中态必须进入键，否则色块描边不刷新。
  */
 @Component
 export struct ColorPickerRow {
@@ -45,25 +51,38 @@ export struct ColorPickerRow {
   onPick: (colorId: string) => void = () => {
   };
 
+  /** 历史数据可能仍映射到绿色：把当前色补到列表首位，避免「选中不可见」。 */
+  private pickerIds(): string[] {
+    const ids: string[] = [];
+    if (MOOD_PICKER_COLOR_IDS.indexOf(this.selectedId) < 0) {
+      ids.push(this.selectedId);
+    }
+    for (const colorId of MOOD_PICKER_COLOR_IDS) {
+      ids.push(colorId);
+    }
+    return ids;
+  }
+
   build() {
     Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
-      ForEach(MOOD_COLOR_IDS, (colorId: string) => {
-        ColorDot({
-          colorId: colorId,
+      ForEach(this.pickerIds(), (colorId: string) => {
+        ColorPetal({
+          color: ThemeMoodColor.colorOf(colorId),
           selected: colorId === this.selectedId,
-          dotSize: this.dotSize,
+          petalSize: this.dotSize,
           onTap: (): void => {
             this.onPick(colorId);
           }
         })
           .margin({ right: ThemeSpace.SM, bottom: ThemeSpace.SM })
+          .accessibilityText(colorId === this.selectedId ? `${colorId}（已选）` : colorId)
       }, (colorId: string) => `${colorId}:${colorId === this.selectedId}`)
     }
     .width('100%')
   }
 }
 
-/** 心情映射行：心情名 + 当前色点 + 12 色单选。 */
+/** 心情映射行：心情名 + 当前色块 + 12 色单选（手账行样式，无独立卡片）。 */
 @Component
 export struct MoodMappingRow {
   @Prop moodName: string = '';
@@ -75,16 +94,19 @@ export struct MoodMappingRow {
     Column({ space: ThemeSpace.SM }) {
       Row({ space: ThemeSpace.LG }) {
         Row()
-          .width(DOT_SIZE)
-          .height(DOT_SIZE)
-          .borderRadius(DOT_SIZE / 2)
+          .width(PICK_SIZE)
+          .height(PICK_SIZE)
+          .borderRadius(ThemeRadius.PILL)
           .backgroundColor(ThemeMoodColor.colorOf(this.colorId))
+          .border({ width: 2, color: ThemePaper.BODY })
+          .shadow(ThemeShadow.NONE)
         Text(this.moodName)
           .fontSize(ThemeFont.LABEL)
           .fontColor(ThemeColor.TEXT_SECONDARY)
           .layoutWeight(1)
       }
       .width('100%')
+      .alignItems(VerticalAlign.Center)
 
       ColorPickerRow({
         selectedId: this.colorId,
@@ -143,7 +165,8 @@ export struct PreferenceRow {
       Toggle({ type: ToggleType.Switch, isOn: this.switchOn })
         .width(44)
         .height(24)
-        .selectedColor(ThemeColor.PRIMARY)
+        .selectedColor(ThemeColor.MINT)
+        .switchPointColor(ThemeColor.CREAM_CARD)
         .enabled(this.isEnabled)
         .accessibilityText(this.label)
         .onChange((isOn: boolean) => {
@@ -198,6 +221,7 @@ export struct ItemEditor {
 
   @State name: string = '';
   @State colorId: string = 'amber';
+  @State nameFocused: boolean = false;
 
   aboutToAppear(): void {
     this.name = this.seedName;
@@ -222,14 +246,23 @@ export struct ItemEditor {
         .height(INPUT_HEIGHT)
         .fontSize(ThemeFont.BODY)
         .fontColor(ThemeColor.TEXT_PRIMARY)
-        .caretColor(ThemeColor.ACCENT)
+        .caretColor(ThemeColor.PRIMARY_DEEP)
         .placeholderColor(ThemeColor.TEXT_DIM)
         .placeholderFont({ size: ThemeFont.LABEL })
-        .backgroundColor(ThemeColor.BG_SURFACE_ALT)
-        .borderRadius(ThemeRadius.SM)
-        .border({ width: 1, color: ThemeColor.BORDER_SOFT })
+        .backgroundColor(ThemeColor.CREAM_SURFACE)
+        .borderRadius(ThemeRadius.INPUT)
+        .border({
+          width: this.nameFocused ? 1.5 : 1,
+          color: this.nameFocused ? ThemeColor.MINT : ThemePaper.OUTLINE
+        })
         .padding({ left: ThemeSpace.XL, right: ThemeSpace.XL })
         .accessibilityText('名称输入')
+        .onFocus(() => {
+          this.nameFocused = true;
+        })
+        .onBlur(() => {
+          this.nameFocused = false;
+        })
         .onChange((value: string) => {
           this.name = value;
         })
@@ -279,8 +312,9 @@ export struct ItemEditor {
     .width('100%')
     .alignItems(HorizontalAlign.Start)
     .padding(ThemeSpace.XXL)
-    .backgroundColor(ThemeColor.BG_RAISED)
-    .borderRadius(ThemeRadius.MD)
+    .backgroundColor(ThemePaper.BODY)
+    .borderRadius(ThemeRadius.LG)
     .border({ width: 1, color: ThemeColor.BORDER_ACCENT })
+    .shadow(ThemeShadow.PAPER)
   }
 }

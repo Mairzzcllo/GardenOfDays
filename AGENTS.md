@@ -6,11 +6,12 @@
 2. `docs/开发路线拆解.md`：执行顺序、门禁与验证。
 3. `docs/M3-花园与生长接口.md`：M3 花园契约（Garden3DM3/布局/视觉目录/视图模型/生长动画/预算收口）。
 4. `docs/M1-工程骨架接口.md`：M1 接口契约（Theme/Route/DTO/Repository/Garden3D）。
-5. `docs/M2-领域规则接口.md`：M2 领域规则契约（日期/每日唯一/阶段/连续/补救/解锁/心情/日终）。
-6. `docs/渲染与美术管线.md`：Blender → glTF 管线。
-7. `docs/M0-构建与验证Runbook.md`：人工构建/验证步骤。
-8. `docs/ADR-001-放弃Cocos改为原生HarmonyOS渲染.md`：架构决策记录。
-9. 本文件：Agent 协作规则与红线。
+5. `docs/design/Mint-Sunshine-设计系统.md`：Mint Sunshine 设计系统（色彩/字体/圆角/阴影/图标/组件/动效/验收清单）。
+6. `docs/M2-领域规则接口.md`：M2 领域规则契约（日期/每日唯一/阶段/连续/补救/解锁/心情/日终）。
+7. `docs/渲染与美术管线.md`：Blender → glTF 管线。
+8. `docs/M0-构建与验证Runbook.md`：人工构建/验证步骤。
+9. `docs/ADR-001-放弃Cocos改为原生HarmonyOS渲染.md`：架构决策记录。
+10. 本文件：Agent 协作规则与红线。
 
 发生冲突时以 `docs/技术路线与约束.md` 为准。改架构、范围或验收标准，先改文档，再改代码。
 
@@ -29,6 +30,9 @@
 - 2026-11-29：修复真实花生长中显示旧雏菊：`playGrow` 对 `flowerId !== flower_placeholder` 不再播固定雏菊 clip，而是用 `Scene.importScene` 把该品种 GLB 连同资产自带 120 帧 `Animation` 导入主场景；`anim.start()` 保持持续渲染，40ms 定时器按真实时间 `seek` 校正到约 4s；导入/播放失败才回退 `three/pure/growPose.ts` 整株缩放。旧占位雏菊仍走 clip。模拟器已验证薰衣草 0%→33%→70%→100%、约 4.1–4.3s、完成无换花。证据 `docs/evidence/M6-visual/grow-species-2026-11-29/`。
 - 2026-11-29：花园真实花整体放大到 1.6×（`GardenRenderStyle.FLOWER_SCALE`）：槽位 `applyPose` 与真实花 grow 节点统一缩放，保持生长起点/终点一致；证据 `flower-scale-1.6-2026-11-29.jpeg`。
 - 2026-11-30：主页覆盖层重排：删除左上「3D 花园主场景 / Component3D · 365 朵光之花」两行标题；花肥药丸移至左上，设置/图鉴竖排右对齐于右上，提示条居中于上部，今日种花居中于下部；长按提示条仍可开调试面板。顶部三处统一贴齐 16vp 边距（`AppButton` 上的 `.width()` 只生成外层盒子、内层 Button 仍按内容宽从左排，故改用居中/末尾对齐的容器而非固定宽），提示条为独立元素、内容宽胶囊，夹在左上「花肥」与右上「设置/图鉴」之间的空白里水平居中（与花肥同一行，长按仍开调试面板）。证据 `docs/evidence/M6-visual/home-layout-2026-11-30.jpeg`。
+- 2026-11-30：Soft 3D Botanical 重构设置/图鉴/种花三页：色板切到规范植物质感（Mint `#91B77F`、Deep Botanical `#55745A`、Cream `#FFF9EB`、Cream Border `#F1D9B8`、Warm Beige `#EBCDAE`、Sakura `#F3AAA3`、Sage `#A4BD82`），新增 `ThemePaper`（卡片/选项/分隔线材质）与 `ThemeShadow.PAPER`；新增 `SoftCard`（奶油纸卡片：底部边缘 + 暖描边 + 顶部内高光 + 可选标题图标/装饰）、`OptionChip`（种植牌：选中阳光金描边 + `ic_check`）、`ColorPetal`（陶瓷色块：奶油外圈 + 内高光 + 选中深绿描边）；设置页七块全部改为 `SoftCard`（种植模式 2×2 种植牌、习惯/任务/心情/花肥/偏好/清除），列表行去卡片化改手账分隔线、行内操作按钮改圆形奶油小章，心情映射换花瓣色块；图鉴卡片改奶油纸 + 解锁阳光金描边；种花页勾选行/心情牌/已种花卡片统一纸材质。证据 `docs/evidence/M6-visual/soft3d-botanical-2026-11-30/`。
+- 2026-11-30：按钮七层质感：`ThemeButtonSkin` 定义 CREAM/MINT/GOLD/CORAL/DISABLED 五套皮肤（body/depth/outline/inner/text），`AppButton` 重写为「环境投影 → 底部厚度 → 外描边 → 主体 → 内描边 → 顶部高光 → 内容」七层嵌套 Row（宽度由内容撑开，不再依赖固定宽度），按压改为 `scale 0.972 + translateY 1`（`TAP_MS` 缓动）；新增 `SoftChip` 让主页提示条与按钮同族；禁用态保留厚度与描边并退成暖米色。证据 `docs/evidence/M6-visual/mint-sunshine-2026-11-30/`（home/settings/plant/catalog）。
+- 2026-11-30：Mint Sunshine 设计系统落地：新增 `docs/design/Mint-Sunshine-设计系统.md`；`Theme.ets` 对齐规范色板（Mint `#91D5B1`/`#399B70`、Cream `#FFFDF5`/`#FFF6E5`/`#FFFEFA`、Sunshine `#FFD36E`、Sakura `#F3B8C4`），新增 `ThemeShadow`（SOFT/CARD/POP/NONE）、`ThemeRadius.INPUT/CARD/DIALOG`、`ThemeIcon`、`ThemeColor.TEXT_ON_FILLED`；主按钮改为薄荷底 + 深绿字 `#23543F`（规范白字在 `#91D5B1` 上仅 1.6:1，不可读）；新增原创双色 SVG 图标系统 15 枚（`rawfile` 同级 `base/media/ic_*.svg`）与 `AppIcon`；`AppButton` 支持图标/阳光金变体/禁用态暖米底/系统按压反馈；`Card` 改奶油卡 20 圆角 + 细描边 + 柔和投影；新增 `NavBackButton` 统一子页返回；备注输入聚焦换薄荷描边；证据 `docs/evidence/M6-visual/mint-sunshine-2026-11-30/`（含 `icons.html` 图标总览）。
 
 ## 2. 不可违反的路线
 

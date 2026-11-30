@@ -1,4 +1,4 @@
-import { ThemeColor, ThemeFont, ThemeMoodColor, ThemeRadius, ThemeSpace } from '../../core/Theme';
+import { ThemeColor, ThemeFont, ThemeMoodColor, ThemePaper, ThemeRadius, ThemeShadow, ThemeSpace } from '../../core/Theme';
 import { CatalogCardModel } from './pure/catalogModel';
 
 /** 固定卡片高度，供 GridItem 预估行高；内容在卡片内垂直居中。 */
@@ -154,15 +154,6 @@ export struct CatalogCard {
           .fontSize(ThemeFont.BODY)
           .fontColor(ThemeColor.TEXT_MUTED)
           .maxLines(1)
-        if (this.card.showHint) {
-          Text(this.card.hint)
-            .fontSize(ThemeFont.MICRO)
-            .fontColor(ThemeColor.TEXT_MUTED)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .width('100%')
-            .textAlign(TextAlign.Center)
-        }
       }
     }
     .width('100%')
@@ -170,12 +161,20 @@ export struct CatalogCard {
     .padding(ThemeSpace.XXL)
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
-    .backgroundColor(this.card.unlocked ? ThemeColor.BG_SURFACE : ThemeColor.BG_SURFACE_ALT)
-    .borderRadius(ThemeRadius.LG)
+    .backgroundColor(this.card.unlocked ? '#FFFCF1' : ThemePaper.BODY)
+    .borderRadius(ThemeRadius.CARD)
     .border({
-      width: 1,
-      color: this.card.unlocked ? ThemeColor.BORDER_ACCENT : ThemeColor.BORDER
+      width: this.card.unlocked ? 1.5 : 1,
+      color: this.card.unlocked ? ThemeColor.SUNSHINE : ThemePaper.OUTLINE
     })
+    .linearGradient({
+      angle: 180,
+      colors: [
+        [ThemePaper.HIGHLIGHT, 0.0],
+        ['#00FFFFFF', 0.28]
+      ]
+    })
+    .shadow(ThemeShadow.PAPER)
     .onClick(() => {
       this.onCardTap(this.card);
     })

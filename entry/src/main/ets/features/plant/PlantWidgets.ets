@@ -1,5 +1,13 @@
 // M4 种花页展示组件：文案映射、阶段标记、可勾选行、心情胶囊、今日已种花卡片。
-import { ThemeColor, ThemeFont, ThemeMoodColor, ThemeRadius, ThemeSpace } from '../../core/Theme';
+import {
+  ThemeColor,
+  ThemeFont,
+  ThemeMoodColor,
+  ThemePaper,
+  ThemeRadius,
+  ThemeShadow,
+  ThemeSpace
+} from '../../core/Theme';
 import { DayMode, DayStatus, STAGE_BLOOM } from '../../data/Dto';
 
 /** 模式中文名（与 DayRecord.mode 一一对应）。 */
@@ -177,12 +185,13 @@ export struct PlantCheckRow {
     .width('100%')
     .height(54)
     .padding({ left: ThemeSpace.SECTION, right: ThemeSpace.SECTION })
-    .backgroundColor(ThemeColor.BG_SURFACE)
+    .backgroundColor(this.selected ? ThemePaper.OPTION_BODY_ON : ThemePaper.BODY)
     .border({
       width: this.selected ? 1.5 : 1,
-      color: this.selected ? ThemeColor.BORDER_ACCENT : ThemeColor.BORDER_SOFT
+      color: this.selected ? ThemeColor.SUNSHINE : ThemePaper.OUTLINE
     })
     .borderRadius(ThemeRadius.LG)
+    .shadow(ThemeShadow.PAPER)
     .onClick(() => {
       if (!this.locked) {
         this.onToggle();
@@ -215,12 +224,13 @@ export struct PlantMoodRow {
     .width('100%')
     .height(50)
     .justifyContent(FlexAlign.Center)
-    .backgroundColor(this.selected ? ThemeColor.BG_SELECTED : ThemeColor.BG_SURFACE)
+    .backgroundColor(this.selected ? ThemePaper.OPTION_BODY_ON : ThemePaper.BODY)
     .border({
       width: this.selected ? 1.5 : 1,
-      color: this.selected ? ThemeColor.BORDER_ACCENT : ThemeColor.BORDER_SOFT
+      color: this.selected ? ThemeColor.SUNSHINE : ThemePaper.OUTLINE
     })
     .borderRadius(ThemeRadius.LG)
+    .shadow(ThemeShadow.PAPER)
     .onClick(() => {
       this.onSelect();
     })
@@ -284,8 +294,16 @@ export struct PlantExistingCard {
     .width('100%')
     .alignItems(HorizontalAlign.Start)
     .padding(ThemeSpace.SECTION)
-    .backgroundColor(ThemeColor.BG_SURFACE)
-    .borderRadius(ThemeRadius.LG)
-    .border({ width: 1, color: ThemeColor.BORDER_SOFT })
+    .backgroundColor(ThemePaper.BODY)
+    .borderRadius(ThemeRadius.CARD)
+    .border({ width: 1, color: ThemePaper.OUTLINE })
+    .linearGradient({
+      angle: 180,
+      colors: [
+        [ThemePaper.HIGHLIGHT, 0.0],
+        ['#00FFFFFF', 0.28]
+      ]
+    })
+    .shadow(ThemeShadow.PAPER)
   }
 }

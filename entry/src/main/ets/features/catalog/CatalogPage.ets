@@ -1,10 +1,11 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { EmptyState } from '../../components/EmptyState';
+import { NavBackButton } from '../../components/NavBackButton';
 import { DataService } from '../../core/DataService';
 import { DialogManager } from '../../core/DialogManager';
 import { NavigationController } from '../../core/NavigationController';
 import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
-import { ThemeColor, ThemeFont, ThemeLayout, ThemeSpace } from '../../core/Theme';
+import { ThemeColor, ThemeFont, ThemeLayout, ThemePaper, ThemeSpace } from '../../core/Theme';
 import { CatalogEntry } from '../../data/Dto';
 import { IDataRepository } from '../../data/RepositoryPort';
 import { CatalogCard, CATALOG_CARD_HEIGHT } from './CatalogCard';
@@ -161,31 +162,32 @@ export struct CatalogPage {
     NavDestination() {
       Column() {
         Row({ space: ThemeSpace.MD }) {
-          Button('‹')
-            .width(36)
-            .height(36)
-            .padding(0)
-            .fontSize(22)
-            .fontColor(ThemeColor.TEXT_PRIMARY)
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(18)
-            .border({ width: 1, color: ThemeColor.BORDER_SOFT })
-            .accessibilityText('返回')
-            .onClick(() => {
+          NavBackButton({
+            onTap: (): void => {
               this.nav.pop();
-            })
+            }
+          })
           Text(TITLE)
             .fontSize(ThemeFont.TITLE)
             .fontWeight(FontWeight.Bold)
             .fontColor(ThemeColor.TEXT_PRIMARY)
           Blank()
-          Text(`已解锁 ${this.unlockedCount}/${this.totalCount}`)
-            .fontSize(ThemeFont.CAPTION)
-            .fontColor(ThemeColor.TEXT_MUTED)
+          Row({ space: ThemeSpace.SM }) {
+            Image($r('app.media.ic_flower'))
+              .width(16)
+              .height(16)
+              .objectFit(ImageFit.Contain)
+              .draggable(false)
+            Text(`已解锁 ${this.unlockedCount}/${this.totalCount}`)
+              .fontSize(ThemeFont.CAPTION)
+              .fontColor(ThemeColor.TEXT_MUTED)
+          }
+          .alignItems(VerticalAlign.Center)
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
         .padding({ top: ThemeSpace.LG, bottom: ThemeSpace.XXL })
+        .zIndex(2)
 
         if (this.isEmpty) {
           Column() {
@@ -219,6 +221,7 @@ export struct CatalogPage {
           .cachedCount(ThemeLayout.LIST_CACHE_COUNT)
           .scrollBar(BarState.Auto)
           .edgeEffect(EdgeEffect.Spring)
+          .clip(true)
         }
       }
       .width('100%')

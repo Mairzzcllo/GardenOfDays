@@ -4,12 +4,20 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AppBackground } from '../../components/AppBackground';
 import { AppButton } from '../../components/AppButton';
 import { EmptyState } from '../../components/EmptyState';
+import { NavBackButton } from '../../components/NavBackButton';
 import { DataService } from '../../core/DataService';
 import { DialogManager, DialogOptions } from '../../core/DialogManager';
 import { NavigationController } from '../../core/NavigationController';
 import { RouteName } from '../../core/RouteTable';
 import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
-import { ThemeColor, ThemeDuration, ThemeFont, ThemeRadius, ThemeSpace } from '../../core/Theme';
+import {
+  ThemeColor,
+  ThemeDuration,
+  ThemeFont,
+  ThemePaper,
+  ThemeRadius,
+  ThemeSpace
+} from '../../core/Theme';
 import {
   CatalogEntry,
   DailyTask,
@@ -57,7 +65,6 @@ const TAG: string = 'GOD';
 const DIALOG_TOKEN: string = 'plant';
 
 const TEXT_TITLE: string = '今日种花';
-const TEXT_BACK: string = '返回';
 const TEXT_PLANT: string = '种下今日的花';
 const TEXT_UPDATE: string = '更新进度';
 const TEXT_SAVE_NOTE: string = '保存';
@@ -120,6 +127,8 @@ export struct PlantPage {
   @State fertilizer: number = 0;
   @State streakDays: number = 0;
   @State busy: boolean = false;
+  /** 备注输入聚焦态：聚焦时描边换薄荷绿。 */
+  @State noteFocused: boolean = false;
   @State hint: string = '';
   @State insets: SafeAreaInsets = new SafeAreaInsets();
 
@@ -673,19 +682,11 @@ export struct PlantPage {
 
   @Builder
   backButton() {
-    Button('‹')
-      .width(36)
-      .height(36)
-      .padding(0)
-      .fontSize(22)
-      .fontColor(ThemeColor.TEXT_PRIMARY)
-      .backgroundColor(ThemeColor.BG_SURFACE)
-      .borderRadius(18)
-      .border({ width: 1, color: ThemeColor.BORDER_SOFT })
-      .accessibilityText(TEXT_BACK)
-      .onClick(() => {
+    NavBackButton({
+      onTap: (): void => {
         this.goBack();
-      })
+      }
+    })
   }
 
   @Builder
@@ -720,6 +721,7 @@ export struct PlantPage {
         .width('100%')
         .alignItems(VerticalAlign.Center)
         .padding({ left: ThemeSpace.PAGE, right: ThemeSpace.PAGE, top: ThemeSpace.LG })
+        .zIndex(2)
 
         Text(this.headerSubtitle())
           .fontSize(ThemeFont.CAPTION)
@@ -869,12 +871,21 @@ export struct PlantPage {
                   .height(120)
                   .fontSize(ThemeFont.BODY)
                   .fontColor(ThemeColor.TEXT_PRIMARY)
-                  .caretColor(ThemeColor.ACCENT)
+                  .caretColor(ThemeColor.PRIMARY_DEEP)
                   .placeholderColor(ThemeColor.TEXT_DIM)
-                  .backgroundColor(ThemeColor.BG_SURFACE)
-                  .borderRadius(ThemeRadius.LG)
-                  .border({ width: 1, color: ThemeColor.BORDER_SOFT })
+                  .backgroundColor(ThemeColor.CREAM_CARD)
+                  .borderRadius(ThemeRadius.INPUT)
+                  .border({
+                    width: this.noteFocused ? 1.5 : 1,
+                    color: this.noteFocused ? ThemeColor.MINT : ThemeColor.BORDER_SOFT
+                  })
                   .padding(ThemeSpace.SECTION)
+                  .onFocus(() => {
+                    this.noteFocused = true;
+                  })
+                  .onBlur(() => {
+                    this.noteFocused = false;
+                  })
                   .onChange((value: string): void => {
                     this.note = value;
                   })
@@ -970,15 +981,25 @@ export struct PlantPage {
               Row({ space: ThemeSpace.LG }) {
                 TextInput({ text: this.note, placeholder: NOTE_PLACEHOLDER })
                   .maxLength(NOTE_MAX_LENGTH)
-                  .height(42)
+                  .height(44)
                   .layoutWeight(1)
                   .fontSize(ThemeFont.BODY)
                   .fontColor(ThemeColor.TEXT_PRIMARY)
-                  .caretColor(ThemeColor.ACCENT)
+                  .caretColor(ThemeColor.PRIMARY_DEEP)
                   .placeholderColor(ThemeColor.TEXT_DIM)
-                  .backgroundColor(ThemeColor.BG_CONTROL)
-                  .borderRadius(ThemeRadius.MD)
-                  .padding({ left: ThemeSpace.XL, right: ThemeSpace.XL })
+                  .backgroundColor(ThemeColor.CREAM_CARD)
+                  .borderRadius(ThemeRadius.INPUT)
+                  .border({
+                    width: this.noteFocused ? 1.5 : 1,
+                    color: this.noteFocused ? ThemeColor.MINT : ThemeColor.BORDER_SOFT
+                  })
+                  .padding({ left: ThemeSpace.SECTION, right: ThemeSpace.SECTION })
+                  .onFocus(() => {
+                    this.noteFocused = true;
+                  })
+                  .onBlur(() => {
+                    this.noteFocused = false;
+                  })
                   .onChange((value: string): void => {
                     this.note = value;
                   })
@@ -1030,6 +1051,7 @@ export struct PlantPage {
         .width('100%')
         .scrollBar(BarState.Off)
         .edgeEffect(EdgeEffect.Spring)
+        .clip(true)
       }
       .width('100%')
       .height('100%')

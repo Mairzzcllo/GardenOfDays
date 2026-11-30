@@ -147,10 +147,20 @@ export const DEFAULT_MOOD_PALETTE: MoodOption[] = [
   { id: MOOD_TIRED, name: '疲惫', colorId: 'violet' }
 ];
 
-/** 12 色板键；具体色值由视觉层映射。 */
+/** 12 色板键；具体色值由视觉层映射。存储与校验用，UI 取色排除重复的绿色。 */
 export const MOOD_COLOR_IDS: string[] = [
   'amber', 'aqua', 'blue', 'coral', 'violet', 'mint',
   'peach', 'lilac', 'sky', 'rose', 'sand', 'sage'
+];
+
+/**
+ * 取色器色板：去掉 mint / sage 两个绿色。
+ * 心情页与设置页整体已是绿色调，再出现绿色色块会与界面混淆、且更难分辨。
+ * 历史数据里已选绿色的心情仍按原色渲染，取色时会把该色临时补进列表。
+ */
+export const MOOD_PICKER_COLOR_IDS: string[] = [
+  'amber', 'aqua', 'blue', 'coral', 'violet',
+  'peach', 'lilac', 'sky', 'rose', 'sand'
 ];
 
 export function createDefaultSettings(): Settings {

@@ -1,6 +1,14 @@
 // M4 设置页列表：习惯/任务行、花肥流水行与各自的 IDataSource。
 // 行组件 @Reusable：aboutToReuse 必须完整重置 item，避免上一行内容串行。
-import { ThemeColor, ThemeFont, ThemeLayout, ThemeMoodColor, ThemeRadius, ThemeSpace } from '../../core/Theme';
+import {
+  ThemeColor,
+  ThemeFont,
+  ThemeLayout,
+  ThemeMoodColor,
+  ThemePaper,
+  ThemeRadius,
+  ThemeSpace
+} from '../../core/Theme';
 import { DailyTask, Habit, LEDGER_MAX_ENTRIES, Wallet } from '../../data/Dto';
 import { ledgerRows, WalletLedgerRow } from './pure/settingsModel';
 
@@ -174,8 +182,9 @@ export struct SettingsActionButton {
       .padding(0)
       .fontSize(ThemeFont.MICRO)
       .fontColor(this.isEnabled ? ThemeColor.TEXT_SECONDARY : ThemeColor.TEXT_DISABLED)
-      .backgroundColor(ThemeColor.BG_CONTROL)
-      .borderRadius(ThemeRadius.SM)
+      .backgroundColor(ThemePaper.BODY)
+      .borderRadius(ThemeRadius.PILL)
+      .border({ width: 1, color: ThemePaper.OUTLINE })
       .enabled(this.isEnabled)
       .accessibilityText(this.accLabel)
       .onClick(() => {
@@ -225,6 +234,7 @@ export struct SettingsItemRowView {
         .height(DOT_SIZE)
         .borderRadius(DOT_SIZE / 2)
         .backgroundColor(ThemeMoodColor.colorOf(this.item.colorId))
+        .border({ width: 1.5, color: ThemePaper.BODY })
 
       Text(this.item.name)
         .fontSize(ThemeFont.LABEL)
@@ -267,7 +277,7 @@ export struct SettingsItemRowView {
     .width('100%')
     .height('100%')
     .padding({ left: ThemeSpace.MD, right: ThemeSpace.MD })
-    .backgroundColor(ThemeColor.BG_SURFACE_ALT)
+    .backgroundColor(Color.Transparent)
   }
 }
 
@@ -322,7 +332,7 @@ export struct SettingsItemList {
         .height(this.rowsCount * ITEM_ROW_HEIGHT)
         .cachedCount(CACHE_COUNT)
         .scrollBar(BarState.Off)
-        .divider({ strokeWidth: 1, color: ThemeColor.BG_SURFACE })
+        .divider({ strokeWidth: 1, color: ThemePaper.DIVIDER })
         .nestedScroll({
           scrollForward: NestedScrollMode.SELF_FIRST,
           scrollBackward: NestedScrollMode.SELF_FIRST
@@ -365,7 +375,7 @@ export struct LedgerRowView {
     .width('100%')
     .height('100%')
     .padding({ left: ThemeSpace.MD, right: ThemeSpace.MD })
-    .backgroundColor(ThemeColor.BG_SURFACE_ALT)
+    .backgroundColor(Color.Transparent)
   }
 }
 
@@ -401,7 +411,7 @@ export struct LedgerList {
         .height(this.listHeight())
         .cachedCount(CACHE_COUNT)
         .scrollBar(BarState.Auto)
-        .divider({ strokeWidth: 1, color: ThemeColor.BG_SURFACE })
+        .divider({ strokeWidth: 1, color: ThemePaper.DIVIDER })
         .nestedScroll({
           scrollForward: NestedScrollMode.SELF_FIRST,
           scrollBackward: NestedScrollMode.SELF_FIRST

@@ -3,6 +3,9 @@
 // saveSettings 成功后才替换 @State，失败保留旧状态并提示。
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AppButton, ButtonVariant } from '../../components/AppButton';
+import { NavBackButton } from '../../components/NavBackButton';
+import { OptionChip } from '../../components/OptionChip';
+import { SoftCard } from '../../components/SoftCard';
 import { DataService } from '../../core/DataService';
 import { DialogManager, DialogOptions } from '../../core/DialogManager';
 import { NavigationController } from '../../core/NavigationController';
@@ -11,6 +14,7 @@ import {
   ThemeColor,
   ThemeDuration,
   ThemeFont,
+  ThemePaper,
   ThemeRadius,
   ThemeSpace
 } from '../../core/Theme';
@@ -65,7 +69,6 @@ const TAG: string = 'GOD';
 const DIALOG_TOKEN: string = 'settings';
 const SHELL_RESET_KEY: string = 'god_shell_reset';
 
-const TEXT_BACK: string = '返回';
 const TEXT_TITLE: string = '设置';
 const TEXT_SAVE_FAILED: string = '保存失败，请重试';
 const TEXT_CLEAR_FAILED: string = '清除失败，请重试';
@@ -644,43 +647,58 @@ export struct SettingsPage {
 
   // ---------------------------------------------------------------- 布局
 
+  /** 模式 → 种植牌图标。 */
+  private modeIcon(mode: string): Resource {
+    if (mode === 'habit') {
+      return $r('app.media.ic_list');
+    }
+    if (mode === 'task') {
+      return $r('app.media.ic_check');
+    }
+    if (mode === 'mood') {
+      return $r('app.media.ic_mood');
+    }
+    return $r('app.media.ic_calendar');
+  }
+
   build() {
     NavDestination() {
       Column() {
         Row({ space: ThemeSpace.MD }) {
-          Button('‹')
-            .width(36)
-            .height(36)
-            .padding(0)
-            .fontSize(22)
-            .fontColor(ThemeColor.TEXT_PRIMARY)
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(18)
-            .border({ width: 1, color: ThemeColor.BORDER_SOFT })
-            .accessibilityText(TEXT_BACK)
-            .onClick(() => {
+          NavBackButton({
+            onTap: (): void => {
               this.goBack();
-            })
+            }
+          })
           Text(TEXT_TITLE)
             .fontSize(ThemeFont.TITLE)
             .fontWeight(FontWeight.Bold)
             .fontColor(ThemeColor.TEXT_PRIMARY)
             .layoutWeight(1)
-          Text(`花肥 ${this.wallet.fertilizer}`)
-            .fontSize(ThemeFont.MICRO)
-            .fontColor(ThemeColor.TEXT_SECONDARY)
-            .padding({
-              left: ThemeSpace.XL,
-              right: ThemeSpace.XL,
-              top: ThemeSpace.SM,
-              bottom: ThemeSpace.SM
-            })
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(ThemeRadius.PILL)
+          Row({ space: ThemeSpace.MD }) {
+            Image($r('app.media.ic_drop'))
+              .width(14)
+              .height(14)
+              .objectFit(ImageFit.Contain)
+              .draggable(false)
+            Text(`花肥 ${this.wallet.fertilizer}`)
+              .fontSize(ThemeFont.MICRO)
+              .fontColor(ThemeColor.TEXT_SECONDARY)
+          }
+          .alignItems(VerticalAlign.Center)
+          .padding({
+            left: ThemeSpace.XL,
+            right: ThemeSpace.XL,
+            top: ThemeSpace.SM,
+            bottom: ThemeSpace.SM
+          })
+          .backgroundColor(ThemeColor.BG_SURFACE)
+          .borderRadius(ThemeRadius.PILL)
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
         .padding({ left: ThemeSpace.PAGE, right: ThemeSpace.PAGE, top: ThemeSpace.LG })
+        .zIndex(2)
 
         Scroll() {
           Column({ space: ThemeSpace.SECTION }) {
@@ -691,75 +709,47 @@ export struct SettingsPage {
                 .width('100%')
             }
 
-            // 1 · 当前模式（2×2 卡片）
-            Column({ space: ThemeSpace.MD }) {
-              Text('切换模式 · 只影响之后创建的花')
-                .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_MUTED)
-                .width('100%')
+            // 1 · 模式选择（种植牌）
+            SoftCard({
+              title: '种植模式',
+              subtitle: '切换模式 · 只影响之后创建的花',
+              icon: $r('app.media.ic_sprout')
+            }) {
               Grid() {
                 ForEach(MODE_CHOICES, (choice: ModeChoice) => {
                   GridItem() {
-                    Column({ space: ThemeSpace.XS }) {
-                      Text(choice.label)
-                        .fontSize(ThemeFont.LABEL)
-                        .fontWeight(FontWeight.Medium)
-                        .fontColor(choice.mode === this.settings.currentMode ?
-                          ThemeColor.ACCENT : ThemeColor.TEXT_PRIMARY)
-                        .maxLines(1)
-                        .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      Text(choice.hint)
-                        .fontSize(ThemeFont.TINY)
-                        .fontColor(ThemeColor.TEXT_MUTED)
-                        .maxLines(1)
-                        .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    }
-                    .width('100%')
-                    .height('100%')
-                    .justifyContent(FlexAlign.Center)
-                    .alignItems(HorizontalAlign.Start)
-                    .padding({ left: ThemeSpace.XXL, right: ThemeSpace.XXL })
-                    .backgroundColor(choice.mode === this.settings.currentMode ?
-                      ThemeColor.BG_SELECTED : ThemeColor.BG_SURFACE_ALT)
-                    .borderRadius(ThemeRadius.LG)
-                    .border({
-                      width: choice.mode === this.settings.currentMode ? 1.5 : 1,
-                      color: choice.mode === this.settings.currentMode ?
-                        ThemeColor.BORDER_ACCENT : ThemeColor.BORDER_SOFT
-                    })
-                    .accessibilityText(`${choice.label}${choice.mode === this.settings.currentMode ? '已选' : ''}`)
-                    .onClick(() => {
-                      this.selectMode(choice.mode);
+                    OptionChip({
+                      label: choice.label,
+                      hint: choice.hint,
+                      selected: choice.mode === this.settings.currentMode,
+                      icon: this.modeIcon(choice.mode),
+                      onTap: (): void => {
+                        this.selectMode(choice.mode);
+                      }
                     })
                   }
-                  .height(64)
+                  .height(72)
                 }, (choice: ModeChoice) => `${choice.mode}:${choice.mode === this.settings.currentMode}`)
               }
               .width('100%')
-              .height(64 * 2 + ThemeSpace.MD)
+              .height(72 * 2 + ThemeSpace.MD)
               .columnsTemplate('1fr 1fr')
               .columnsGap(ThemeSpace.MD)
               .rowsGap(ThemeSpace.MD)
               .scrollBar(BarState.Off)
             }
-            .width('100%')
-            .alignItems(HorizontalAlign.Start)
-            .padding(ThemeSpace.XXL)
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(ThemeRadius.LG)
-            .border({ width: 1, color: ThemeColor.BORDER_SOFT })
 
             // 2 · 习惯
-            Column({ space: ThemeSpace.SM }) {
+            SoftCard({
+              title: '习惯',
+              subtitle: `最多 ${LIST_MAX_COUNT} 项 · 名称 1–20 字 · 启用状态只影响之后创建的花`,
+              icon: $r('app.media.ic_list')
+            }) {
               Row({ space: ThemeSpace.LG }) {
-                Text('习惯')
-                  .fontSize(ThemeFont.TITLE)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(ThemeColor.TEXT_PRIMARY)
-                  .layoutWeight(1)
                 Text(`${this.habitCount}/${LIST_MAX_COUNT}`)
                   .fontSize(ThemeFont.MICRO)
                   .fontColor(ThemeColor.TEXT_FAINT)
+                Blank()
                 AppButton({
                   label: '新增习惯',
                   compact: true,
@@ -770,11 +760,7 @@ export struct SettingsPage {
                 })
               }
               .width('100%')
-
-              Text(`最多 ${LIST_MAX_COUNT} 项 · 名称 1–20 字 · 启用状态只影响之后创建的花`)
-                .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_FAINT)
-                .width('100%')
+              .alignItems(VerticalAlign.Center)
 
               SettingsItemList({
                 rowsCount: this.habitCount,
@@ -812,24 +798,18 @@ export struct SettingsPage {
                 })
               }
             }
-            .width('100%')
-            .alignItems(HorizontalAlign.Start)
-            .padding(ThemeSpace.XXL)
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(ThemeRadius.MD)
-            .border({ width: 1, color: ThemeColor.BORDER })
 
             // 3 · 任务
-            Column({ space: ThemeSpace.SM }) {
+            SoftCard({
+              title: '任务',
+              subtitle: `最多 ${LIST_MAX_COUNT} 项 · 名称 1–20 字 · 启用状态只影响之后创建的花`,
+              icon: $r('app.media.ic_check')
+            }) {
               Row({ space: ThemeSpace.LG }) {
-                Text('任务')
-                  .fontSize(ThemeFont.TITLE)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(ThemeColor.TEXT_PRIMARY)
-                  .layoutWeight(1)
                 Text(`${this.taskCount}/${LIST_MAX_COUNT}`)
                   .fontSize(ThemeFont.MICRO)
                   .fontColor(ThemeColor.TEXT_FAINT)
+                Blank()
                 AppButton({
                   label: '新增任务',
                   compact: true,
@@ -840,11 +820,7 @@ export struct SettingsPage {
                 })
               }
               .width('100%')
-
-              Text(`最多 ${LIST_MAX_COUNT} 项 · 名称 1–20 字 · 启用状态只影响之后创建的花`)
-                .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_FAINT)
-                .width('100%')
+              .alignItems(VerticalAlign.Center)
 
               SettingsItemList({
                 rowsCount: this.taskCount,
@@ -882,25 +858,19 @@ export struct SettingsPage {
                 })
               }
             }
-            .width('100%')
-            .alignItems(HorizontalAlign.Start)
-            .padding(ThemeSpace.XXL)
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(ThemeRadius.MD)
-            .border({ width: 1, color: ThemeColor.BORDER })
 
             // 4 · 心情映射
-            Column({ space: ThemeSpace.SM }) {
-              Text('心情映射')
-                .fontSize(ThemeFont.TITLE)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(ThemeColor.TEXT_PRIMARY)
-                .width('100%')
-              Text('每种心情对应固定颜色，新建心情记录时使用')
-                .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_FAINT)
-                .width('100%')
-              ForEach(this.settings.moodPalette, (option: MoodOption) => {
+            SoftCard({
+              title: '心情映射',
+              subtitle: '每种心情对应固定颜色，新建心情记录时使用',
+              icon: $r('app.media.ic_mood')
+            }) {
+              ForEach(this.settings.moodPalette, (option: MoodOption, index: number) => {
+                if (index > 0) {
+                  Divider()
+                    .strokeWidth(1)
+                    .color(ThemePaper.DIVIDER)
+                }
                 MoodMappingRow({
                   moodName: option.name,
                   colorId: option.colorId,
@@ -910,53 +880,34 @@ export struct SettingsPage {
                 })
               }, (option: MoodOption) => `${option.id}:${option.colorId}`)
             }
-            .width('100%')
-            .alignItems(HorizontalAlign.Start)
-            .padding(ThemeSpace.XXL)
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(ThemeRadius.MD)
-            .border({ width: 1, color: ThemeColor.BORDER })
 
             // 5 · 花肥
-            Column({ space: ThemeSpace.MD }) {
-              Row({ space: ThemeSpace.LG }) {
-                Text('花肥')
-                  .fontSize(ThemeFont.TITLE)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(ThemeColor.TEXT_PRIMARY)
-                  .layoutWeight(1)
+            SoftCard({
+              title: '花肥',
+              subtitle: `每日首朵绽放 +1 · 断签补救按缺口消耗 · 明细最多保留 ${LEDGER_MAX_ENTRIES} 条`,
+              icon: $r('app.media.ic_drop')
+            }) {
+              Row({ space: ThemeSpace.SM }) {
                 Text(`${this.wallet.fertilizer}`)
                   .fontSize(ThemeFont.DISPLAY)
+                  .fontWeight(FontWeight.Medium)
                   .fontColor(ThemeColor.ACCENT)
                 Text('个')
                   .fontSize(ThemeFont.LABEL)
                   .fontColor(ThemeColor.TEXT_TERTIARY)
+                Blank()
               }
               .width('100%')
               .alignItems(VerticalAlign.Bottom)
 
-              Text(`每日首朵绽放 +1 · 断签补救按缺口消耗 · 明细最多保留 ${LEDGER_MAX_ENTRIES} 条`)
-                .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_FAINT)
-                .width('100%')
-
               LedgerList({ rowsCount: this.ledgerCount, source: this.ledgerSource })
             }
-            .width('100%')
-            .alignItems(HorizontalAlign.Start)
-            .padding(ThemeSpace.XXL)
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(ThemeRadius.MD)
-            .border({ width: 1, color: ThemeColor.BORDER })
 
             // 6 · 偏好
-            Column({ space: ThemeSpace.SM }) {
-              Text('偏好')
-                .fontSize(ThemeFont.TITLE)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(ThemeColor.TEXT_PRIMARY)
-                .width('100%')
-
+            SoftCard({
+              title: '偏好',
+              icon: $r('app.media.ic_gear')
+            }) {
               PreferenceRow({
                 label: '音效',
                 hint: TEXT_SOUND_ON,
@@ -968,10 +919,9 @@ export struct SettingsPage {
                 }
               })
 
-              Row()
-                .width('100%')
-                .height(1)
-                .backgroundColor(ThemeColor.BG_SURFACE_ALT)
+              Divider()
+                .strokeWidth(1)
+                .color(ThemePaper.DIVIDER)
 
               PreferenceRow({
                 label: '省电',
@@ -984,34 +934,22 @@ export struct SettingsPage {
                 }
               })
 
-              Row()
-                .width('100%')
-                .height(1)
-                .backgroundColor(ThemeColor.BG_SURFACE_ALT)
+              Divider()
+                .strokeWidth(1)
+                .color(ThemePaper.DIVIDER)
 
               SettingsStaticRow({
                 label: '引导完成',
                 value: this.settings.onboardingDone ? '已完成' : '未完成'
               })
             }
-            .width('100%')
-            .alignItems(HorizontalAlign.Start)
-            .padding(ThemeSpace.XXL)
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(ThemeRadius.MD)
-            .border({ width: 1, color: ThemeColor.BORDER })
 
             // 7 · 数据清除
-            Column({ space: ThemeSpace.MD }) {
-              Text('数据清除')
-                .fontSize(ThemeFont.TITLE)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(ThemeColor.DANGER)
-                .width('100%')
-              Text('清除后回到首次启动状态；此操作不可撤销，需要二次确认')
-                .fontSize(ThemeFont.MICRO)
-                .fontColor(ThemeColor.TEXT_FAINT)
-                .width('100%')
+            SoftCard({
+              title: '数据清除',
+              subtitle: '清除后回到首次启动状态；此操作不可撤销，需要二次确认',
+              icon: $r('app.media.ic_close')
+            }) {
               AppButton({
                 label: TEXT_CLEAR_BUTTON,
                 variant: ButtonVariant.DANGER,
@@ -1022,12 +960,7 @@ export struct SettingsPage {
               })
                 .width('100%')
             }
-            .width('100%')
-            .alignItems(HorizontalAlign.Start)
-            .padding(ThemeSpace.XXL)
-            .backgroundColor(ThemeColor.BG_SURFACE)
-            .borderRadius(ThemeRadius.MD)
-            .border({ width: 1, color: ThemeColor.BORDER })
+
           }
           .width('100%')
           .padding({
@@ -1042,6 +975,7 @@ export struct SettingsPage {
         .width('100%')
         .scrollBar(BarState.Off)
         .edgeEffect(EdgeEffect.Spring)
+        .clip(true)
       }
       .width('100%')
       .height('100%')
