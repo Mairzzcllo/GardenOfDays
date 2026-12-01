@@ -360,6 +360,16 @@ export function setMode(settings: Settings, mode: DayMode): Settings {
   return next;
 }
 
+/**
+ * 标记引导完成状态。
+ * 重看引导时置 false，外壳重启后按此值决定是否播放引导；不动任何记录。
+ */
+export function setOnboardingDone(settings: Settings, done: boolean): Settings {
+  const next: Settings = cloneSettings(settings);
+  next.onboardingDone = done;
+  return next;
+}
+
 /** 更新心情映射色；非法颜色保持原值，未知心情抛 settings-not-found。 */
 export function setMoodColor(settings: Settings, moodId: string, colorId: string): Settings {
   const next: Settings = cloneSettings(settings);

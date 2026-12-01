@@ -1,18 +1,29 @@
-﻿import { AppBackground } from '../../components/AppBackground';
-import { AppButton, ButtonVariant } from '../../components/AppButton';
+import { AppBackground } from '../../components/AppBackground';
 import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
-import { ThemeColor, ThemeDuration, ThemeFont, ThemeMoodColor, ThemeRadius, ThemeSpace } from '../../core/Theme';
-
-const PAGE_COUNT: number = 3;
-const FALLBACK_TOP_VP: number = 28;
-const FALLBACK_BOTTOM_VP: number = 24;
-const ART_SIZE_VP: number = 200;
-const DOT_SIZE_VP: number = 7;
-const DOT_ACTIVE_WIDTH_VP: number = 18;
-const BODY_WIDTH_VP: number = 300;
+import { ThemeColor, ThemeDuration, ThemeFont, ThemeSpace } from '../../core/Theme';
 
 /**
- * M4 引导：3 页 Swiper + 圆点，视觉对齐 Penpot 原型。页码由外壳写入 index
+ * 版式对齐 Penpot 原型 02/03（390×844）：
+ * 云海背景 → 岛图/花株 → 标题 + 两行正文 → 圆点 →（末页）「进入花园」。
+ * 原型 04「引导③ · 花开视频」已删除，引导收口为「播下种子」「花园种下每一天」两页。
+ */
+const PAGE_COUNT: number = 2;
+const FALLBACK_BOTTOM_VP: number = 24;
+/** 以下偏移均相对原型 34vp 手势区，渲染时换成真实安全区。 */
+const ISLAND_ABOVE_GESTURE_VP: number = 180;
+const SEED_ABOVE_GESTURE_VP: number = 528;
+const FLOWER_ABOVE_GESTURE_VP: number = 226;
+const TEXT_ABOVE_GESTURE_VP: number = 134;
+const DOTS_ABOVE_GESTURE_VP: number = 100;
+const BUTTON_ABOVE_GESTURE_VP: number = 20;
+const DOT_VP: number = 7;
+const DOT_GAP_VP: number = 11;
+const BUTTON_WIDTH_VP: number = 166;
+const BUTTON_HEIGHT_VP: number = 46;
+const BUTTON_RADIUS_VP: number = 23;
+
+/**
+ * M4 引导：2 页 Swiper + 圆点，视觉对齐 Penpot 原型。页码由外壳写入 index
  * （系统返回键也走同一条路）。只负责展示与手势同步；完成回调由外壳标记 onboardingDone。
  */
 @Component
@@ -25,21 +36,21 @@ export struct OnboardingView {
   onDone: () => void = () => {
   };
   @State insets: SafeAreaInsets = new SafeAreaInsets();
+  @State pressed: boolean = false;
+  private readonly swiper: SwiperController = new SwiperController();
 
   aboutToAppear(): void {
     this.measureSafeArea();
+    // 重看引导时 Swiper 可能残留上次停留的页：按外壳给定的页码拉回，避免「一进来就是末页」。
+    this.swiper.changeIndex(this.index, false);
   }
 
   private async measureSafeArea(): Promise<void> {
     this.insets = await SafeArea.measure(this.getUIContext());
   }
 
-  private topPadding(): number {
-    return this.insets.top > 0 ? this.insets.top + ThemeSpace.XL : FALLBACK_TOP_VP;
-  }
-
-  private bottomPadding(): number {
-    return this.insets.bottom > 0 ? this.insets.bottom + ThemeSpace.SECTION : FALLBACK_BOTTOM_VP;
+  private bottomBase(): number {
+    return this.insets.bottom > 0 ? this.insets.bottom : FALLBACK_BOTTOM_VP;
   }
 
   /** 手势翻页同步回外壳：前一页 → onBack，后一页 → onNext。 */
@@ -54,241 +65,164 @@ export struct OnboardingView {
     this.onBack();
   }
 
-  private primaryLabel(): string {
-    if (this.index === 0) {
-      return '下一步';
-    }
-    if (this.index === 1) {
-      return '开出第一朵花';
-    }
-    return '开始';
-  }
-
-  private handlePrimary(): void {
-    if (this.index >= PAGE_COUNT - 1) {
-      this.onDone();
-      return;
-    }
-    this.onNext();
+  @Builder
+  islandArt() {
+    Image($r('app.media.god_splash_island'))
+      .width('100%')
+      .objectFit(ImageFit.Contain)
+      .interpolation(ImageInterpolation.High)
+      .margin({ bottom: this.bottomBase() + ISLAND_ABOVE_GESTURE_VP })
+      .hitTestBehavior(HitTestMode.None)
   }
 
   @Builder
-  sunArt() {
-    Stack({ alignContent: Alignment.Center }) {
-      Circle({ width: 168, height: 168 })
-        .fill(ThemeColor.SUN)
-        .opacity(0.16)
-      Circle({ width: 108, height: 108 })
-        .fill(ThemeColor.SUN)
-        .opacity(0.55)
-      Circle({ width: 76, height: 76 })
-        .fill(ThemeColor.SUN)
-      Circle({ width: 26, height: 26 })
-        .fill(ThemeColor.SUN_CORE)
-      Circle({ width: 6, height: 6 })
-        .fill(ThemeColor.SUN_CORE)
-        .opacity(0.85)
-        .translate({ x: -58, y: 48 })
-    }
-    .width(ART_SIZE_VP)
-    .height(ART_SIZE_VP)
+  seedArt() {
+    Image($r('app.media.god_onboard_seed'))
+      .width('33.3%')
+      .objectFit(ImageFit.Contain)
+      .interpolation(ImageInterpolation.High)
+      .margin({ bottom: this.bottomBase() + SEED_ABOVE_GESTURE_VP })
+      .hitTestBehavior(HitTestMode.None)
   }
 
   @Builder
-  flower(colorId: string, size: number) {
-    Stack({ alignContent: Alignment.Center }) {
-      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: 0, y: -size * 0.62 })
-      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: size * 0.6, y: -size * 0.2 })
-      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: size * 0.37, y: size * 0.5 })
-      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: -size * 0.37, y: size * 0.5 })
-      Circle({ width: size, height: size }).fill(ThemeMoodColor.colorOf(colorId)).offset({ x: -size * 0.6, y: -size * 0.2 })
-      Circle({ width: size * 0.7, height: size * 0.7 }).fill(ThemeColor.SUN)
-    }
-    .width(size * 2.8)
-    .height(size * 2.8)
+  flowerArt() {
+    Image($r('app.media.god_onboard_flower'))
+      .width('86%')
+      .objectFit(ImageFit.Contain)
+      .interpolation(ImageInterpolation.High)
+      .margin({ bottom: this.bottomBase() + FLOWER_ABOVE_GESTURE_VP })
+      .hitTestBehavior(HitTestMode.None)
   }
 
   @Builder
-  flowersArt() {
-    Column({ space: ThemeSpace.MD }) {
-      Row({ space: ThemeSpace.MD }) {
-        this.flower('amber', 11)
-        this.flower('mint', 13)
-        this.flower('blue', 12)
-        this.flower('coral', 11)
-        this.flower('violet', 13)
-      }
-      .justifyContent(FlexAlign.Center)
-      Row()
-        .width(180)
-        .height(3)
-        .backgroundColor(ThemeColor.TEXT_MUTED)
-        .opacity(0.3)
-        .borderRadius(2)
-    }
-    .width(ART_SIZE_VP)
-    .height(ART_SIZE_VP)
-    .justifyContent(FlexAlign.Center)
-  }
-
-  @Builder
-  videoArt() {
-    Stack({ alignContent: Alignment.Center }) {
-      Column()
-        .width(200)
-        .height(150)
-        .backgroundColor(ThemeColor.BG_SURFACE)
-        .borderRadius(ThemeRadius.LG)
-        .border({ width: 1.5, color: ThemeColor.BORDER_ACCENT, style: BorderStyle.Dashed })
-      Circle({ width: 60, height: 60 })
-        .fill(ThemeColor.SUN)
-        .opacity(0.85)
-      Text('▶')
-        .fontSize(22)
-        .fontColor(ThemeColor.TEXT_PRIMARY)
-    }
-    .width(ART_SIZE_VP)
-    .height(ART_SIZE_VP)
-  }
-
-  @Builder
-  pageBlock(kind: number, title: string, body: string) {
-    Column() {
+  pageBlock(kind: number, title: string, line1: string, line2: string) {
+    Stack({ alignContent: Alignment.Bottom }) {
       if (kind === 0) {
-        this.sunArt()
-      } else if (kind === 1) {
-        this.flowersArt()
+        this.islandArt()
+        this.seedArt()
       } else {
-        this.videoArt()
+        this.flowerArt()
       }
 
-      Row().height(28)
+      Column() {
+        Text(title)
+          .fontSize(ThemeFont.HERO)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(ThemeColor.ONBOARD_TITLE)
+          .lineHeight(40)
+          .textAlign(TextAlign.Center)
+          .width('100%')
 
-      Text(title)
-        .fontSize(22)
-        .fontWeight(FontWeight.Bold)
-        .fontColor(ThemeColor.TEXT_PRIMARY)
-        .textAlign(TextAlign.Center)
-        .width('100%')
+        Row().height(ThemeSpace.XS)
 
-      Row().height(ThemeSpace.XXL)
-
-      Text(body)
-        .fontSize(ThemeFont.BODY)
-        .fontColor(ThemeColor.TEXT_MUTED)
-        .textAlign(TextAlign.Center)
-        .lineHeight(22)
-        .width(BODY_WIDTH_VP)
+        Text(line1)
+          .fontSize(ThemeFont.BODY)
+          .fontColor(ThemeColor.ONBOARD_BODY)
+          .lineHeight(24)
+          .textAlign(TextAlign.Center)
+          .width('100%')
+        Text(line2)
+          .fontSize(ThemeFont.BODY)
+          .fontColor(ThemeColor.ONBOARD_BODY)
+          .lineHeight(24)
+          .textAlign(TextAlign.Center)
+          .width('100%')
+      }
+      .width('100%')
+      .padding({ left: 24, right: 24 })
+      .margin({ bottom: this.bottomBase() + TEXT_ABOVE_GESTURE_VP })
     }
     .width('100%')
     .height('100%')
-    .justifyContent(FlexAlign.Center)
-    .alignItems(HorizontalAlign.Center)
   }
 
   @Builder
-  dot(active: boolean) {
-    Row()
-      .width(active ? DOT_ACTIVE_WIDTH_VP : DOT_SIZE_VP)
-      .height(DOT_SIZE_VP)
-      .borderRadius(DOT_SIZE_VP / 2)
-      .backgroundColor(active ? ThemeColor.SUN : ThemeColor.TEXT_MUTED)
-      .opacity(active ? 1 : 0.55)
+  enterButton() {
+    Row() {
+      Text('进入花园')
+        .fontSize(15)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(ThemeColor.ONBOARD_BUTTON_TEXT)
+    }
+    .width(BUTTON_WIDTH_VP)
+    .height(BUTTON_HEIGHT_VP)
+    .justifyContent(FlexAlign.Center)
+    .alignItems(VerticalAlign.Center)
+    .borderRadius(BUTTON_RADIUS_VP)
+    .backgroundColor(ThemeColor.ONBOARD_BUTTON)
+    .margin({ bottom: this.bottomBase() + BUTTON_ABOVE_GESTURE_VP })
+    .scale({ x: this.pressed ? 0.97 : 1, y: this.pressed ? 0.97 : 1 })
+    .animation({ duration: ThemeDuration.TAP_MS, curve: Curve.EaseOut })
+    .onTouch((event: TouchEvent) => {
+      if (event.type === TouchType.Down) {
+        this.pressed = true;
+      } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
+        this.pressed = false;
+      }
+    })
+    .accessibilityText('进入花园')
+    .onClick(() => {
+      this.onDone();
+    })
   }
 
   build() {
-    Stack() {
+    Stack({ alignContent: Alignment.Bottom }) {
       AppBackground()
 
-      Column() {
-        Row({ space: ThemeSpace.LG }) {
-          Text('Garden of Days')
-            .fontSize(ThemeFont.LABEL)
-            .fontColor(ThemeColor.TEXT_MUTED)
-            .letterSpacing(2)
-          Blank()
-          Text(`${this.index + 1} / ${PAGE_COUNT}`)
-            .fontSize(ThemeFont.LABEL)
-            .fontColor(ThemeColor.TEXT_MUTED)
-        }
+      // 原型顶部的漂浮小岛与云絮装饰（与开屏同一套资产）。
+      Image($r('app.media.god_sky_islands'))
         .width('100%')
-        .padding({
-          left: ThemeSpace.PAGE_WIDE,
-          right: ThemeSpace.PAGE_WIDE,
-          top: this.topPadding(),
-          bottom: ThemeSpace.SM
-        })
+        .objectFit(ImageFit.Contain)
+        .interpolation(ImageInterpolation.High)
+        .position({ x: 0, y: 0 })
+        .hitTestBehavior(HitTestMode.None)
 
-        Swiper() {
-          this.pageBlock(0, '每天种下一朵花',
-            '完成今天的小小坚持，花园里就会多开一朵只属于今天的花。')
-          this.pageBlock(1, '花园种下每一天',
-            '每一朵花，都是你走过的一天。花园会记得你所有的坚持。')
-          this.pageBlock(2, '花开视频 · 尾帧',
-            '视频尾帧就是这帧 3D 花园场景，播完无缝衔接到主页 3D 主场景。')
-        }
-        .layoutWeight(1)
+      Image($r('app.media.god_sky_deco'))
         .width('100%')
-        .index(this.index)
-        .loop(false)
-        .indicator(false)
-        .duration(ThemeDuration.NAV_TRANSITION_MS)
-        .curve(Curve.EaseInOut)
-        .onChange((next: number): void => {
-          this.handleChange(next);
-        })
+        .objectFit(ImageFit.Contain)
+        .interpolation(ImageInterpolation.High)
+        .position({ x: 0, y: 0 })
+        .hitTestBehavior(HitTestMode.None)
 
-        if (this.index >= PAGE_COUNT - 1) {
-          AppButton({
-            label: '无缝进入 3D 花园',
-            variant: ButtonVariant.GHOST,
-            compact: true,
-            onTap: (): void => {
-              this.onDone();
-            }
-          })
-            .margin({ bottom: ThemeSpace.SECTION })
-        }
-
-        Row({ space: ThemeSpace.MD }) {
-          this.dot(this.index === 0)
-          this.dot(this.index === 1)
-          this.dot(this.index === 2)
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.SECTION })
-
-        Row({ space: ThemeSpace.LG }) {
-          if (this.index >= PAGE_COUNT - 1) {
-            AppButton({
-              label: this.primaryLabel(),
-              onTap: (): void => {
-                this.handlePrimary();
-              }
-            })
-              .width(120)
-            Blank()
-          } else {
-            Blank()
-            AppButton({
-              label: this.primaryLabel(),
-              onTap: (): void => {
-                this.handlePrimary();
-              }
-            })
-              .width(120)
-          }
-        }
-        .width('100%')
-        .padding({
-          left: ThemeSpace.PAGE_WIDE,
-          right: ThemeSpace.PAGE_WIDE,
-          bottom: this.bottomPadding()
-        })
+      Swiper(this.swiper) {
+        this.pageBlock(0, '播下种子',
+          '在花园中选择一块土地，',
+          '播下希望的种子吧~')
+        this.pageBlock(1, '花园种下每一天',
+          '每一朵花，都是你走过的一天，',
+          '花园会记得你所有的坚持。')
       }
       .width('100%')
       .height('100%')
+      .index(this.index)
+      .loop(false)
+      .indicator(false)
+      .duration(ThemeDuration.NAV_TRANSITION_MS)
+      .curve(Curve.EaseInOut)
+      .onChange((next: number): void => {
+        this.handleChange(next);
+      })
+
+      Row({ space: DOT_GAP_VP }) {
+        // 圆点直接内联：@Builder 简单类型参数在 API 26 不随状态刷新，内联才能跟着 index 变色。
+        Row()
+          .width(DOT_VP)
+          .height(DOT_VP)
+          .borderRadius(DOT_VP / 2)
+          .backgroundColor(this.index === 0 ? ThemeColor.ONBOARD_DOT_ACTIVE : ThemeColor.ONBOARD_DOT)
+        Row()
+          .width(DOT_VP)
+          .height(DOT_VP)
+          .borderRadius(DOT_VP / 2)
+          .backgroundColor(this.index === 1 ? ThemeColor.ONBOARD_DOT_ACTIVE : ThemeColor.ONBOARD_DOT)
+      }
+      .margin({ bottom: this.bottomBase() + DOTS_ABOVE_GESTURE_VP })
+
+      if (this.index >= PAGE_COUNT - 1) {
+        this.enterButton()
+      }
     }
     .width('100%')
     .height('100%')

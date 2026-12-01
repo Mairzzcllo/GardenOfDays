@@ -41,6 +41,7 @@ import {
   removeHabit,
   removeTask,
   setMode,
+  setOnboardingDone,
   SettingsError,
   setMoodColor,
   TaskPatch,
@@ -85,6 +86,9 @@ const TEXT_CLEAR_CONFIRM_TWO: string = '确认清除';
 const TEXT_CANCEL: string = '取消';
 const TEXT_SOUND_ON: string = '音效开关（音频待补）';
 const TEXT_POWER_HINT: string = '省电模式（下次进入花园生效）';
+const TEXT_REPLAY_ONBOARDING: string = '重看引导';
+const TEXT_ONBOARDING_HINT: string = '重新播放 2 页引导，不改动已有记录';
+const TEXT_REPLAY_STARTED: string = '正在重看引导';
 
 /** 四模式选项：文案与说明集中定义，避免页面出现散落字符串。 */
 class ModeChoice {
@@ -148,6 +152,8 @@ export struct SettingsPage {
   @State hintError: boolean = false;
   @State saving: boolean = false;
   @State clearing: boolean = false;
+  /** 重看引导：置 onboardingDone=false 后通知外壳重启，避免重复触发。 */
+  @State replaying: boolean = false;
   /** 每次写入尝试 +1，驱动开关子组件回到权威值（失败时回退视觉状态）。 */
   @State settingsRevision: number = 0;
   @State habitCount: number = 0;
@@ -304,6 +310,34 @@ export struct SettingsPage {
   }
 
   // ---------------------------------------------------------------- 偏好
+
+  /**
+   * 重看引导：把 onboardingDone 置 false 并通知外壳重启。
+   * 只改引导标记，不动习惯/任务/心情/花肥等任何记录；
+   * 切页、开屏与引导全部由外壳负责（与数据清除同一信号）。
+   */
+  private async replayOnboarding(): Promise<void> {
+    if (this.replaying || this.saving) {
+      return;
+    }
+    const repo: IDataRepository | null = DataService.getRepository();
+    if (repo === null) {
+      this.setHint(TEXT_REPO_MISSING, true);
+      return;
+    }
+    this.replaying = true;
+    try {
+      const ok: boolean = await this.commitSettings(
+        setOnboardingDone(this.settings, false), TEXT_REPLAY_STARTED);
+      if (!ok) {
+        return;
+      }
+      AppStorage.setOrCreate<number>(SHELL_RESET_KEY, Date.now());
+      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] settings replay onboarding signalled');
+    } finally {
+      this.replaying = false;
+    }
+  }
 
   private setSound(on: boolean): void {
     if (on === this.settings.soundOn) {
@@ -938,10 +972,33 @@ export struct SettingsPage {
                 .strokeWidth(1)
                 .color(ThemePaper.DIVIDER)
 
-              SettingsStaticRow({
-                label: '引导完成',
-                value: this.settings.onboardingDone ? '已完成' : '未完成'
-              })
+              Row({ space: ThemeSpace.LG }) {
+                Column({ space: ThemeSpace.XS }) {
+                  Text('引导')
+                    .fontSize(ThemeFont.BODY)
+                    .fontColor(ThemeColor.TEXT_PRIMARY)
+                    .width('100%')
+                  Text(TEXT_ONBOARDING_HINT)
+                    .fontSize(ThemeFont.MICRO)
+                    .fontColor(ThemeColor.TEXT_FAINT)
+                    .width('100%')
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Start)
+
+                AppButton({
+                  label: TEXT_REPLAY_ONBOARDING,
+                  compact: true,
+                  variant: ButtonVariant.GHOST,
+                  isEnabled: this.repoReady && !this.saving && !this.clearing && !this.replaying,
+                  onTap: (): void => {
+                    this.replayOnboarding();
+                  }
+                })
+              }
+              .width('100%')
+              .alignItems(VerticalAlign.Center)
+              .padding({ top: ThemeSpace.MD, bottom: ThemeSpace.MD })
             }
 
             // 7 · 数据清除

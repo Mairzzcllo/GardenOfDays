@@ -22,6 +22,7 @@ import {
   removeTask,
   setMode,
   setMoodColor,
+  setOnboardingDone,
   updateHabit,
   updateTask
 } from '../../entry/src/main/ets/features/settings/pure/settingsModel';
@@ -273,8 +274,28 @@ describe('setMode', () => {
   });
 });
 
-describe('setMoodColor', () => {
-  it('更新指定心情颜色', () => {
+describe('setOnboardingDone', () => {
+  it('置 false 后其余字段不变，且不修改原对象', () => {
+    const base: Settings = setMode(settingsWith([habit('h1', '喝水', 0, true)], []), 'habit');
+    const done: Settings = setOnboardingDone(base, true);
+    const replayed: Settings = setOnboardingDone(done, false);
+    expect(replayed.onboardingDone).toBe(false);
+    expect(replayed.currentMode).toBe('habit');
+    expect(replayed.habits.length).toBe(1);
+    expect(done.onboardingDone).toBe(true);
+  });
+
+  it('习惯/任务/心情调色板为新数组，改一处不影响旧值', () => {
+    const base: Settings = settingsWith([], []);
+    const next: Settings = setOnboardingDone(base, false);
+    next.habits.push(habit('h2', '散步', 0, true));
+    next.moodPalette[0].colorId = 'rose';
+    expect(base.habits.length).toBe(0);
+    expect(base.moodPalette[0].colorId).not.toBe('rose');
+  });
+});
+
+describe('setMoodColor', () => {  it('更新指定心情颜色', () => {
     const base: Settings = settingsWith([], []);
     const next: Settings = setMoodColor(base, 'joy', 'rose');
     const joy: MoodOption = next.moodPalette[0];

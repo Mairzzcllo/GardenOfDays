@@ -28,7 +28,8 @@ const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
 /** 开屏最短展示时长，与 AppBootstrap 并行；只冷启动执行一次。 */
 const SPLASH_MIN_MS: number = 3000;
-const ONBOARDING_LAST_INDEX: number = 2;
+/** 引导 2 页：0 播下种子 / 1 花园种下每一天（原型 04 视频页已删除）。 */
+const ONBOARDING_LAST_INDEX: number = 1;
 
 class ShellPhase {
   static readonly SPLASH: string = 'splash';
