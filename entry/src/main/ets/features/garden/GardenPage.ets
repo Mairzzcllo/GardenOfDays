@@ -17,7 +17,7 @@ import {
 } from '../../data/Dto';
 import { IDataRepository } from '../../data/RepositoryPort';
 import { addDays, prevDayKey, toDayKey } from '../../domain/dateKey';
-import { dayOfMonth } from '../../three/pure/monthlySlots';
+import { isFutureMonth, isYearMonth, monthOf } from '../../domain/monthKey';
 import { planRepair, RepairError, RepairPlan } from '../../domain/repair';
 import {
   DayLabel,
@@ -31,7 +31,8 @@ import { ArkGarden3D } from '../../three/ArkGarden3D';
 import { CAMERA_CLOSEUP_TWEEN_MS } from '../../three/pure/cameraTiming';
 import { planUnlocks, UnlockPlan } from '../shell/pure/bootstrapPlan';
 import { GrowRequest } from '../shell/pure/growRequest';
-import { buildGardenView, GardenViewState } from './GardenViewModel';
+import { GardenViewState } from './GardenViewModel';
+import { buildMonthView, resolveGardenWindow } from './pure/monthView';
 import { showDayDetail } from './DayDetailDialog';
 import { GardenHud, formatGardenHud } from './GardenHud';
 import { GardenLabels } from './GardenLabels';
@@ -146,10 +147,14 @@ export struct GardenPage {
   /** 调试面板默认隐藏：长按底部提示切换（仅 debug 构建有探针按钮）。 */
   @State showDebug: boolean = false;
   @State insets: SafeAreaInsets = new SafeAreaInsets();
+  /** 当前浏览月份 `YYYY-MM`；空串由 load 归一为今天所在月。 */
+  @State displayMonth: string = '';
   @StorageProp('god_app_foreground') @Watch('onForegroundChanged') appForeground: boolean = true;
 
   /** 外壳在进入花园时传入：今天新种的花按 full/stage 请求播放一次。 */
   growRequest: GrowRequest | null = null;
+  /** 外壳传入的浏览月份；空串 = 当前月。 */
+  initialMonth: string = '';
   onBlockedChange: (blocked: boolean) => void = () => {
   };
   onPlantRequest: () => void = () => {
@@ -157,6 +162,12 @@ export struct GardenPage {
   onSettings: () => void = () => {
   };
   onCatalog: () => void = () => {
+  };
+  /** 历史月顶部月份条：打开年份总览。 */
+  onOpenYearView: () => void = () => {
+  };
+  /** 回到本月：GardenPage 本地重载，外壳同步 gardenMonth。 */
+  onMonthChange: (month: string) => void = () => {
   };
 
   private readonly dialog: DialogManager = DialogManager.getInstance();
@@ -179,12 +190,16 @@ export struct GardenPage {
   private dialogAttached: boolean = false;
   private disposed: boolean = false;
   private growRequestConsumed: boolean = false;
+  /** 月份切换/数据重载期间作废上一轮异步 load。 */
+  private loadGeneration: number = 0;
 
   aboutToAppear(): void {
     this.disposed = false;
     this.growRequestConsumed = false;
     this.dialogAttached = true;
     this.dialog.attach(this.getUIContext(), DIALOG_TOKEN);
+    this.todayKey = toDayKey(new Date());
+    this.displayMonth = this.resolveInitialMonth();
     this.measureSafeArea();
     this.bootGarden();
   }
@@ -271,41 +286,63 @@ export struct GardenPage {
 
   private async loadGardenData(garden: ArkGarden3D): Promise<void> {
     const repo: IDataRepository | null = DataService.getRepository();
-    let records: DayRecord[] = repo !== null ? repo.listDays() : [];
+    const records: DayRecord[] = repo !== null ? repo.listDays() : [];
     this.powerSave = repo !== null ? repo.getSettings().powerSave : false;
-    this.fertilizer = repo !== null ? repo.getWallet().fertilizer : 0;
     this.todayKey = toDayKey(new Date());
+    this.displayMonth = this.resolveInitialMonth();
+    this.refreshWallet();
     // 空仓库必须展示空花田；演示数据只由「演示 365」按钮显式触发。
     await this.applyRecords(garden, records, false);
   }
 
-  /** 月度视图窗口 = 今天是几号，正好覆盖本月 1 号到今天。 */
-  private monthWindowDays(): number {
-    const day: number = dayOfMonth(this.todayKey);
-    return day >= 1 ? day : 1;
+  /** 外壳传入的月份只在重挂载时读取；非法/未来月回落到当前月。 */
+  private resolveInitialMonth(): string {
+    const todayMonth: string = monthOf(this.todayKey);
+    if (isYearMonth(this.initialMonth) && !isFutureMonth(this.initialMonth, this.todayKey)) {
+      return this.initialMonth;
+    }
+    return todayMonth;
+  }
+
+  private isCurrentView(): boolean {
+    return this.displayMonth === monthOf(this.todayKey);
+  }
+
+  private monthLabelText(): string {
+    const dash: number = this.displayMonth.indexOf('-');
+    if (dash < 0) {
+      return this.displayMonth;
+    }
+    return `${this.displayMonth.substring(0, dash)} 年 ${Number(this.displayMonth.substring(dash + 1))} 月`;
+  }
+
+  private refreshWallet(): void {
+    const repo: IDataRepository | null = DataService.getRepository();
+    this.fertilizer = repo !== null ? repo.getWallet().fertilizer : 0;
   }
 
   /**
    * 单次数据落位：configure（同 endDayKey 不重载 GLB）→ load → focusCenter。
-   * boot、演示 365 开关、切回真实仓库都走这一条路径。
+   * boot、切月、演示 365 开关、切回真实仓库都走这一条路径。
    */
   private async applyRecords(garden: ArkGarden3D, records: DayRecord[], demo: boolean): Promise<void> {
+    const generation: number = ++this.loadGeneration;
     this.recordsByDay.clear();
     for (let i = 0; i < records.length; i++) {
       this.recordsByDay.set(records[i].dateKey, records[i]);
     }
-    const monthDays: number = this.monthWindowDays();
-    const view: GardenViewState = buildGardenView(records, this.todayKey, monthDays);
-    this.latestDayKey = view.latestDayKey === null ? this.todayKey : view.latestDayKey;
+    const window = resolveGardenWindow(this.displayMonth, this.todayKey);
+    const view: GardenViewState = buildMonthView(records, this.displayMonth, this.todayKey);
+    this.latestDayKey = view.latestDayKey === null ? window.endDayKey : view.latestDayKey;
     const options: GardenOptions = {
-      endDayKey: this.todayKey,
-      windowDays: monthDays,
+      endDayKey: window.endDayKey,
+      windowDays: window.windowDays,
       visibleChunkRadius: 1,
       powerSave: this.powerSave
     };
     garden.configure(options);
     await garden.load(view.flowers);
-    if (this.disposed) {
+    if (this.disposed || generation !== this.loadGeneration) {
       return;
     }
     garden.focusCenter();
@@ -316,9 +353,47 @@ export struct GardenPage {
     this.refreshLabels();
     this.refreshStats();
     hilog.info(DOMAIN, TAG,
-      '[GOD] garden page data demo=%{public}s records=%{public}d flowers=%{public}d empty=%{public}s',
-      `${demo}`, records.length, view.flowers.length, `${view.isEmpty}`);
-    this.consumeGrowRequest(garden);
+      '[GOD] garden page data demo=%{public}s month=%{public}s records=%{public}d flowers=%{public}d empty=%{public}s',
+      `${demo}`, this.displayMonth, records.length, view.flowers.length, `${view.isEmpty}`);
+    if (this.isCurrentView()) {
+      this.consumeGrowRequest(garden);
+    }
+  }
+
+  /** 历史月顶部月份条：交给外壳打开年份总览。 */
+  private openYearView(): void {
+    if (this.disposed || this.growBlocked || this.dataBusy) {
+      return;
+    }
+    this.onOpenYearView();
+  }
+
+  /** 回到本月：本地重载当前月，避免整页重挂载造成 3D 二次抖动。 */
+  private async backToCurrent(): Promise<void> {
+    if (this.disposed || this.dataBusy || this.isCurrentView()) {
+      return;
+    }
+    const repo: IDataRepository | null = DataService.getRepository();
+    const garden: ArkGarden3D | null = this.garden;
+    if (repo === null || garden === null) {
+      return;
+    }
+    this.dataBusy = true;
+    this.displayMonth = monthOf(this.todayKey);
+    this.onMonthChange('');
+    this.labels = [];
+    try {
+      this.refreshWallet();
+      await this.applyRecords(garden, repo.listDays(), false);
+      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] garden back to current month');
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, '[GOD] garden back to current failed: %{public}s',
+        (err as Error).message);
+    } finally {
+      if (!this.disposed) {
+        this.dataBusy = false;
+      }
+    }
   }
 
   /**
@@ -389,7 +464,7 @@ export struct GardenPage {
 
   private previewEmpty(): void {
     const garden: ArkGarden3D | null = this.garden;
-    if (garden === null || this.disposed || this.dataBusy) {
+    if (garden === null || this.disposed || this.dataBusy || !this.isCurrentView()) {
       return;
     }
     this.dataBusy = true;
@@ -410,7 +485,7 @@ export struct GardenPage {
    * 仅 PROBE_ENABLED 暴露按钮；数据会落盘，验证后用「数据清除」清理。
    */
   private async injectWitheredDemo(): Promise<void> {
-    if (this.dataBusy || this.growBlocked || this.disposed) {
+    if (this.dataBusy || this.growBlocked || this.disposed || !this.isCurrentView()) {
       return;
     }
     const repo: IDataRepository | null = DataService.getRepository();
@@ -455,7 +530,8 @@ export struct GardenPage {
     }
   }
 
-  private async toggleDemo(): Promise<void> {    if (this.dataBusy || this.growBlocked || this.disposed) {
+  private async toggleDemo(): Promise<void> {
+    if (this.dataBusy || this.growBlocked || this.disposed || !this.isCurrentView()) {
       return;
     }
     const garden: ArkGarden3D | null = this.garden;
@@ -825,6 +901,7 @@ export struct GardenPage {
         plan.dayKey, (err as Error).message);
     }
 
+    this.refreshWallet();
     const garden: ArkGarden3D | null = this.garden;
     if (garden !== null && !this.disposed) {
       try {
@@ -879,7 +956,7 @@ export struct GardenPage {
   // ---------------------------------------------------------------- 生长 / 前后台
 
   private async runGrowDemo(): Promise<void> {
-    if (this.growBlocked || this.disposed) {
+    if (this.growBlocked || this.disposed || !this.isCurrentView()) {
       return;
     }
     const garden: ArkGarden3D | null = this.garden;
@@ -913,6 +990,9 @@ export struct GardenPage {
   }
 
   private growDayKey(): string {
+    if (!this.isCurrentView()) {
+      return '';
+    }
     if (this.recordsByDay.has(this.todayKey)) {
       return this.todayKey;
     }
@@ -954,6 +1034,22 @@ export struct GardenPage {
     }
     if (this.appForeground) {
       garden.resume();
+      const nextToday: string = toDayKey(new Date());
+      if (nextToday !== this.todayKey) {
+        const wasCurrent: boolean = this.isCurrentView();
+        this.todayKey = nextToday;
+        if (wasCurrent) {
+          this.displayMonth = monthOf(nextToday);
+        }
+        const repo: IDataRepository | null = DataService.getRepository();
+        if (repo !== null) {
+          this.refreshWallet();
+          this.applyRecords(garden, repo.listDays(), false).catch((err: Error): void => {
+            hilog.error(DOMAIN, TAG, '[GOD] garden day rollover reload failed: %{public}s',
+              err.message);
+          });
+        }
+      }
       this.refreshLabels();
       this.refreshStats();
       hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] garden resume on foreground');
@@ -1083,14 +1179,18 @@ export struct GardenPage {
           Blank()
 
           // 提示条独立居中，位于花肥与设置之间；长按打开调试面板。
-          Row() {
-            SoftChip({ label: '轻触花朵查看当天记录', compact: true })
+          if (this.isCurrentView()) {
+            Row() {
+              SoftChip({ label: '轻触花朵查看当天记录', compact: true })
+            }
+            .margin({ left: ThemeSpace.MD, right: ThemeSpace.MD, top: ThemeSpace.SM })
+            .gesture(LongPressGesture({ repeat: false })
+              .onAction((): void => {
+                this.showDebug = !this.showDebug;
+              }))
+          } else {
+            Blank()
           }
-          .margin({ left: ThemeSpace.MD, right: ThemeSpace.MD, top: ThemeSpace.SM })
-          .gesture(LongPressGesture({ repeat: false })
-            .onAction((): void => {
-              this.showDebug = !this.showDebug;
-            }))
 
           Blank()
 
@@ -1115,6 +1215,16 @@ export struct GardenPage {
                 this.onCatalog();
               }
             })
+            AppButton({
+              label: '月份',
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              icon: $r('app.media.ic_calendar'),
+              isEnabled: !this.growBlocked && !this.dataBusy,
+              onTap: (): void => {
+                this.openYearView();
+              }
+            })
           }
           .alignItems(HorizontalAlign.End)
         }
@@ -1126,23 +1236,100 @@ export struct GardenPage {
           top: this.topPadding()
         })
 
+        if (!this.isCurrentView()) {
+          Row({ space: ThemeSpace.XS }) {
+            SoftChip({ label: `${this.monthLabelText()} · 仅查看`, compact: true })
+            Image($r('app.media.ic_chevron_right'))
+              .width(14)
+              .height(14)
+              .objectFit(ImageFit.Contain)
+              .draggable(false)
+              .opacity(0.7)
+          }
+          .padding({
+            left: ThemeSpace.SM,
+            right: ThemeSpace.SM,
+            top: ThemeSpace.SM,
+            bottom: ThemeSpace.SM
+          })
+          .borderRadius(ThemeRadius.PILL)
+          .onClick((): void => {
+            this.openYearView();
+          })
+          .width('100%')
+          .justifyContent(FlexAlign.Center)
+          .margin({ top: ThemeSpace.SM })
+        }
+
+        if (!this.isCurrentView() && this.ready && this.isEmpty) {
+          Row() {
+            Row({ space: ThemeSpace.MD }) {
+              Column({ space: ThemeSpace.XS }) {
+                Text('这个月还没有种下花')
+                  .fontSize(ThemeFont.LABEL)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(ThemeColor.TEXT_PRIMARY)
+                Text('去种下今天的花')
+                  .fontSize(ThemeFont.MICRO)
+                  .fontColor(ThemeColor.TEXT_MUTED)
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+
+              Image($r('app.media.ic_chevron_right'))
+                .width(16)
+                .height(16)
+                .objectFit(ImageFit.Contain)
+                .draggable(false)
+                .opacity(0.6)
+            }
+            .width('100%')
+            .padding({
+              left: ThemeSpace.SECTION,
+              right: ThemeSpace.SECTION,
+              top: ThemeSpace.MD,
+              bottom: ThemeSpace.MD
+            })
+            .backgroundColor(ThemeColor.BG_SURFACE)
+            .borderRadius(ThemeRadius.LG)
+            .border({ width: 1, color: ThemeColor.BORDER_SOFT })
+            .onClick((): void => {
+              this.onPlantRequest();
+            })
+          }
+          .width('100%')
+          .padding({ left: ThemeSpace.PAGE, right: ThemeSpace.PAGE })
+          .margin({ top: ThemeSpace.LG })
+        }
+
         Blank()
 
         Row() {
-          AppButton({
-            label: '今日种花',
-            compact: true,
-            icon: $r('app.media.ic_sprout'),
-            isEnabled: !this.growBlocked && !this.dataBusy,
-            onTap: (): void => {
-              this.onPlantRequest();
-            }
-          })
+          if (this.isCurrentView()) {
+            AppButton({
+              label: '今日种花',
+              compact: true,
+              icon: $r('app.media.ic_sprout'),
+              isEnabled: !this.growBlocked && !this.dataBusy,
+              onTap: (): void => {
+                this.onPlantRequest();
+              }
+            })
+          } else {
+            AppButton({
+              label: '回到本月',
+              compact: true,
+              isEnabled: !this.growBlocked && !this.dataBusy,
+              onTap: (): void => {
+                this.backToCurrent();
+              }
+            })
+          }
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
 
-        if (PROBE_ENABLED && this.showDebug) {
+        if (PROBE_ENABLED && this.showDebug && this.isCurrentView()) {
           Column({ space: ThemeSpace.LG }) {
             Row({ space: ThemeSpace.LG }) {
               AppButton({

@@ -5,6 +5,7 @@ import { AppBackground } from '../../components/AppBackground';
 import { AppButton } from '../../components/AppButton';
 import { EmptyState } from '../../components/EmptyState';
 import { NavBackButton } from '../../components/NavBackButton';
+import { SoftCard } from '../../components/SoftCard';
 import { DataService } from '../../core/DataService';
 import { DialogManager, DialogOptions } from '../../core/DialogManager';
 import { NavigationController } from '../../core/NavigationController';
@@ -16,6 +17,7 @@ import {
   ThemeFont,
   ThemePaper,
   ThemeRadius,
+  ThemeShadow,
   ThemeSpace
 } from '../../core/Theme';
 import {
@@ -71,6 +73,12 @@ const TEXT_SAVE_NOTE: string = '保存';
 const TEXT_NOTE_SECTION: string = '备注';
 const TEXT_NOTE_HINT: string = '备注改动需要点「保存」';
 const NOTE_PLACEHOLDER: string = '写下今天发生的事…（可选）';
+/** 05b 已种花态：卡片上移到 151，备注区与卡片之间留 65。 */
+const EXISTING_CARD_TOP_VP: number = 63;
+const EXISTING_NOTE_GAP_VP: number = 49;
+/** 05a/05b 新版备注框：整块奶油纸，高 74、圆角 20。 */
+const NOTE_INPUT_HEIGHT_VP: number = 74;
+const NOTE_SAVE_WIDTH_VP: number = 76;
 const TEXT_RECORDED: string = '已记录';
 const TEXT_NOTE_SAVED: string = '已保存';
 const TEXT_NOTE_UNCHANGED: string = '备注未变化';
@@ -265,11 +273,6 @@ export struct PlantPage {
   private recordColorId(): string {
     const existing: DayRecord | null = this.existing;
     return existing === null ? PLANT_COLOR_DEFAULT : existing.colorId;
-  }
-
-  private recordNote(): string {
-    const existing: DayRecord | null = this.existing;
-    return existing === null ? '' : existing.note;
   }
 
   private recordProgressText(): string {
@@ -704,6 +707,70 @@ export struct PlantPage {
       .borderRadius(ThemeRadius.PILL)
   }
 
+  /**
+   * 05a/05b 共用的备注区：标题行 + 整块奶油纸输入框 + 右下保存。
+   * 创建态没有既有记录，保存按钮保持禁用，备注随「种下今日的花」一起提交。
+   */
+  @Builder
+  noteEditor(isExisting: boolean) {
+    Column({ space: 18 }) {
+      Row() {
+        Text(TEXT_NOTE_SECTION)
+          .fontSize(ThemeFont.LABEL)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(ThemeColor.TEXT_SECONDARY)
+        Blank()
+        Text(`${this.note.length} / ${NOTE_MAX_LENGTH}`)
+          .fontSize(ThemeFont.MICRO)
+          .fontColor(ThemeColor.TEXT_FAINT)
+      }
+      .width('100%')
+
+      TextInput({ text: this.note, placeholder: NOTE_PLACEHOLDER })
+        .maxLength(NOTE_MAX_LENGTH)
+        .height(NOTE_INPUT_HEIGHT_VP)
+        .width('100%')
+        .fontSize(ThemeFont.BODY)
+        .fontColor(ThemeColor.TEXT_PRIMARY)
+        .caretColor(ThemeColor.PRIMARY_DEEP)
+        .placeholderColor(ThemeColor.TEXT_DIM)
+        .backgroundColor(ThemeColor.CREAM_CARD)
+        .borderRadius(ThemeRadius.CARD)
+        .border({
+          width: this.noteFocused ? 1.5 : 1,
+          color: this.noteFocused ? ThemeColor.MINT : ThemeColor.BORDER_SOFT
+        })
+        .shadow(ThemeShadow.PAPER)
+        .padding({ left: ThemeSpace.SECTION, right: ThemeSpace.SECTION })
+        .onFocus(() => {
+          this.noteFocused = true;
+        })
+        .onBlur(() => {
+          this.noteFocused = false;
+        })
+        .onChange((value: string): void => {
+          this.note = value;
+        })
+
+      Row() {
+        Blank()
+        AppButton({
+          label: TEXT_SAVE_NOTE,
+          compact: true,
+          isEnabled: isExisting && this.noteChanged() && !this.busy,
+          onTap: (): void => {
+            this.saveNote();
+          }
+        })
+          .width(NOTE_SAVE_WIDTH_VP)
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Center)
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
   // ---------------------------------------------------------------- 布局
 
   build() {
@@ -733,7 +800,7 @@ export struct PlantPage {
           Column({ space: ThemeSpace.SECTION }) {
 
             if (this.existing === null) {
-              Column({ space: ThemeSpace.MD }) {
+              SoftCard({ contentPadding: ThemeSpace.SECTION }) {
                 Row({ space: ThemeSpace.LG }) {
                   PlantStageMark({ stage: 0, colorId: this.creationColorId() })
                   Column({ space: ThemeSpace.XS }) {
@@ -751,11 +818,6 @@ export struct PlantPage {
                 }
                 .width('100%')
               }
-              .width('100%')
-              .padding(ThemeSpace.SECTION)
-              .backgroundColor(ThemeColor.BG_SURFACE)
-              .borderRadius(ThemeRadius.MD)
-              .border({ width: 1, color: ThemeColor.BORDER })
             } else {
               PlantExistingCard({
                 flowerName: this.recordFlowerName(),
@@ -765,7 +827,7 @@ export struct PlantPage {
                 statusLabel: this.recordStatusLabel(),
                 colorId: this.recordColorId(),
                 progressText: this.recordProgressText(),
-                note: this.recordNote()
+                note: ''
               })
             }
 
@@ -937,16 +999,20 @@ export struct PlantPage {
                 }
                 .width('100%')
                 .alignItems(HorizontalAlign.Center)
+
+                this.noteEditor(false)
               }
 
-              AppButton({
-                label: TEXT_PLANT,
-                isEnabled: this.canSubmit(),
-                onTap: (): void => {
-                  this.submit();
-                }
-              })
-                .width('100%')
+              if (this.settings.currentMode !== 'checkin') {
+                AppButton({
+                  label: TEXT_PLANT,
+                  isEnabled: this.canSubmit(),
+                  onTap: (): void => {
+                    this.submit();
+                  }
+                })
+                  .width('100%')
+              }
             } else {
               if (this.isProgressMode()) {
                 PlantSectionLabel({
@@ -977,44 +1043,10 @@ export struct PlantPage {
                   .width('100%')
               }
 
-              PlantSectionLabel({ text: TEXT_NOTE_SECTION })
-              Row({ space: ThemeSpace.LG }) {
-                TextInput({ text: this.note, placeholder: NOTE_PLACEHOLDER })
-                  .maxLength(NOTE_MAX_LENGTH)
-                  .height(44)
-                  .layoutWeight(1)
-                  .fontSize(ThemeFont.BODY)
-                  .fontColor(ThemeColor.TEXT_PRIMARY)
-                  .caretColor(ThemeColor.PRIMARY_DEEP)
-                  .placeholderColor(ThemeColor.TEXT_DIM)
-                  .backgroundColor(ThemeColor.CREAM_CARD)
-                  .borderRadius(ThemeRadius.INPUT)
-                  .border({
-                    width: this.noteFocused ? 1.5 : 1,
-                    color: this.noteFocused ? ThemeColor.MINT : ThemeColor.BORDER_SOFT
-                  })
-                  .padding({ left: ThemeSpace.SECTION, right: ThemeSpace.SECTION })
-                  .onFocus(() => {
-                    this.noteFocused = true;
-                  })
-                  .onBlur(() => {
-                    this.noteFocused = false;
-                  })
-                  .onChange((value: string): void => {
-                    this.note = value;
-                  })
-                AppButton({
-                  label: TEXT_SAVE_NOTE,
-                  compact: true,
-                  isEnabled: this.noteChanged() && !this.busy,
-                  onTap: (): void => {
-                    this.saveNote();
-                  }
-                })
-                  .width(76)
+              if (!this.isProgressMode()) {
+                Row().height(EXISTING_NOTE_GAP_VP)
               }
-              .width('100%')
-              .alignItems(VerticalAlign.Center)
+              this.noteEditor(true)
               if (this.noteChanged()) {
                 Text(TEXT_NOTE_HINT)
                   .fontSize(ThemeFont.MICRO)
@@ -1042,7 +1074,7 @@ export struct PlantPage {
           .padding({
             left: ThemeSpace.PAGE,
             right: ThemeSpace.PAGE,
-            top: ThemeSpace.XXL,
+            top: this.existing === null ? ThemeSpace.XXL : EXISTING_CARD_TOP_VP,
             bottom: ThemeSpace.PAGE
           })
           .alignItems(HorizontalAlign.Start)
@@ -1052,6 +1084,25 @@ export struct PlantPage {
         .scrollBar(BarState.Off)
         .edgeEffect(EdgeEffect.Spring)
         .clip(true)
+
+        if (this.existing === null && this.settings.currentMode === 'checkin') {
+          Column() {
+            AppButton({
+              label: TEXT_PLANT,
+              isEnabled: this.canSubmit(),
+              onTap: (): void => {
+                this.submit();
+              }
+            })
+              .width('100%')
+          }
+          .width('100%')
+          .padding({
+            left: ThemeSpace.PAGE,
+            right: ThemeSpace.PAGE,
+            bottom: ThemeSpace.SECTION
+          })
+        }
       }
       .width('100%')
       .height('100%')

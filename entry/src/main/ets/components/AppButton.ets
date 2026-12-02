@@ -37,6 +37,8 @@ export struct AppButton {
   @Prop compact: boolean = false;
   /** 可选前置图标，传 $r('app.media.ic_xxx')；不传则只渲染文字。 */
   icon: Resource | null = null;
+  /** 最小宽度：内容宽度不足时按钮撑到该宽度（原型稿的定宽胶囊），内容居中。 */
+  @Prop minWidth: number = 0;
   onTap: () => void = () => {
   };
   @State pressed: boolean = false;
@@ -81,6 +83,12 @@ export struct AppButton {
     return this.compact ? ICON_SIZE_COMPACT : ICON_SIZE;
   }
 
+  /** minWidth 指整颗按钮宽度；内层要扣掉两侧外描边，否则会多出描边厚度。 */
+  private resolveMinInnerWidth(): number {
+    const inner: number = this.minWidth - 2 * OUTLINE_WIDTH;
+    return inner > 0 ? inner : 0;
+  }
+
   build() {
     // 02 底部厚度层：底色深一档，靠底部内边距露出厚度
     Row() {
@@ -108,6 +116,7 @@ export struct AppButton {
         .alignItems(VerticalAlign.Center)
         .justifyContent(FlexAlign.Center)
         .padding({ left: this.resolvePad(), right: this.resolvePad() })
+        .constraintSize({ minWidth: this.resolveMinInnerWidth() })
         .border({ width: INNER_WIDTH, color: '#99FFFFFF' })
         .borderRadius(ThemeRadius.PILL)
       }

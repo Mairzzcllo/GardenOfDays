@@ -64,6 +64,7 @@ import {
   PreferenceRow,
   SettingsStaticRow
 } from './SettingsWidgets';
+import { BackupCard } from './BackupCard';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -152,6 +153,8 @@ export struct SettingsPage {
   @State hintError: boolean = false;
   @State saving: boolean = false;
   @State clearing: boolean = false;
+  /** 备份导出中：读快照不写存储，但与数据清除互斥，避免用户误操作。 */
+  @State exporting: boolean = false;
   /** 重看引导：置 onboardingDone=false 后通知外壳重启，避免重复触发。 */
   @State replaying: boolean = false;
   /** 每次写入尝试 +1，驱动开关子组件回到权威值（失败时回退视觉状态）。 */
@@ -596,7 +599,7 @@ export struct SettingsPage {
   // ---------------------------------------------------------------- 数据清除
 
   private openClearFirst(): void {
-    if (this.clearing) {
+    if (this.clearing || this.exporting) {
       return;
     }
     if (!this.repoReady) {
@@ -640,7 +643,7 @@ export struct SettingsPage {
       this.setHint(TEXT_REPO_MISSING, true);
       return;
     }
-    if (this.clearing) {
+    if (this.clearing || this.exporting) {
       return;
     }
     this.clearing = true;
@@ -1001,7 +1004,15 @@ export struct SettingsPage {
               .padding({ top: ThemeSpace.MD, bottom: ThemeSpace.MD })
             }
 
-            // 7 · 数据清除
+            // 7 · 数据备份
+            BackupCard({
+              isEnabled: this.repoReady && !this.clearing,
+              onBusyChange: (busy: boolean): void => {
+                this.exporting = busy;
+              }
+            })
+
+            // 8 · 数据清除
             SoftCard({
               title: '数据清除',
               subtitle: '清除后回到首次启动状态；此操作不可撤销，需要二次确认',
@@ -1010,7 +1021,7 @@ export struct SettingsPage {
               AppButton({
                 label: TEXT_CLEAR_BUTTON,
                 variant: ButtonVariant.DANGER,
-                isEnabled: this.repoReady && !this.clearing,
+                isEnabled: this.repoReady && !this.clearing && !this.exporting,
                 onTap: (): void => {
                   this.openClearFirst();
                 }

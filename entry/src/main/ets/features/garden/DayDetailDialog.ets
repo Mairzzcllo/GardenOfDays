@@ -1,54 +1,7 @@
 import { DialogManager, DialogOptions } from '../../core/DialogManager';
-import {
-  DayMode,
-  DayRecord,
-  DayStatus,
-  DEFAULT_MOOD_PALETTE,
-  MoodOption
-} from '../../data/Dto';
+import { DayRecord, DEFAULT_MOOD_PALETTE, MoodOption } from '../../data/Dto';
+import { modeLabel, stageLabel, statusLabel } from '../../domain/labels';
 import { FlowerVisualCatalog, FlowerVisualEntry } from '../../three/FlowerVisualCatalog';
-
-function modeLabel(mode: DayMode): string {
-  if (mode === 'habit') {
-    return '自定义习惯';
-  }
-  if (mode === 'task') {
-    return '每日任务';
-  }
-  if (mode === 'mood') {
-    return '心情记录';
-  }
-  return '每日打卡';
-}
-
-function statusLabel(status: DayStatus): string {
-  if (status === 'withered') {
-    return '已枯萎';
-  }
-  if (status === 'repaired') {
-    return '已补救';
-  }
-  if (status === 'growing') {
-    return '生长中';
-  }
-  return '已绽放';
-}
-
-function stageLabel(stage: number): string {
-  if (stage <= 0) {
-    return '种子';
-  }
-  if (stage === 1) {
-    return '发芽';
-  }
-  if (stage === 2) {
-    return '长叶';
-  }
-  if (stage === 3) {
-    return '花苞';
-  }
-  return '绽放';
-}
 
 function moodLabel(moodId: string | null): string {
   if (moodId === null || moodId.length === 0) {

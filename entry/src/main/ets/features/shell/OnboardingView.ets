@@ -1,10 +1,12 @@
 import { AppBackground } from '../../components/AppBackground';
+import { AppButton } from '../../components/AppButton';
 import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
 import { ThemeColor, ThemeDuration, ThemeFont, ThemeSpace } from '../../core/Theme';
 
 /**
  * 版式对齐 Penpot 原型 02/03（390×844）：
  * 云海背景 → 岛图/花株 → 标题 + 两行正文 → 圆点 →（末页）「进入花园」。
+ * 末页按钮复用设计系统 AppButton（MINT 七层皮肤，minWidth 166），不再单独画实心胶囊。
  * 原型 04「引导③ · 花开视频」已删除，引导收口为「播下种子」「花园种下每一天」两页。
  */
 const PAGE_COUNT: number = 2;
@@ -19,8 +21,6 @@ const BUTTON_ABOVE_GESTURE_VP: number = 20;
 const DOT_VP: number = 7;
 const DOT_GAP_VP: number = 11;
 const BUTTON_WIDTH_VP: number = 166;
-const BUTTON_HEIGHT_VP: number = 46;
-const BUTTON_RADIUS_VP: number = 23;
 
 /**
  * M4 引导：2 页 Swiper + 圆点，视觉对齐 Penpot 原型。页码由外壳写入 index
@@ -36,7 +36,6 @@ export struct OnboardingView {
   onDone: () => void = () => {
   };
   @State insets: SafeAreaInsets = new SafeAreaInsets();
-  @State pressed: boolean = false;
   private readonly swiper: SwiperController = new SwiperController();
 
   aboutToAppear(): void {
@@ -139,32 +138,14 @@ export struct OnboardingView {
 
   @Builder
   enterButton() {
-    Row() {
-      Text('进入花园')
-        .fontSize(15)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(ThemeColor.ONBOARD_BUTTON_TEXT)
-    }
-    .width(BUTTON_WIDTH_VP)
-    .height(BUTTON_HEIGHT_VP)
-    .justifyContent(FlexAlign.Center)
-    .alignItems(VerticalAlign.Center)
-    .borderRadius(BUTTON_RADIUS_VP)
-    .backgroundColor(ThemeColor.ONBOARD_BUTTON)
-    .margin({ bottom: this.bottomBase() + BUTTON_ABOVE_GESTURE_VP })
-    .scale({ x: this.pressed ? 0.97 : 1, y: this.pressed ? 0.97 : 1 })
-    .animation({ duration: ThemeDuration.TAP_MS, curve: Curve.EaseOut })
-    .onTouch((event: TouchEvent) => {
-      if (event.type === TouchType.Down) {
-        this.pressed = true;
-      } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false;
+    AppButton({
+      label: '进入花园',
+      minWidth: BUTTON_WIDTH_VP,
+      onTap: (): void => {
+        this.onDone();
       }
     })
-    .accessibilityText('进入花园')
-    .onClick(() => {
-      this.onDone();
-    })
+      .margin({ bottom: this.bottomBase() + BUTTON_ABOVE_GESTURE_VP })
   }
 
   build() {

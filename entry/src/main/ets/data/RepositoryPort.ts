@@ -53,6 +53,12 @@ export interface IDataRepository {
 
   /** 清空全部 `god:` 数据，回到首次启动状态。 */
   clearAll(): Promise<void>;
+
+  /**
+   * 整包替换（导入用）：内存先换、五键全部标脏；flush 失败回滚到替换前。
+   * 设备级字段保留本地：settings.onboardingDone、meta.createdAt、meta.lastOpenAt。
+   */
+  replaceAll(snapshot: RepositorySnapshot): Promise<void>;
 }
 
 export class RepositoryError extends Error {

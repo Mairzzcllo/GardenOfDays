@@ -1,0 +1,73 @@
+ZIP entries:
+GardenOfDays-backup-2026-12-02_1316/days/2026-12.json
+GardenOfDays-backup-2026-12-02_1316/dictionary.json
+GardenOfDays-backup-2026-12-02_1316/wallet.json
+GardenOfDays-backup-2026-12-02_1316/days.csv
+GardenOfDays-backup-2026-12-02_1316/README.txt
+GardenOfDays-backup-2026-12-02_1316/manifest.json
+GardenOfDays-backup-2026-12-02_1316/settings.json
+GardenOfDays-backup-2026-12-02_1316/catalog.json
+
+manifest.json:
+{
+  "format": "garden-of-days-backup",
+  "formatVersion": 1,
+  "appVersion": "1.0.0",
+  "schemaVersion": 1,
+  "exportedAt": 1796188607951,
+  "exportedAtLocal": "2026-12-02T13:16:47+08:00",
+  "todayKey": "2026-12-02",
+  "range": {
+    "firstDayKey": "2026-12-01",
+    "lastDayKey": "2026-12-01"
+  },
+  "counts": {
+    "months": 1,
+    "days": 1,
+    "bloomed": 1,
+    "withered": 0,
+    "repaired": 0,
+    "growing": 0,
+    "catalogUnlocked": 1
+  },
+  "files": [
+    {
+      "path": "days/2026-12.json",
+      "bytes": 432,
+      "days": 1
+    },
+    {
+      "path": "settings.json",
+      "bytes": 560
+    },
+    {
+      "path": "wallet.json",
+      "bytes": 216
+    },
+    {
+      "path": "catalog.json",
+      "bytes": 942
+    },
+    {
+      "path": "dictionary.json",
+      "bytes": 2337
+    },
+    {
+      "path": "days.csv",
+      "bytes": 223
+    },
+    {
+      "path": "README.txt",
+      "bytes": 814
+    }
+  ],
+  "excluded": [
+    "settings.onboardingDone",
+    "meta.lastOpenAt",
+    "3D 模型与贴图（App 自带，不随备份分发）"
+  ]
+}
+
+days.csv (first 2 lines):
+dateKey,flowerId,flowerName,mode,modeLabel,status,statusLabel,stage,stageLabel,moodId,moodName,note,completedCount,totalCount
+2026-12-01,daisy,白雏菊,checkin,每日打卡,bloomed,已绽放,4,绽放,,,开发测试,0,0

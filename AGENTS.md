@@ -5,13 +5,14 @@
 1. `docs/技术路线与约束.md`：唯一技术事实来源。
 2. `docs/开发路线拆解.md`：执行顺序、门禁与验证。
 3. `docs/M3-花园与生长接口.md`：M3 花园契约（Garden3DM3/布局/视觉目录/视图模型/生长动画/预算收口）。
-4. `docs/M1-工程骨架接口.md`：M1 接口契约（Theme/Route/DTO/Repository/Garden3D）。
-5. `docs/design/Mint-Sunshine-设计系统.md`：Mint Sunshine 设计系统（色彩/字体/圆角/阴影/图标/组件/动效/验收清单）。
-6. `docs/M2-领域规则接口.md`：M2 领域规则契约（日期/每日唯一/阶段/连续/补救/解锁/心情/日终）。
-7. `docs/渲染与美术管线.md`：Blender → glTF 管线。
-8. `docs/M0-构建与验证Runbook.md`：人工构建/验证步骤。
-9. `docs/ADR-001-放弃Cocos改为原生HarmonyOS渲染.md`：架构决策记录。
-10. 本文件：Agent 协作规则与红线。
+4. `docs/M7-数据备份与月份浏览接口.md`：M7 数据备份/导入/月份视图契约（导出格式 v1/校验/只读矩阵/年份总览）。
+5. `docs/M1-工程骨架接口.md`：M1 接口契约（Theme/Route/DTO/Repository/Garden3D）。
+6. `docs/design/Mint-Sunshine-设计系统.md`：Mint Sunshine 设计系统（色彩/字体/圆角/阴影/图标/组件/动效/验收清单）。
+7. `docs/M2-领域规则接口.md`：M2 领域规则契约（日期/每日唯一/阶段/连续/补救/解锁/心情/日终）。
+8. `docs/渲染与美术管线.md`：Blender → glTF 管线。
+9. `docs/M0-构建与验证Runbook.md`：人工构建/验证步骤。
+10. `docs/ADR-001-放弃Cocos改为原生HarmonyOS渲染.md`：架构决策记录。
+11. 本文件：Agent 协作规则与红线。
 
 发生冲突时以 `docs/技术路线与约束.md` 为准。改架构、范围或验收标准，先改文档，再改代码。
 
@@ -34,7 +35,10 @@
 - 2026-11-30：Soft 3D Botanical 重构设置/图鉴/种花三页：色板切到规范植物质感（Mint `#91B77F`、Deep Botanical `#55745A`、Cream `#FFF9EB`、Cream Border `#F1D9B8`、Warm Beige `#EBCDAE`、Sakura `#F3AAA3`、Sage `#A4BD82`），新增 `ThemePaper`（卡片/选项/分隔线材质）与 `ThemeShadow.PAPER`；新增 `SoftCard`（奶油纸卡片：底部边缘 + 暖描边 + 顶部内高光 + 可选标题图标/装饰）、`OptionChip`（种植牌：选中阳光金描边 + `ic_check`）、`ColorPetal`（陶瓷色块：奶油外圈 + 内高光 + 选中深绿描边）；设置页七块全部改为 `SoftCard`（种植模式 2×2 种植牌、习惯/任务/心情/花肥/偏好/清除），列表行去卡片化改手账分隔线、行内操作按钮改圆形奶油小章，心情映射换花瓣色块；图鉴卡片改奶油纸 + 解锁阳光金描边；种花页勾选行/心情牌/已种花卡片统一纸材质。证据 `docs/evidence/M6-visual/soft3d-botanical-2026-11-30/`。
 - 2026-11-30：按钮七层质感：`ThemeButtonSkin` 定义 CREAM/MINT/GOLD/CORAL/DISABLED 五套皮肤（body/depth/outline/inner/text），`AppButton` 重写为「环境投影 → 底部厚度 → 外描边 → 主体 → 内描边 → 顶部高光 → 内容」七层嵌套 Row（宽度由内容撑开，不再依赖固定宽度），按压改为 `scale 0.972 + translateY 1`（`TAP_MS` 缓动）；新增 `SoftChip` 让主页提示条与按钮同族；禁用态保留厚度与描边并退成暖米色。证据 `docs/evidence/M6-visual/mint-sunshine-2026-11-30/`（home/settings/plant/catalog）。
 - 2026-11-30：Mint Sunshine 设计系统落地：新增 `docs/design/Mint-Sunshine-设计系统.md`；`Theme.ets` 对齐规范色板（Mint `#91D5B1`/`#399B70`、Cream `#FFFDF5`/`#FFF6E5`/`#FFFEFA`、Sunshine `#FFD36E`、Sakura `#F3B8C4`），新增 `ThemeShadow`（SOFT/CARD/POP/NONE）、`ThemeRadius.INPUT/CARD/DIALOG`、`ThemeIcon`、`ThemeColor.TEXT_ON_FILLED`；主按钮改为薄荷底 + 深绿字 `#23543F`（规范白字在 `#91D5B1` 上仅 1.6:1，不可读）；新增原创双色 SVG 图标系统 15 枚（`rawfile` 同级 `base/media/ic_*.svg`）与 `AppIcon`；`AppButton` 支持图标/阳光金变体/禁用态暖米底/系统按压反馈；`Card` 改奶油卡 20 圆角 + 细描边 + 柔和投影；新增 `NavBackButton` 统一子页返回；备注输入聚焦换薄荷描边；证据 `docs/evidence/M6-visual/mint-sunshine-2026-11-30/`（含 `icons.html` 图标总览）。
-- 2026-12-01：开屏/引导按 Penpot 原型 01–03 重做，并删除原型 04「引导③ · 花开视频」页：`SplashView` 改为云海 + 原型导出的 `god_splash_island` 岛图 + 「日历花园 / Garden of Days」（无圆点）；`OnboardingView` 收口为 2 页（「播下种子」岛图 + 种子组、「花园种下每一天」花株 + 「进入花园」），版式按 390×844 以底部安全区锚定（标题 26、正文 14、圆点 7、按钮 166×46 `#6E9B7E`），移除视频页、顶部页码与「无缝进入 3D 花园」；`Theme` 新增 `ThemeFont.HERO` 与 `ONBOARD_*` 色板；资产经 Penpot MCP `export_shape` 导出（`god_splash_island.png` 1400×1400、`god_onboard_flower.png` 1200×1500、`god_onboard_seed.png` 520×744，由导出的 SVG 4× 栅格化；天空装饰 `god_sky_islands.png`/`god_sky_deco.png` 由 `bg-islands`/`sky-deco` 组 SVG 3× 栅格化）；`Index.ONBOARDING_LAST_INDEX=1`，设置页提示改「2 页」。证据 `docs/evidence/M6-visual/onboarding-2026-12-01/`。
+- 2026-12-01：应用图标换成手绘「日历花园」插画：新增 `tools/icon/make_app_icon.py`（源图 → `background.png` 1024² 奶油柔光渐变 + `foreground.png` 1024² 透明主体 80% 安全区 + `startIcon.png` 152² + `docs/design/app-icon-preview.png` 双遮罩验收图），AppScope 与 entry 两处 media 同步；桌面显示名 `EntryAbility_label` 由 `label` 改为「日历花园」，`AppScope/app_name` 同步；源图留档 `docs/design/app-icon-source.png`。模拟器桌面已确认图标与名称。证据 `docs/evidence/M6-visual/app-icon-2026-12-01/`。
+- 2026-12-01：开屏/引导按 Penpot 原型 01–03 重做，并删除原型 04「引导③ · 花开视频」页：`SplashView` 改为云海 + 原型导出的 `god_splash_island` 岛图 + 「日历花园 / Garden of Days」（无圆点）；`OnboardingView` 收口为 2 页（「播下种子」岛图 + 种子组、「花园种下每一天」花株 + 「进入花园」），版式按 390×844 以底部安全区锚定（标题 26、正文 14、圆点 7、按钮 166×46 `#6E9B7E`），移除视频页、顶部页码与「无缝进入 3D 花园」；`Theme` 新增 `ThemeFont.HERO` 与 `ONBOARD_*` 色板；资产经 Penpot MCP `export_shape` 导出（`god_splash_island.png` 1400×1400、`god_onboard_flower.png` 1200×1500、`god_onboard_seed.png` 520×744，由导出的 SVG 4× 栅格化；天空装饰 `god_sky_islands.png`/`god_sky_deco.png` 由 `bg-islands`/`sky-deco` 组 SVG 3× 栅格化）；`Index.ONBOARDING_LAST_INDEX=1`，设置页提示改「2 页」。2026-12-01 补：末页「进入花园」改回设计系统 `AppButton`（MINT 七层皮肤 + `minWidth 166`，`AppButton` 新增 `minWidth` 属性），与主页「今日种花」等主按钮同一材质，删除 `ONBOARD_BUTTON*` 专用色与手绘胶囊。证据 `docs/evidence/M6-visual/onboarding-2026-12-01/`。
+- 2026-12-01：图鉴采集闭环可用性验证（x86_64 模拟器 / API 26）：打卡种花 → 白雏菊首模式解锁（图鉴 1/9）→ 详情（花语/条件/首次解锁）→ `seen=true` → 冷启动后仍 1/9，绽放奖励幂等（花肥 4 不重复）；证据 `docs/evidence/catalog-2026-12-01/`（含 `prefs-after-plant.xml`、`hilog-plant.log`、Vitest 27 文件/412 用例）。结论：核心采集闭环可用；待决策/待修 = 解锁无用户提示（`newlyUnlocked` 被计划丢弃）、稀有花只存在于图鉴（`flowerIdForMode` 固定四花，无种植/展示回报）、`seen` 无消费方、未解锁 common 卡片未按 M4 §8 显示解锁提示（契约冲突）、稀有 30/100 天无端到端验证路径、PROBE HUD 把设置/图鉴挤出屏幕；修复计划见 summary §6。
+- 2026-12-01：M7 契约冻结（`docs/M7-数据备份与月份浏览接口.md`，未实现）：确认年份总览（12 月卡片 + 统计）由 V1.5 前移 V1；花园支持切月，历史月只读查看 + 允许补救、不允许种花；数据导出为全量 ZIP（`manifest.json` + `days/YYYY-MM.json` + settings/wallet/catalog/dictionary + `days.csv`，`formatVersion` 独立于 `schemaVersion`）；导入只预留格式、整包覆盖、设备级字段保留本地；月份为 `dateKey` 派生视图，不新增 Preferences 键。技术路线 v2.20、开发路线 v3.3 同步。
 
 ## 2. 不可违反的路线
 
@@ -78,7 +82,7 @@ entry/src/main/ets/
   features/            plant / garden / catalog / settings / onboarding
   core/                Navigation / DialogManager / Theme / SafeArea / Timer / EventBus
   domain/              纯 TS 业务规则（Vitest）
-  data/                Repository / Preferences / DTO / Migration
+  data/                Repository / Preferences / DTO / Migration / BackupPack
   three/               Garden3D / FlowerNode / GrowthAnimator / ChunkManager / Raycast
 entry/src/main/resources/
   base/element/        颜色、字号、字符串
@@ -104,7 +108,7 @@ docs/
 - **VirtualList**：固定行高；复用条目完整 reset；滚动中不得持续创建。
 - **Garden3D**：分块、裁剪、LOD、节点复用、透明排序、raycast；不解析业务。
 - **GrowthAnimator**：播放 `grow` clip；输入阻断；切后台暂停；不可跳过。
-- **数据**：Preferences 键前缀 `god:`；`schemaVersion` 迁移；200ms 防抖；后台 flush；幂等。
+- **数据**：Preferences 键前缀 `god:`；`schemaVersion` 迁移；200ms 防抖；后台 flush；幂等。月份/年统计为派生视图，不落盘；数据备份导出只读快照，导入一次 `replaceAll` 提交。
 - **安全区**：状态栏/导航条/挖孔避让；3D 与 UI 均适配。
 - **性能**：预算参数化；不每帧改材质；不默认全屏 Bloom；不启用实时阴影。
 
@@ -190,11 +194,14 @@ npm run test:watch
 - 真机缺席：M0-B 与“3D + Navigation 同页”真机结论待补。
 - M4 遗留（reviewer P2）：grow 启动前切后台的暂停竞态、补救 `dataBusy` 期间返回键可退出、`advanceStage` dispose 悬空 Promise；目前靠人工验证未自动化。
 - API 24：M4/M3 的 `Shape.fill` 构建告警标注 since 26；API 26 模拟器已验证，API 24 设备未验证。
+- M7（契约已冻结，代码未实现）：待办 = `domain/monthKey`、`features/garden/pure/monthView`、`data/BackupPack`（导出/解析）、`IDataRepository.replaceAll` 纯逻辑与 Vitest；`BackupService`（`zlib.compressFile` + `DocumentViewPicker.save`）与设置页「数据备份」卡片；`YearViewPage` + 外壳 `gardenMonth` + GardenPage 月份窗口/只读矩阵/跨月补救；导入 UI 延后（本期只做解析与回环测试）。
+- M7 待验证：`zlib.compressFile` 目录顶层命名与嵌套行为、模拟器 picker 取消/同名/权限路径、同页切月时 3D 槽位复用与相机跳动、`god:days` 体积阈值（2MB / 5000 条）。
+- 跨月补救 P1（`docs/evidence/repair-2026-12-01/summary-2026-12-01.md` 问题 2）由 M7 月份视图关闭，实现后需回归 11-30 枯萎 → 切 11 月 → 补救 → 花肥角标。
 
 ## 11. Agent 工作流
 
 1. 先读 `docs/技术路线与约束.md`、`docs/开发路线拆解.md`、本文件；涉及美术时再读管线文档。
-2. 明确任务属于 M0–M5 与哪个模块。
+2. 明确任务属于 M0–M7 与哪个模块。
 3. 涉及架构、协议、数据模型、范围、验收标准的变化，先改文档，再实现。
 4. 保持改动聚焦；不顺手重构无关代码。
 5. 完成后运行可用的构建/测试；无法验证时明确说明原因。

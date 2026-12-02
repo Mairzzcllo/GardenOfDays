@@ -14,6 +14,7 @@ import {
   Habit,
   Meta,
   MoodOption,
+  SCHEMA_VERSION,
   Settings,
   StorageKey,
   Wallet,
@@ -607,6 +608,60 @@ export class LocalRepository implements IDataRepository {
     this.wallet = createDefaultWallet();
     this.catalog = [];
     this.inited = true;
+  }
+
+  /**
+   * 整包替换：导入的唯一提交入口。
+   * 先清洗全部新数据（任一记录非法则不改内存），再保存旧值、替换、五键标脏、flush。
+   * flush 失败时 flush() 已按 old* 快照回滚内存，这里只向上抛错。
+   */
+  async replaceAll(snapshot: RepositorySnapshot): Promise<void> {
+    this.ensureInited();
+    const nextDays: Map<string, DayRecord> = new Map<string, DayRecord>();
+    for (const record of snapshot.days) {
+      const clean: DayRecord = sanitizeDayRecord(record);
+      nextDays.set(clean.dateKey, clean);
+    }
+    const now: number = asTimestamp(Date.now());
+    const nextSettings: Settings = sanitizeSettings(snapshot.settings, now);
+    // 引导状态属设备级：永远使用本地值，不采用备份里的值。
+    nextSettings.onboardingDone = this.settings.onboardingDone;
+    const nextWallet: Wallet = sanitizeWallet(snapshot.wallet);
+    const nextCatalog: CatalogEntry[] = sanitizeCatalog(snapshot.catalog);
+    const nextMeta: Meta = {
+      schemaVersion: SCHEMA_VERSION,
+      createdAt: this.meta.createdAt,
+      lastOpenAt: now
+    };
+
+    this.cancelScheduledFlush();
+    this.oldMeta = copyMeta(this.meta);
+    this.oldSettings = copySettings(this.settings);
+    this.oldWallet = copyWallet(this.wallet);
+    this.oldCatalog = copyCatalog(this.catalog);
+    this.oldDays.clear();
+    this.days.forEach((record: DayRecord, key: string) => {
+      this.oldDays.set(key, copyDayRecord(record));
+    });
+    // 新包里被删除的日期必须记录为 null，回滚时才能恢复“原本不存在”。
+    nextDays.forEach((_record: DayRecord, key: string) => {
+      if (!this.oldDays.has(key)) {
+        this.oldDays.set(key, null);
+      }
+    });
+
+    this.meta = nextMeta;
+    this.days = nextDays;
+    this.settings = nextSettings;
+    this.wallet = nextWallet;
+    this.catalog = nextCatalog;
+
+    this.markDirty(StorageKey.META);
+    this.markDirty(StorageKey.DAYS);
+    this.markDirty(StorageKey.SETTINGS);
+    this.markDirty(StorageKey.WALLET);
+    this.markDirty(StorageKey.CATALOG);
+    await this.flush();
   }
 
   /** 仅供测试缩短防抖；生产调用方不要使用。 */

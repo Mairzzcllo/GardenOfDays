@@ -1,0 +1,39 @@
+﻿12-01 21:02:05.015  4426  4426 I A00000/GOD: [GOD] plant submit start day=2026-12-01 mode=checkin existing=false
+12-01 21:02:05.050  4426  4426 I A00000/GOD: [GOD] plant submit ok day=2026-12-01 stage=4 status=bloomed grow=full
+12-01 21:02:05.050  4426  4426 I A00000/GOD: [GOD] nav reset to root
+12-01 21:02:05.050  4426  4426 I A00000/GOD: [GOD] index garden mode on day=2026-12-01 mode=full
+12-01 21:02:05.070  4426  4426 I A00000/GOD: [GOD] dialog manager detached token=plant depth=0
+12-01 21:02:05.070  4426  4426 I A00000/GOD: [GOD] plant page unmount
+12-01 21:02:05.074  4426  4426 I A00000/GOD: [GOD] dialog manager attached token=garden depth=1
+12-01 21:02:05.143  4426  4426 I A00000/GOD: [GOD] safe area top=38.9 bottom=28.0 gesture=0.0
+12-01 21:02:05.234  4426  4426 I A00000/GOD: [GOD] garden sky image ready
+12-01 21:02:05.242  4426  4426 I A00000/GOD: [GOD] garden style forward=true bloom=true powerSave=false
+12-01 21:02:05.249  4426  4426 I A00000/GOD: [GOD] garden grow clip duration=4000ms
+12-01 21:02:05.333  4426  4426 I A00000/GOD: [GOD] garden grow anchor ready anchored=true inGarden=false
+12-01 21:02:05.391  4426  4426 I A00000/GOD: [GOD] garden template ready variant=models/flower_daisy_c0_lod0.glb lod=0 tris=270
+12-01 21:02:05.678  4426  4426 I A00000/GOD: [GOD] garden island ready root=GardenOfDays_MonthlyGarden
+12-01 21:02:05.678  4426  4426 I A00000/GOD: [GOD] garden scene ready templates=1 slots=31 focus=
+12-01 21:02:05.698  4426  4426 I A00000/GOD: [GOD] garden rebuild lod=auto(0) slots=0 nodes=1 tris=0
+12-01 21:02:05.698  4426  4426 I A00000/GOD: [GOD] garden configure end=2026-12-01 days=1 radius=1 powerSave=false
+12-01 21:02:07.089  4426  4426 I A00000/GOD: [GOD] garden template ready variant=models/flower_daisy.glb lod=0 tris=270
+12-01 21:02:07.619  4426  4426 I A00000/GOD: [GOD] garden template ready variant=models/flower_daisy.glb lod=1 tris=142
+12-01 21:02:08.181  4426  4426 I A00000/GOD: [GOD] garden template ready variant=models/flower_daisy.glb lod=2 tris=56
+12-01 21:02:08.324  4426  4426 I A00000/GOD: [GOD] garden rebuild lod=auto(1) slots=1 nodes=27 tris=142
+12-01 21:02:08.324  4426  4426 I A00000/GOD: [GOD] garden load flowers=1 visible=1 chunks=1
+12-01 21:02:08.429  4426  4426 I A00000/GOD: [GOD] garden rebuild lod=auto(1) slots=1 nodes=27 tris=142
+12-01 21:02:08.468  4426  4426 I A00000/GOD: [GOD] garden page data demo=false records=1 flowers=1 empty=false
+12-01 21:02:08.468  4426  4426 I A00000/GOD: [GOD] garden grow request day=2026-12-01 mode=full
+12-01 21:02:08.469  4426  4426 I A00000/GOD: [GOD] garden input blocked=true
+12-01 21:02:08.469  4426  4426 I A00000/GOD: [GOD] garden grow prepare day=2026-12-01 hidden=true
+12-01 21:02:08.469  4426  4426 I A00000/GOD: [GOD] garden closeup start day=2026-12-01 from=0.00,0.20,-0.35/18.00/0.20 to=-3.15,0.45,-1.70/0.80/0.45 steps=30
+12-01 21:02:08.469  4426  4426 I A00000/GOD: [GOD] garden page mounted scene=ready
+12-01 21:02:09.905  4426  4426 I A00000/GOD: [GOD] garden rebuild lod=auto(0) slots=0 nodes=1 tris=0
+12-01 21:02:10.338  4426  4426 I A00000/GOD: [GOD] garden species grow ready id=daisy file=models/flower_daisy.glb dur=3967ms
+12-01 21:02:10.392  4426  4426 I A00000/GOD: [GOD] garden grow clip start day=2026-12-01 anchor=-3.15,0.08,-1.70 visible=true scale=1.60/1.60/1.60
+12-01 21:02:10.444  4426  4426 I A00000/GOD: [GOD] garden grow clip day=2026-12-01 dur=3967ms
+12-01 21:02:10.455  4426  4426 I A00000/GOD: [GOD] garden species grow progress=0.015
+12-01 21:02:11.526  4426  4426 I A00000/GOD: [GOD] garden species grow progress=0.285
+12-01 21:02:12.543  4426  4426 I A00000/GOD: [GOD] garden species grow progress=0.542
+12-01 21:02:13.616  4426  4426 I A00000/GOD: [GOD] garden species grow progress=0.812
+12-01 21:02:14.609  4426  4426 I A00000/GOD: [GOD] garden input blocked=false
+12-01 21:02:14.637  4426  4426 I A00000/GOD: [GOD] garden grow finished day=2026-12-01 clip=true

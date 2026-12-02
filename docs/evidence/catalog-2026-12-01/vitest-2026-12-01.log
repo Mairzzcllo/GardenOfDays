@@ -1,0 +1,423 @@
+﻿
+ RUN  v3.2.7 E:/code/huawei/GardenOfDays
+
+ 鉁?[39m tests/three/monthlySlots.test.ts > pure/monthlySlots > 31 涓Ы锛? 鍒?脳 4 琛岋紝绗?32 鏍间负绌?[32m 2ms
+ 鉁?[39m tests/three/monthlySlots.test.ts > pure/monthlySlots > 妲戒腑蹇冧笌 GLB 涓€鑷?[32m 1ms
+ 鉁?[39m tests/three/monthlySlots.test.ts > pure/monthlySlots > 鏃ユ湡瑙ｆ瀽涓庢湀浠藉ぉ鏁?[32m 1ms
+ 鉁?[39m tests/three/monthlySlots.test.ts > pure/monthlySlots > 鍑犲彿鏄犲皠鍒扮鍑犱釜妲?[32m 0ms
+ 鉁?[39m tests/three/monthlySlots.test.ts > pure/monthlySlots > 鑷劧鏈堝竷灞€锛?1 鏈?30 涓?cell锛屾寜鏃ュ彿钀戒綅 2ms
+ 鉁?[39m tests/three/monthlySlots.test.ts > pure/monthlySlots > 鑷劧鏈堝竷灞€锛? 鏈?28 涓?cell 0ms
+ 鉁?[39m tests/three/monthlySlots.test.ts > pure/monthlySlots > 闈炴硶鏃ユ湡鎶涢敊 1ms
+ 鉁?[39m tests/three/layout.test.ts > pure/layout > 365 澶╃獥鍙ｉ鏈笌鍧楁爣绛?[32m 5ms
+ 鉁?[39m tests/three/layout.test.ts > pure/layout > 鍧楃储寮曚笌 monthLabel 瀵瑰簲锛宑hunkOfDay 鍙弽鏌?[32m 1ms
+ 鉁?[39m tests/three/layout.test.ts > pure/layout > X/Z 缃戞牸涓庡懆琛?[32m 1ms
+ 鉁?[39m tests/three/layout.test.ts > pure/layout > 闂板勾 02-29 鍚堟硶 0ms
+ 鉁?[39m tests/three/layout.test.ts > pure/layout > 闈炴硶鍙傛暟鎶?garden-layout-invalid 1ms
+ 鉁?[39m tests/three/layout.test.ts > pure/layout > visibleChunkIndices 澶瑰彇涓庡崐寰?[32m 1ms
+ 鉁?[39m tests/three/layout.test.ts > pure/layout > hashOffset 纭畾鎬т笖钀藉湪绾﹀畾鑼冨洿 0ms
+ 鉁?[39m tests/domain/mood.test.ts > isMoodColorId > 12 绉嶅浐瀹氳壊 ID 鍏ㄩ儴鍒ゅ畾涓虹湡 2ms
+ 鉁?[39m tests/domain/mood.test.ts > isMoodColorId > 鏈煡鑹层€佺┖涓蹭笌闈炲瓧绗︿覆鍒ゅ畾涓哄亣 0ms
+ 鉁?[39m tests/domain/mood.test.ts > colorIdForMood > 鍛戒腑蹇冩儏杩斿洖鍏?colorId 0ms
+ 鉁?[39m tests/domain/mood.test.ts > colorIdForMood > 鏈懡涓繑鍥?null锛屼笉鍥炶惤榛樿鑹?[32m 0ms
+ 鉁?[39m tests/domain/mood.test.ts > colorIdForMood > 鍛戒腑椤?colorId 涓虹┖鏃惰繑鍥?null 0ms
+ 鉁?[39m tests/domain/mood.test.ts > normalizeMoodPalette > 绌烘暟缁勫悎鎴愬浐瀹?5 椤瑰苟鎸?joy/calm/sad/angry/tired 鎺掑簭 1ms
+ 鉁?[39m tests/domain/mood.test.ts > normalizeMoodPalette > 涔卞簭杈撳叆浠嶆寜鍥哄畾椤哄簭杈撳嚭锛岀己澶遍」鐢ㄩ粯璁よ壊鏉胯ˉ榻?[32m 0ms
+ 鉁?[39m tests/domain/mood.test.ts > normalizeMoodPalette > 闈炴硶 colorId 鍥炶惤鍒拌蹇冩儏鐨勯粯璁よ壊 0ms
+ 鉁?[39m tests/domain/mood.test.ts > normalizeMoodPalette > 绌哄悕瀛楀洖钀藉埌榛樿鍚?[32m 0ms
+ 鉁?[39m tests/domain/mood.test.ts > normalizeMoodPalette > 杈撳叆涓?undefined/null 鏃跺洖钀藉畬鏁撮粯璁よ壊鏉?[32m 0ms
+ 鉁?[39m tests/domain/mood.test.ts > normalizeMoodPalette > 蹇界暐鏈煡蹇冩儏涓庡潖椤癸紝鍧忛」鎵€鍦ㄤ綅缃敤榛樿鍊?[32m 1ms
+ 鉁?[39m tests/domain/mood.test.ts > normalizeMoodPalette > 杩斿洖鍏ㄦ柊瀵硅薄锛屼笉涓庨粯璁よ壊鏉挎垨鍏ュ弬鍏变韩寮曠敤 1ms
+ 鉁?[39m tests/domain/unlock.test.ts > UNLOCK_RULES > 鍥哄畾 9 鏉′笖 flowerId 鍞竴 2ms
+ 鉁?[39m tests/domain/unlock.test.ts > UNLOCK_RULES > kind 浠呬笁绉嶏紝first-mode 瑕嗙洊鍥涚妯″紡 2ms
+ 鉁?[39m tests/domain/unlock.test.ts > UNLOCK_RULES > streak 闃堝€间负 30/100 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > UNLOCK_RULES > mood-combo 瑕嗙洊鍠滄偊/骞抽潤/闅捐繃涓?minStreak 鈮?1 1ms
+ 鉁?[39m tests/domain/unlock.test.ts > UNLOCK_RULES > 鑺遍敭涓庢潯浠舵寜濂戠害琛ㄥ浐瀹?[32m 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 棣栨妯″紡瑙ｉ攣 > 鍥涚妯″紡鍚勮嚜瑙ｉ攣瀵瑰簲鑺卞苟鍐欏叆鏃堕棿涓?seen 1ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 棣栨妯″紡瑙ｉ攣 > 妯″紡涓嶅尮閰嶄笉瑙ｉ攣 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 杩炵画澶╂暟瑙ｉ攣 > 30 澶╄竟鐣岋細29 澶╀笉瑙ｉ攣銆?0 澶╄В閿?[32m 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 杩炵画澶╂暟瑙ｉ攣 > 100 澶╄竟鐣岋細99 澶╀笉瑙ｉ攣銆?00 澶╄В閿?[32m 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 蹇冩儏缁勫悎瑙ｉ攣 > 涓夌蹇冩儏鍦ㄨ繛缁?3 澶╂椂鍚勮嚜瑙ｉ攣 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 蹇冩儏缁勫悎瑙ｉ攣 > 杩炵画澶╂暟杈圭晫锛? 澶╀笉瑙ｉ攣銆? 澶╄В閿?[32m 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 蹇冩儏缁勫悎瑙ｉ攣 > 蹇冩儏涓嶅尮閰嶆垨蹇冩儏涓虹┖涓嶈В閿?[32m 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 鍓嶇疆涓庡箓绛?[2m > stage 灏忎簬 4 鏃跺畬鍏ㄤ笉璇勪及涓斾粛娣辨嫹璐?[32m 3ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 鍓嶇疆涓庡箓绛?[2m > 宸茶В閿佷笉閲嶅瑙ｉ攣锛宖irstUnlockedAt 涓?seen 淇濈暀 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 鍓嶇疆涓庡箓绛?[2m > 棣栨瑙ｉ攣鏃朵繚鐣欏師鏈?seen=true 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 鍓嶇疆涓庡箓绛?[2m > 杩炵画涓ゆ璋冪敤骞傜瓑 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 鍓嶇疆涓庡箓绛?[2m > 涓€娆℃弧瓒冲涓潯浠舵椂鎸夎鍒欒〃椤哄簭杩斿洖澶氫釜 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 鍓嶇疆涓庡箓绛?[2m > 涓嶄慨鏀瑰叆鍙傚苟淇濈暀瑙勫垯琛ㄥ鐨?catalog 椤?[32m 0ms
+ 鉁?[39m tests/domain/unlock.test.ts > evaluateUnlocks 鍓嶇疆涓庡箓绛?[2m > 瑙勫垯鍛戒腑浣?catalog 涓嶅惈璇ヨ姳鏃朵笉瑙ｉ攣涔熶笉鏂板 0ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 1鈥? 澶╋細1 涓姳鑲?[32m 1ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 4鈥? 澶╋細2 涓姳鑲?[32m 0ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 8鈥?0 澶╋細3 涓姳鑲?[32m 0ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 30 澶╀互涓婏細5 涓姳鑲?[32m 0ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 闃舵杈圭晫 3/4銆?/8銆?0/31 绮剧‘鍒囨崲 0ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 鎴愭湰闅忓ぉ鏁伴潪閫掑噺锛屼笖鍙彇 1/2/3/5 鍥涙。 20ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 0 澶╀笌璐熸暟鎶?RangeError 1ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 闈炴暣鏁版姏 RangeError 0ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 闈炴湁闄愭暟鎶?RangeError 0ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 閿欒淇℃伅鏄庣‘鎸囧嚭闈炴硶 gap 1ms
+ 鉁?[39m tests/domain/fertilizer.test.ts > fertilizerCostForGap > 杩愯鏃堕潪 number 杈撳叆鍚屾牱鎷掔粷 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > toDayKey > 杈撳嚭鏈湴 YYYY-MM-DD 骞跺鏈?鏃ヨˉ闆?[32m 1ms
+ 鉁?[39m tests/domain/dateKey.test.ts > toDayKey > 浠ユ湰鍦?00:00 涓烘棩鐣岋細鍚屾棩 23:59:59.999 浠嶆槸褰撳ぉ 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > toDayKey > 璺ㄥぉ锛氭鏃?00:00:00.000 鍒囨崲鏃ユ湡閿?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > toDayKey > 璺ㄥ勾锛?2-31 23:59:59.999 涓?01-01 00:00:00.000 鍒嗗睘涓ゅ勾 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > toDayKey > 闂板勾 2024-02-29 鍙甯歌緭鍑?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > toDayKey > 骞冲勾 2 鏈堟湯涓嶄骇鐢?02-29 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > toDayKey > 鏁寸櫨骞翠唤鎸夊叕鍘嗛棸骞磋鍒欏鐞嗭紙2000 闂板勾锛?100 闈為棸骞达級 1ms
+ 鉁?[39m tests/domain/dateKey.test.ts > toDayKey > 闈炴硶 Date 鎶涘嚭鏄庣‘閿欒 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > assertDayKey > 鎺ュ彈鐪熷疄瀛樺湪鐨勬棩鏈熼敭 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > assertDayKey > 鎷掔粷鏍煎紡閿欒 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > assertDayKey > 鎷掔粷涓嶅瓨鍦ㄧ殑鏃ュ巻鏃ユ湡 1ms
+ 鉁?[39m tests/domain/dateKey.test.ts > compareDayKey > 鍚屼竴澶╄繑鍥?0 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > compareDayKey > 鎸夊勾/鏈?鏃ュ瓧鍏稿簭姣旇緝 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > compareDayKey > 闈炴硶閿弬涓庢瘮杈冩椂鎶涢敊 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > isFutureDay > 褰撳ぉ浠绘剰鏃跺埢閮戒笉鏄湭鏉ワ紙鍚?23:59:59.999锛?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > isFutureDay > 杩囧幓鏃ユ湡涓嶆槸鏈潵 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > isFutureDay > 娆℃棩銆佹鏈堛€佹骞撮兘鏄湭鏉?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > isFutureDay > 鏈潵鍒ゅ畾鍙湅鏈湴鏃ユ湡锛屼笉鍙?now 褰撳ぉ鏃堕棿褰卞搷 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > isFutureDay > 闈炴硶鏃ユ湡閿姏閿?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > addDays / nextDayKey / prevDayKey > 鎸夎嚜鐒舵棩鎺ㄨ繘锛岃法鏈?璺ㄥ勾/闂板勾姝ｇ‘ 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > addDays / nextDayKey / prevDayKey > 0 涓庡鏃ュ亸绉?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > addDays / nextDayKey / prevDayKey > next/prev 浜掍负閫嗘搷浣?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > addDays / nextDayKey / prevDayKey > 闈炴硶閿垨闈炴暣鏁板亸绉绘姏閿?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > daysBetweenDayKeys > 鍚屾棩 0锛岀浉閭?1锛岄『搴忛鍊掍负璐?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > daysBetweenDayKeys > 璺ㄦ湀/璺ㄥ勾/闂板勾鎸夎嚜鐒舵棩璁＄畻 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > daysBetweenDayKeys > 涓?addDays 涓€鑷?[32m 0ms
+ 鉁?[39m tests/domain/dateKey.test.ts > daysBetweenDayKeys > 闈炴硶閿姏閿?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > addHabit > 杩藉姞鍒版湯灏惧苟淇濇寔 order 杩炵画 3ms
+ 鉁?[39m tests/features/settingsModel.test.ts > addHabit > id 鍞竴涓斾笉鏀瑰叆鍙?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > addHabit > 瓒呰繃 5 椤规姏 settings-limit 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > addHabit > 鍚嶇О绌虹櫧鎴栬秴 20 鐮佺偣鎶?settings-invalid-name 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > addHabit > 鏂板鏃堕潪娉曢鑹插洖钀?amber 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > updateHabit > patch 鍙敼鎻愪緵鐨勫瓧娈?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > updateHabit > 闈炴硶棰滆壊淇濇寔涓嶅彉 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > updateHabit > 鍚堟硶棰滆壊鐢熸晥 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > updateHabit > 鏈煡 id 鎶?settings-not-found 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > updateHabit > 闈炴硶鍚嶇О鎶?settings-invalid-name 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > removeHabit / moveHabit > 鍒犻櫎鍚?order 閲嶆帓 0..n-1 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > removeHabit / moveHabit > 鏈煡 id 鎶?settings-not-found 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > removeHabit / moveHabit > 涓?涓嬬Щ浜ゆ崲浣嶇疆骞朵繚鎸?order 杩炵画 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > task 绛変环鎿嶄綔 > add/update/remove/move 涓庝範鎯竴鑷?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > task 绛変环鎿嶄綔 > 涓婇檺涓庡悕绉版牎楠屽悓鏍烽€傜敤 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > setMode > 鍒囨崲妯″紡杩斿洖鏂板璞?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > setMode > 鍥涙ā寮忓潎鍙缃?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > setOnboardingDone > 缃?false 鍚庡叾浣欏瓧娈典笉鍙橈紝涓斾笉淇敼鍘熷璞?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > setOnboardingDone > 涔犳儻/浠诲姟/蹇冩儏璋冭壊鏉夸负鏂版暟缁勶紝鏀逛竴澶勪笉褰卞搷鏃у€?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > setMoodColor > 鏇存柊鎸囧畾蹇冩儏棰滆壊 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > setMoodColor > 闈炴硶棰滆壊淇濇寔鍘熷€?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > setMoodColor > 鏈煡蹇冩儏鎶?settings-not-found 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > ledgerRows > 鍊掑簭骞舵槧灏勪腑鏂囧師鍥?[32m 0ms
+ 鉁?[39m tests/features/settingsModel.test.ts > ledgerRows > 绌烘祦姘磋繑鍥炵┖鏁扮粍 0ms
+stdout | tests/three/catalog.test.ts > FlowerVisualCatalog > 鏈煡 flowerId 鍥炶惤鍒板崰浣嶄笖涓嶆姏閿?[GOD] visual fallback
+
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > resolve 鍗犱綅鍝佺杩斿洖鍏ュ彛涓庝笁妗?LOD 4ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > 鍗犱綅鑺辩殑棰滆壊浠嶆槧灏勫埌 3 鑹查洀鑿婂彉浣?[32m 0ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > 涔濈鐪熷疄鑺卞悇鑷娇鐢ㄧ嫭绔?GLB 1ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > 鏋悗浣跨敤鐙珛璧勪骇涓庢潗璐?[32m 0ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > 鏃?id 褰掍竴鍒版柊鍝佺瑙嗚 0ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > 鏈煡 flowerId 鍥炶惤鍒板崰浣嶄笖涓嶆姏閿?[32m 1ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > variantOf 瀵?12 鑹茬‘瀹氫笖钀藉湪 0..2 2ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > animKeys 浣跨敤 grow/idle/withered 0ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > ids 杩斿洖 9 涓唴瀹瑰搧绉嶄笖椤哄簭涓?FLOWER_IDS 涓€鑷?[32m 1ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > 9 涓搧绉嶅悕绉?鑺辫/绋€鏈夊害鏉ヨ嚜 FlowerDefs 1ms
+ 鉁?[39m tests/three/catalog.test.ts > FlowerVisualCatalog > 鏈煡鍝佺鍥炶惤鍗犱綅鍚嶇О涓庤姳璇?[32m 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 鏄ㄦ棩 growing 涓?stage < 4 杞?withered锛寀pdatedAt 鍐?nowMs 3ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 鏄ㄦ棩 stage 4 bloomed 涓嶅姩 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > repaired 涓嶅姩 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > stage 4 涓?growing 涓嶆弧瓒?stage < 4锛屼笉杞?withered 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 浠婂ぉ鍙婃湭鏉ヨ褰曚笉鍔?[32m 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 宸?withered 骞傜瓑锛氶噸澶嶈皟鐢ㄧ浜屾 witheredKeys 涓虹┖ 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 杈撳嚭鎸?dateKey 鍗囧簭锛岃緭鍏ヤ贡搴?[32m 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 缂哄け鏃ヤ笉琛ヨ褰?[32m 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 閲嶅 dateKey 鍙栧悗鑰?[32m 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 杈撳嚭涓烘繁鎷疯礉锛屼慨鏀硅緭鍑轰笉褰卞搷杈撳叆 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 鏈敼鍔ㄨ褰曚篃鏄繁鎷疯礉 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 绌烘暟缁勮繑鍥炵┖缁撴灉 0ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > todayDayKey 闈炴硶鏃舵姏閿?[32m 1ms
+ 鉁?[39m tests/domain/dayRollover.test.ts > applyDayEnd > 璁板綍 dateKey 闈炴硶鏃舵姏閿?[32m 0ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository.init > 绌哄瓨鍌ㄦ椂鍐欏叆骞惰繑鍥為粯璁ゅ€?[32m 4ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository.init > 璇诲彇宸叉湁鏁版嵁骞朵慨姝ｅ潖椤?[32m 2ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository.init > 瀛樺偍璇诲彇澶辫触鎶?store-write-failed 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository.saveDay > 鍚?dateKey 瑕嗙洊鑰岄潪杩藉姞 2ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository.saveDay > listDays 鎸?dateKey 鍗囧簭杩斿洖鏂版暟缁?[32m 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository.saveDay > 闈炴硶 DTO 鎷掔粷涓斾笉鍐欏叆鍐呭瓨 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository 闃叉姈涓?flush > saveDay 鍚?200ms 鍐呬笉钀界洏锛屽埌鏈熷悗鑷姩 flush 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository 闃叉姈涓?flush > 杩炵画鍐欏叆鍚堝苟涓轰竴娆¤惤鐩橈紙闃叉姈閲嶇疆锛?[32m 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository 闃叉姈涓?flush > 娴嬭瘯閽╁瓙鍙缉鐭槻鎶栫獥鍙?[32m 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository 闃叉姈涓?flush > flush 鏈熼棿鐨勬柊鍐欏叆涓嶄細琚剰鏍囪娓呯悊鍚炴帀 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository 闃叉姈涓?flush > flush 鍐欏叆澶辫触鏃跺洖婊氬唴瀛樺苟鎶?store-write-failed 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository 闃叉姈涓?flush > settings 鍐欏叆澶辫触涔熷洖婊氬埌鏃у€?[32m 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository 闃叉姈涓?flush > flush 鐨勫瓨鍌ㄥ眰 flush 澶辫触涔熷洖婊?[32m 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository.clearAll > 娓呯┖瀛樺偍骞堕噸缃唴瀛樹负榛樿锛屽彇娑堝緟钀界洏 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository 鏈垵濮嬪寲 > 璇绘帴鍙ｆ姏 not-initialized 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository 鏈垵濮嬪寲 > 鍐欐帴鍙?reject not-initialized 1ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository.snapshot > 杩斿洖娣辨嫹璐濓紝璋冪敤鏂逛笉鑳芥敼鍐呴儴鐘舵€?[32m 0ms
+ 鉁?[39m tests/data/localRepository.test.ts > LocalRepository.snapshot > markOnboardingDone 璧?saveSettings 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeSettings > 缂哄瓧娈垫椂鍥炶惤榛樿鍊?[32m 2ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeSettings > 淇濈暀鍚堟硶瀛楁锛岄潪娉曟灇涓惧洖钀?[32m 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeSettings > habits/tasks 瓒呰繃 5 椤规椂鎴柇骞堕噸鎺?order 涓?0..n-1 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeSettings > order 涔卞簭鏃舵寜鏁扮粍椤哄簭閲嶆帓锛岄潪娉?enabled/createdAt 灏卞湴淇 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeSettings > moodPalette 闈炴硶鎴栫己澶辨椂鍥炶惤榛樿鑹叉澘锛屼笖杩斿洖鍓湰 1ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeSettings > habits 涓嶆槸鏁扮粍鏃跺洖钀界┖鏁扮粍 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeDayRecord > 淇濈暀鍚堟硶璁板綍 1ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeDayRecord > stage 瓒婄晫鎴栭潪鏁存暟鎶?invalid-dto 1ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeDayRecord > 闈炴硶 dateKey 鎶?invalid-dto 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeDayRecord > 闈炴硶 mode/status 鍥炶惤涓?checkin/growing锛屽悎娉曞€间繚鐣?[32m 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeDayRecord > 鏁扮粍缂哄け鎴栫被鍨嬮敊璇椂鍥炶惤绌烘暟缁?[32m 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeDayRecord > note/moodId/totalCount/鏃堕棿鎴冲氨鍦颁慨姝?[32m 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeWallet > 鑺辫偉鏁伴噺闈炶礋锛岃处鏈涪寮冮潪娉曢」骞朵繚鐣欒礋 delta 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeWallet > ledger 缂哄け鏃跺洖钀界┖鏁扮粍 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeCatalog > 涓㈠純鏃?flowerId 鐨勯」锛屽竷灏斾笌鏃堕棿鎴冲厹搴?[32m 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeCatalog > 闈炴暟缁勮緭鍏ヨ繑鍥炵┖鏁扮粍 0ms
+ 鉁?[39m tests/data/migration.test.ts > migrateMeta > 鏃х増鏈ˉ榻?schemaVersion 骞朵慨姝ｆ椂闂存埑 0ms
+ 鉁?[39m tests/data/migration.test.ts > migrateMeta > 褰撳墠鐗堟湰淇濈暀鍚堟硶鏃堕棿鎴?[32m 0ms
+ 鉁?[39m tests/data/migration.test.ts > migrateMeta > schemaVersion 楂樹簬褰撳墠鐗堟湰鎶?invalid-dto 0ms
+ 鉁?[39m tests/data/migration.test.ts > encodeDays / decodeDays > encodeDays 鎸?dateKey 鍗囧簭杈撳嚭鎸佷箙鍖栧璞?[32m 0ms
+ 鉁?[39m tests/data/migration.test.ts > encodeDays / decodeDays > decodeDays 璺宠繃闈炴硶椤癸紝淇濈暀濂介」 0ms
+ 鉁?[39m tests/data/migration.test.ts > encodeDays / decodeDays > decodeDays(null) 杩斿洖绌烘暟缁?[32m 0ms
+ 鉁?[39m tests/data/migration.test.ts > encodeDays / decodeDays > encode/decode 寰€杩斾竴鑷?[32m 0ms
+ 鉁?[39m tests/data/migration.test.ts > encodeJson > 搴忓垪鍖栦负绱у噾 JSON 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeDayRecord note 褰掍竴锛圡2 鍐宠锛?[2m > 鎶樿涓哄崟绌烘牸銆佸幓棣栧熬绌虹櫧 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeDayRecord note 褰掍竴锛圡2 鍐宠锛?[2m > 瓒呰繃 100 瀛楃鎴柇 0ms
+ 鉁?[39m tests/data/migration.test.ts > sanitizeWallet 娴佹按涓婇檺锛圡2 鍐宠锛?[2m > 瓒呰繃 200 鏉′繚鐣欐渶杩?200 鏉?[32m 0ms
+ 鉁?[39m tests/domain/planting.test.ts > mapStageByRatio > 濂戠害杈圭晫琛?total 1鈥? 2ms
+ 鉁?[39m tests/domain/planting.test.ts > mapStageByRatio > 0 椤瑰畬鎴愭垨绌烘€婚噺鎶?no-progress 0ms
+ 鉁?[39m tests/domain/planting.test.ts > mapStageByRatio > 瓒呰繃鎬婚噺鏃跺皝椤?4銆? 椤规椂淇濆簳 1 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > checkin 鐩磋揪 4锛屽揩鐓т负绌?[32m 1ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > mood 鐩磋揪 4 骞惰褰?moodId 涓庤皟鐢ㄦ柟绠楀ソ鐨?colorId 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > habit 鎸夊畬鎴愭瘮渚嬫帹杩涗笖鍙繚鐣欎範鎯揩鐓?[32m 1ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > task 鎸夊畬鎴愭瘮渚嬫帹杩涗笖鍙繚鐣欎换鍔″揩鐓?[32m 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > completedIds 鍘婚噸骞朵涪寮冨揩鐓у ID 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > note 鍘婚灏剧┖鐧姐€佹姌琛屽苟鎴柇 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > mood 鐨?moodId 涓?null 鎶?invalid-mode-input 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > flowerId 涓虹┖鎶?invalid-mode-input 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > 鏈煡 mode 鎶?invalid-mode-input 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > habit/task 绌哄揩鐓ф姏 empty-snapshot 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > habit/task 鍛戒腑 0 椤规姏 no-progress 0ms
+ 鉁?[39m tests/domain/planting.test.ts > createDay > dateKey 鍙栨敞鍏ユ椂闂寸殑鏈湴鏃ュ巻鏃?[32m 0ms
+ 鉁?[39m tests/domain/planting.test.ts > plantDay 鍒涘缓 > existing 涓?null 鏃跺垱寤哄苟杩斿洖 created=true 0ms
+ 鉁?[39m tests/domain/planting.test.ts > plantDay 姣忔棩鍞竴涓庢ā寮忛攣瀹?[2m > 鍚屾棩宸叉湁鑺憋細created=false銆乨ateKey 涓嶅彉銆佸拷鐣ュ叆鍙傛ā寮?[32m 0ms
+ 鉁?[39m tests/domain/planting.test.ts > plantDay 姣忔棩鍞竴涓庢ā寮忛攣瀹?[2m > existing.dateKey 涓庢敞鍏ユ棩涓嶄竴鑷存姏 stale-day 1ms
+ 鉁?[39m tests/domain/planting.test.ts > plantDay 姣忔棩鍞竴涓庢ā寮忛攣瀹?[2m > 宸叉湁璁板綍鏃跺拷鐣ュ叆鍙傛ā寮忥紙鍚潪娉曞€硷級 0ms
+ 鉁?[39m tests/domain/planting.test.ts > plantDay 姣忔棩鍞竴涓庢ā寮忛攣瀹?[2m > 蹇収鍥哄畾锛氶厤缃彉鍖栦笉鏀瑰啓 habitIds/totalCount 0ms
+ 鉁?[39m tests/domain/planting.test.ts > plantDay 姣忔棩鍞竴涓庢ā寮忛攣瀹?[2m > 鍚屾棩鎺ㄨ繘锛歴tage 涓婂崌銆佷笉闄嶇骇銆乽pdatedAt 鏇存柊 0ms
+ 鉁?[39m tests/domain/planting.test.ts > plantDay 姣忔棩鍞竴涓庢ā寮忛攣瀹?[2m > 閲嶅鎻愪氦鍚屼竴瀹屾垚闆?changed=false锛屼粛涓嶅垱寤虹浜屾湹 0ms
+ 鉁?[39m tests/domain/planting.test.ts > plantDay 姣忔棩鍞竴涓庢ā寮忛攣瀹?[2m > 鎺ㄨ繘鏃朵涪寮冨揩鐓у涓庨噸澶?ID 0ms
+ 鉁?[39m tests/domain/planting.test.ts > plantDay 姣忔棩鍞竴涓庢ā寮忛攣瀹?[2m > checkin/mood 宸叉湁璁板綍锛氬師鏍疯繑鍥炰笖 changed=false 0ms
+ 鉁?[39m tests/domain/planting.test.ts > advanceDay > stage 鍙涓嶅噺骞舵洿鏂?updatedAt 0ms
+ 鉁?[39m tests/domain/planting.test.ts > advanceDay > 鍙繚鐣欏揩鐓у唴 ID 骞跺幓閲?[32m 0ms
+ 鉁?[39m tests/domain/planting.test.ts > advanceDay > checkin/mood 鍘熸牱杩斿洖锛堟繁鎷疯礉锛?[32m 0ms
+ 鉁?[39m tests/domain/planting.test.ts > advanceDay > 鎺ㄨ繘鍒?4 闃舵鏃剁姸鎬佸崌涓?bloomed 0ms
+ 鉁?[39m tests/domain/planting.test.ts > advanceDay > repaired 璁板綍鍚屾棩鎺ㄨ繘淇濇寔 repaired 0ms
+ 鉁?[39m tests/domain/planting.test.ts > advanceDay > withered 璁板綍鍚屾棩鎺ㄨ繘涓嶅娲?[32m 0ms
+ 鉁?[39m tests/domain/planting.test.ts > advanceDay > habit 蹇収涓虹┖鎶?empty-snapshot 0ms
+ 鉁?[39m tests/domain/planting.test.ts > 娣辨嫹璐濅笌寮曠敤闅旂 > createDay 杩斿洖鍊间笉涓庡叆鍙傚叡浜暟缁?[32m 0ms
+ 鉁?[39m tests/domain/planting.test.ts > 娣辨嫹璐濅笌寮曠敤闅旂 > plantDay 鎺ㄨ繘缁撴灉涓嶄笌 existing 鍏变韩鏁扮粍 0ms
+ 鉁?[39m tests/domain/planting.test.ts > 鏃堕棿娉ㄥ叆涓庡彲閲嶅鎬?[2m > 鍚屼竴 nowMs 澶氭璋冪敤缁撴灉瀹屽叏涓€鑷?[32m 0ms
+ 鉁?[39m tests/domain/planting.test.ts > 鏃堕棿娉ㄥ叆涓庡彲閲嶅鎬?[2m > 涓嶅悓 nowMs 鍚屾棩鎺ㄨ繘 updatedAt锛宒ateKey 涓嶅彉 0ms
+ 鉁?[39m tests/domain/planting.test.ts > normalizeNote 杞彂 > 涓?text.ts 瑙勫垯涓€鑷?[32m 0ms
+ 鉁?[39m tests/three/viewModel.test.ts > buildGardenView > 绌烘暟缁勮繑鍥炵┖鎬?[32m 3ms
+ 鉁?[39m tests/three/viewModel.test.ts > buildGardenView > 涓㈠純鏈潵鏃ユ湡 1ms
+ 鉁?[39m tests/three/viewModel.test.ts > buildGardenView > 绐楀彛杈圭晫锛氫粖澶?364 淇濈暀銆佷粖澶?365 涓㈠純 0ms
+ 鉁?[39m tests/three/viewModel.test.ts > buildGardenView > 涔卞簭杈撳叆杈撳嚭鎸?dayKey 鍗囧簭 0ms
+ 鉁?[39m tests/three/viewModel.test.ts > buildGardenView > todayStage 鍙栦粖澶╄褰曪紝鏃犺褰曚负 0 0ms
+ 鉁?[39m tests/three/viewModel.test.ts > buildGardenView > latestDayKey 涓虹獥鍙ｅ唴鏈€澶?dayKey 0ms
+ 鉁?[39m tests/three/viewModel.test.ts > buildGardenView > 涓嶄慨鏀硅皟鐢ㄨ€呬紶鍏ョ殑鏁扮粍涓庤褰?[32m 2ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 1. 瀹屾暣鏃ョ敓鍛藉懆鏈?[2m > habit 1/4 鍒涘缓 鈫?鍚屾棩琛ユ弧缁芥斁 鈫?娆℃棩/绗笁鏃?applyDayEnd 骞傜瓑 鈫?杩炵画 1 澶?[32m 6ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 2. 鏂閾捐矾 > stage 2 鈫?娆℃棩 withered 鈫?杩炵画涓柇 鈫?缂哄彛鎴愭湰 1/2/3/5 鈫?琛ユ晳鍚庤鍏ヨ繛缁?鈫?涓嶅彲閲嶅琛ユ晳 2ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 3. 鑺辫偉涓嶈冻涓庝綑棰濊竟鐣?[2m > 浣欓 cost-1 涓嶅彲琛ユ晳锛涗綑棰?cost 鎭板ソ褰掗浂锛涗袱娆℃柟妗堥兘鍙拷鍔犱竴鏉℃祦姘?[32m 2ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 4. 姣忔棩鍞竴 > 鍚屼竴 nowMs 涓ゆ plantDay 鍙惤涓€鏉¤褰曪紱鎹㈡ā寮忓叆鍙ｄ笉浜х敓绗簩鏈?[32m 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 5. 0 椤逛笌绌哄揩鐓?[2m > no-progress / empty-snapshot 鍧囦笉浜х敓璁板綍 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 6. 鏃堕棿涓庢棩鐣?[2m > 23:59:59.999 涓庢鏃?00:00:00.000 鍒嗗睘涓嶅悓 dateKey 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 6. 鏃堕棿涓庢棩鐣?[2m > 鍚屾棩浠绘剰鏃跺埢鍒涘缓/鎺ㄨ繘閮借惤鍦ㄥ悓涓€ dateKey 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 6. 鏃堕棿涓庢棩鐣?[2m > 璺ㄥ勾 12-31 鈫?01-01 杩炵画涓嶈鍒や腑鏂?[32m 0ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 6. 鏃堕棿涓庢棩鐣?[2m > 闂版棩 2024-02-29 鍙垱寤猴紝02-28 鈫?02-29 鈫?03-01 杩炵画 0ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 7. 鏃跺尯涓庢敼鏃堕棿鍙ｅ緞 > 鍚屼竴鏈湴鏃跺埢鐨?toDayKey 涓?plantDay dateKey 涓€鑷?[32m 0ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 7. 鏃跺尯涓庢敼鏃堕棿鍙ｅ緞 > 鍚屾棩鎶?now 寰€鍓嶈皟涓嶆敼宸插瓨鍦ㄨ褰?dateKey锛宲lantDay 骞傜瓑涓嶄骇鐢熺浜屾湹 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 8. 鏃ョ粓涓嶈ˉ璁板綍 > 缂哄け 3 澶╁悗 applyDayEnd 鍙鐞嗗凡鏈夎褰曪紝witheredKeys 鍙惈搴旀灟钀庨」 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 9. 瑙ｉ攣鑱斿姩 > 杩炵画 30 澶?bloomed 鈫?current=30 鈫?瑙ｉ攣 first-mode + camellia锛屽啀娆¤皟鐢ㄤ负绌?[32m 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 9. 瑙ｉ攣鑱斿姩 > mood 褰撴棩 stage 4 + 杩炵画 3 澶?鈫?瑙ｉ攣瀵瑰簲 mood-combo 鑺?[32m 0ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 10. 蹇冩儏鏄犲皠涓嶅洖婧?[2m > 鏀硅壊鏉垮墠鍒涘缓鐨勮褰?colorId 涓嶅彉锛宑olorIdForMood 杩斿洖鏂拌壊 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 11. 杩佺Щ鍥炲綊 > encodeDays 鈫?decodeDays 淇濈暀 repaired / bloomed / withered 涓?stage 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 11. 杩佺Щ鍥炲綊 > 杩佺Щ鏃?note 鎴柇鍒?100 骞舵姌鍙犳崲琛?[32m 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 11. 杩佺Щ鍥炲綊 > wallet ledger 250 鏉¤縼绉诲悗淇濈暀鏈€杩?200 鏉?[32m 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 11. 杩佺Щ鍥炲綊 > habits 7 椤硅縼绉诲悗淇濈暀 5 椤瑰苟閲嶆帓 order 涓?0..4 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 11. 杩佺Щ鍥炲綊 > schemaVersion 楂樹簬褰撳墠鐗堟湰鎶?invalid-dto 0ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 12. 娣辨嫹璐濅笉鍏变韩寮曠敤 > plantDay 杩斿洖鍊艰淇敼涓嶅奖鍝嶅叆鍙傝褰?[32m 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 12. 娣辨嫹璐濅笉鍏变韩寮曠敤 > applyDayEnd 杩斿洖鍊艰淇敼涓嶅奖鍝嶅叆鍙傝褰?[32m 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 12. 娣辨嫹璐濅笉鍏变韩寮曠敤 > planRepair 鐨?nextRecord / nextWallet 琚慨鏀逛笉褰卞搷鍏ュ弬 1ms
+ 鉁?[39m tests/domain/boundaries.test.ts > 12. 娣辨嫹璐濅笉鍏变韩寮曠敤 > evaluateUnlocks 鐨?catalog 琚慨鏀逛笉褰卞搷鍏ュ弬 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > flowerIdForMode > 鍥涙ā寮忔槧灏勫浐瀹氳姳 2ms
+ 鉁?[39m tests/features/plantFlow.test.ts > colorIdForPlant > checkin 鍥哄畾 amber 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > colorIdForPlant > mood 鐢ㄥ績鎯呮槧灏勮壊锛屾湭鐭ュ績鎯呭洖钀介涓潪绌哄績鎯呰壊 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > colorIdForPlant > mood 棣栦釜蹇冩儏鑹蹭负绌烘椂璺冲埌涓嬩竴涓潪绌鸿壊 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > colorIdForPlant > habit 鍙栭涓凡瀹屾垚椤圭殑閰嶇疆鑹诧紝鍏舵棣栦釜鍚敤椤癸紝鏈€鍚?amber 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > colorIdForPlant > task 鎸夊悓涓€瑙勫垯閫夎壊 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > buildPlantInput > checkin 蹇収涓や晶涓虹┖銆佽姳涓烘櫒鍏?[32m 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > buildPlantInput > habit 蹇収鎸?order 鍗囧簭鍙栧惎鐢ㄩ」 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > buildPlantInput > task 蹇収鎸?order 鍗囧簭锛宧abit 渚т负绌?[32m 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > buildPlantInput > 蹇収鏈€澶?5 椤?[32m 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > buildPlantInput > mood 璁板綍 moodId锛岃壊鍙栨槧灏?[32m 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planPlantSubmit > checkin 鍒涘缓锛歡row full銆佺唤鏀惧鍔便€佽В閿佹櫒鍏?[32m 3ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planPlantSubmit > habit 閮ㄥ垎瀹屾垚锛歡row full銆佹棤缁芥斁濂栧姳銆佹棤瑙ｉ攣 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planPlantSubmit > habit 鎺ㄨ繘鍒?4锛歡row stage銆佽В閿佷笁鍙躲€佺唤鏀惧鍔?[32m 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planPlantSubmit > 宸插畬鎴愮邯褰曞啀娆℃彁浜わ細grow null銆侀挶鍖呬笉鍐嶅鍔憋紙骞傜瓑锛?[32m 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planPlantSubmit > 0 椤瑰畬鎴愭姏 no-progress 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planPlantSubmit > 鏃犲惎鐢ㄤ範鎯姏 empty-snapshot 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planPlantSubmit > 璺ㄦ棩娈嬬暀鎶?stale-day 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planPlantSubmit > mood 鍒涘缓瑙ｉ攣闈欒幉 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planNoteEdit > 澶囨敞鍙樺寲鏃惰繑鍥炲綊涓€鍚庣殑鏂拌褰?[32m 1ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planNoteEdit > 澶囨敞鏈彉鍖栬繑鍥?null 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planNoteEdit > 瓒呴暱澶囨敞鎸夌爜鐐规埅鏂埌 100 0ms
+ 鉁?[39m tests/features/plantFlow.test.ts > planNoteEdit > 璺ㄦ棩鍚庝笉鍏佽鏀瑰啓鏄ㄥぉ璁板綍 0ms
+ 鉁?[39m tests/domain/text.test.ts > normalizeNote > 鍘婚灏剧┖鐧藉苟鎶樿涓哄崟绌烘牸 4ms
+ 鉁?[39m tests/domain/text.test.ts > normalizeNote > 绌轰覆涓庣函绌虹櫧褰掍竴涓虹┖涓?[32m 0ms
+ 鉁?[39m tests/domain/text.test.ts > normalizeNote > 瓒呰繃 100 瀛楃鎴柇鍒颁笂闄?[32m 0ms
+ 鉁?[39m tests/domain/text.test.ts > normalizeNote > 鎸夌爜鐐规埅鏂紝涓嶅垏寮€浠ｇ悊瀵癸紙emoji锛?[32m 0ms
+ 鉁?[39m tests/domain/text.test.ts > normalizeNote > 闈炲瓧绗︿覆杈撳叆鍥炶惤绌轰覆 0ms
+ 鉁?[39m tests/domain/text.test.ts > trimLedger > 涓嶈冻涓婇檺鏃跺師鏍峰鍒?[32m 1ms
+ 鉁?[39m tests/domain/text.test.ts > trimLedger > 瓒呰繃涓嬮檺鏃朵繚鐣欐渶杩?N 鏉?[32m 0ms
+ 鉁?[39m tests/domain/text.test.ts > trimLedger > 榛樿涓婇檺 200 鏉?[32m 0ms
+ 鉁?[39m tests/domain/text.test.ts > trimLedger > starter 姘镐笉琚鍓紝淇濊瘉璧犻€佸箓绛?[32m 0ms
+ 鉁?[39m tests/domain/text.test.ts > trimLedger > 闈炴硶涓婇檺鍥炶惤榛樿鍊硷紝闈炴暟缁勮緭鍏ヨ繑鍥炵┖鏁扮粍 0ms
+ 鉁?[39m tests/domain/text.test.ts > trimLedger > 涓婇檺 0 杩斿洖绌烘暟缁?[32m 0ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > FLOWER_DEFS > 鍥哄畾 9 鏉★紝椤哄簭涓?M4 搂6 琛ㄤ竴鑷?[32m 4ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > FLOWER_DEFS > FLOWER_IDS 涓?FLOWER_DEFS 鍚屽簭涓?ID 鍞竴 0ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > FLOWER_DEFS > 鍚嶇О涓庣█鏈夊害鏉ヨ嚜濂戠害琛?[32m 1ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > FLOWER_DEFS > 鑺辫闀垮害涓?6鈥?4 鐮佺偣涓旈潪绌?[32m 1ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > flowerContentOf > 宸茬煡鑺辫繑鍥炲唴瀹瑰畾涔?[32m 0ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > flowerContentOf > 鏃?id 褰掍竴鍒版柊鍝佺 0ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > flowerContentOf > 鏈煡鑺卞洖钀藉崰浣嶏紝淇濈暀鍘?id 0ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > flowerContentOf > 绌哄瓧绗︿覆鍚屾牱鍥炶惤鍗犱綅 0ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > flowerContentOf > M3 鏃ц褰?flower_placeholder 鍏煎涓哄厜涔嬭姳 0ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > canonicalizeCatalog > 鏃?id 鍚堝苟鍒版柊 id锛屼繚鐣欒В閿佺姸鎬佷笌鏈€鏃╂椂闂?[32m 1ms
+ 鉁?[39m tests/data/flowerDefs.test.ts > canonicalizeCatalog > 鏈煡 id 鍘熸牱淇濈暀涓斾笉淇敼鍏ュ弬 1ms
+ 鉁?[39m tests/domain/streak.test.ts > isStreakDay > bloomed 涓?repaired 璁″叆璁″ぉ 2ms
+ 鉁?[39m tests/domain/streak.test.ts > isStreakDay > growing 涓?withered 涓嶈澶?[32m 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 绌鸿褰曪細current 涓?longest 鍧囦负 0锛宐rokenAt 涓?endDayKey 1ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 鍗曟棩 bloomed锛歝urrent 涓?longest 鍧囦负 1锛屾棤涓柇 1ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 杩炵画 7 / 30 / 100 澶╄竟鐣屽叏閲忚鍏ワ紝鏃犱腑鏂?[32m 3ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 涓棿缂哄け鏃ヤ腑鏂?current锛宐rokenAt 鎸囧悜缂哄け鏃?[32m 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 鏄ㄥぉ涓?growing 鏃朵腑鏂紝current 鍙繚鐣欎粖澶?[32m 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 鏄ㄥぉ涓?withered 鏃朵腑鏂?[32m 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > repaired 涓?bloomed 娣峰悎璁″叆杩炵画 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 涔卞簭杈撳叆涓庡崌搴忚緭鍏ョ粨鏋滀竴鑷?[32m 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 閲嶅 dateKey 鍙栧悗鑰咃細鍚庤€呰澶╁垯璁″叆 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 閲嶅 dateKey 鍙栧悗鑰咃細鍚庤€呬笉璁″ぉ鍒欎腑鏂?[32m 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > longest 涓?endDayKey 鏃犲叧锛屼笖鍙栧叏閲忔渶闀胯繛缁尯闂?[32m 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > longest 璺ㄦ湭鏉ヨ褰曠粺璁★紝涓嶅彈 endDayKey 鎴柇 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 闈炶澶╄褰曟墦鏂?longest 杩炵画鍖洪棿 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 缂哄け鏃ユ墦鏂?longest锛屼笉鎸夎褰曟潯鏁拌繛绠?[32m 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > endDayKey 褰撳ぉ缂哄け锛歝urrent 涓?0锛宐rokenAt 涓?endDayKey 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > endDayKey 褰撳ぉ闈炶澶╋細current 涓?0锛宐rokenAt 涓?endDayKey 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 杩芥函鍒版渶鏃╄澶╄褰曚笖鏇存棭鏃犺褰曪細brokenAt 涓?null 0ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 鍏ュ弬鍚潪娉?dateKey 鏃舵姏閿?[32m 5ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > endDayKey 闈炴硶鏃舵姏閿?[32m 1ms
+ 鉁?[39m tests/domain/streak.test.ts > computeStreak > 涓嶄慨鏀瑰叆鍙傛暟缁勪笌璁板綍 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 缂哄彛闃舵鎴愭湰 > 1/3/4/7/8/30/31 澶╁垎鍒姳璐?1/1/2/2/3/3/5 4ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 缂哄彛闃舵鎴愭湰 > 璺ㄦ湀璺ㄥ勾缂哄彛鎸夎嚜鐒舵棩璁?[32m 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 鑺辫偉鍏呰冻 > 绮剧‘鎵ｅ噺鑺辫偉骞惰拷鍔?repair 娴佹按 2ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 鑺辫偉鍏呰冻 > nextRecord 缃负 repaired/stage 4/updatedAt=nowMs 1ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 鑺辫偉鍏呰冻 > 蹇収涓庡叾浣欏瓧娈典繚鎸佷笉鍙橈紙鍊肩浉绛夈€佹暟缁勫紩鐢ㄤ笉鍚岋級 2ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 鑺辫偉鍏呰冻 > 杩斿洖鐨?ledger 鏄叏鏂版暟缁?[32m 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 鑺辫偉涓嶈冻 > affordable=false 涓斾袱涓?next 涓?null锛屼笉鎶涢敊 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 鑺辫偉涓嶈冻 > 涓嶈冻鏃跺叆鍙傛湭琚慨鏀?[32m 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 浣欓杈圭晫 > 缂哄彛 4 澶╂垚鏈?2锛氫綑棰濇伆濂?2 鍙ˉ鏁戝苟鎵ｅ埌 0 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 浣欓杈圭晫 > 浣欓姣旀垚鏈 1 涔熷彲琛ユ晳 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 浣欓杈圭晫 > 浣欓姣旀垚鏈皯 1 涓嶅彲琛ユ晳 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 閿欒鐮?[2m > growing/bloomed/宸?repaired 鍧囦负 not-withered 1ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 閿欒鐮?[2m > 鏈潵鏃ユ湡涓?future-day 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 閿欒鐮?[2m > 鍚屾棩 withered锛坓ap 0锛変负 not-withered 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 閿欒鐮?[2m > 璐熸暟鑺辫偉涓?invalid-wallet 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 閿欒鐮?[2m > 灏忔暟鑺辫偉涓?invalid-wallet 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 閿欒鐮?[2m > NaN 鑺辫偉涓?invalid-wallet 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 閿欒鐮?[2m > ledger 闈炴暟缁勪负 invalid-wallet 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 閿欒鐮?[2m > 閿欒淇℃伅鍙涓?code 鍙尯鍒?[32m 1ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 涓?appendLedger 鐨勬祦姘翠笂闄?[2m > 250 鏉℃祦姘磋拷鍔犲悗鍙繚鐣欐渶杩?200 鏉?[32m 1ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 涓?appendLedger 鐨勬祦姘翠笂闄?[2m > appendLedger 杩藉姞涓€鏉″苟鎴柇鍒?200 鏉?[32m 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 涓?appendLedger 鐨勬祦姘翠笂闄?[2m > appendLedger 涓嶄慨鏀瑰叆鍙備笖杩斿洖鏂版暟缁?[32m 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 涓?appendLedger 鐨勬祦姘翠笂闄?[2m > appendLedger 瀵圭┖鏁扮粍鍙敤 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 娣辨嫹璐濋殧绂?[2m > 淇敼 nextRecord 涓嶅奖鍝嶅叆鍙?record 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 娣辨嫹璐濋殧绂?[2m > 淇敼 nextWallet 涓嶅奖鍝嶅叆鍙?wallet 0ms
+ 鉁?[39m tests/domain/repair.test.ts > planRepair 娣辨嫹璐濋殧绂?[2m > 閲嶅璋冪敤杩斿洖涓€鑷寸粨鏋滐紙骞傜瓑锛屾棤鍐呴儴鐘舵€侊級 0ms
+ 鉁?[39m tests/three/cameraTiming.test.ts > cameraTiming > easeInOutCubic 绔偣鍥哄畾涓?0/1 2ms
+ 鉁?[39m tests/three/cameraTiming.test.ts > cameraTiming > easeInOutCubic 闈炴湁闄愬€煎洖钀?0 涓斿崟璋冮€掑 2ms
+ 鉁?[39m tests/three/cameraTiming.test.ts > cameraTiming > easeInOutCubic 涓偣涓?0.5 涓旇捣姝㈡參銆佷腑娈靛揩 0ms
+ 鉁?[39m tests/three/cameraTiming.test.ts > cameraTiming > 1200ms 杩囨浮鎸?40ms 閲囨牱涓?30 姝?[32m 0ms
+ 鉁?[39m tests/three/cameraTiming.test.ts > cameraTiming > 闈炴硶鎴栭潪姝ｆ椂闀夸笉閲囨牱锛堢灛鏃惰仛鐒︼級 0ms
+ 鉁?[39m tests/three/cameraTiming.test.ts > cameraTiming > 鐭椂闀胯嚦灏戦噰 1 姝?[32m 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > growthTiming constants > 濂戠害鍖洪棿 3000鈥?000 / 1200鈥?800 2ms
+ 鉁?[39m tests/three/growthTiming.test.ts > clampGrowDuration > 闈炴湁闄愬€煎彇 4000 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > clampGrowDuration > 0 鎴栬礋鍊煎彇 4000 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > clampGrowDuration > 浣庝簬涓嬮檺閽冲埌 3000 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > clampGrowDuration > 鍖洪棿鍐呬繚鐣欏師鍊?[32m 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > clampGrowDuration > 楂樹簬涓婇檺閽冲埌 5000 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > transitionDuration > 濂戠害杈圭晫 1200鈥?800 1ms
+ 鉁?[39m tests/three/growthTiming.test.ts > transitionDuration > 缁撴灉濮嬬粓涓烘暣 ms 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > progressOf > 鎾斁涓寜澧欓挓绱 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > progressOf > 瓒呮椂閽冲埗鍒?1 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > progressOf > now 鏃╀簬 startedAt 鏃朵笉涓鸿礋 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > progressOf > 鏆傚仠鍚庡喕缁撳湪 elapsedBeforePauseMs 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > progressOf > 鎭㈠鍚庣户缁疮璁¤€岄潪閲嶆挱 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > progressOf > 闈炴硶鏃堕暱杩斿洖 0 0ms
+ 鉁?[39m tests/three/growthTiming.test.ts > progressOf > 缁撴灉钀藉湪 0..1 1ms
+ 鉁?[39m tests/three/growthTiming.test.ts > shouldReplayOnColdStart > 鎸佷箙鍖栬褰曚竴寰嬩笉閲嶆挱瀹屾暣浠紡 0ms
+ 鉁?[39m tests/three/envLayout.test.ts > envLayout > 鏈堝潡鏁伴噺涓?chunkLabels 涓€鑷达紝鍧楁繁搴﹁鐩栭鏈 4ms
+ 鉁?[39m tests/three/envLayout.test.ts > envLayout > 鐡︾墖 Z 缂╂斁澶瑰彇鍒?0.5..1.15 0ms
+ 鉁?[39m tests/three/envLayout.test.ts > envLayout > 鐜 LOD 浣跨敤 4.2 / 6.0 涓ゆ。 0ms
+ 鉁?[39m tests/three/envLayout.test.ts > envLayout > 瑁呴グ鍋忕Щ纭畾鎬э紝涓旇惤鍦ㄥ潡鍐?X 杈圭紭 2ms
+ 鉁?[39m tests/three/envLayout.test.ts > envLayout > 涓嶅悓鍧椾骇鐢熶笉鍚屽亸绉?[32m 0ms
+ 鉁?[39m tests/three/envLayout.test.ts > envLayout > 杩滃北鍦ㄦ渶灏?Z 涔嬪 14m 0ms
+ 鉁?[39m tests/three/envLayout.test.ts > envLayout > 鐪佺數鍙繚鐣欒崏鍦颁笌鍦熷簥锛屽苟缁熶竴闄?LOD2 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > describeUnlock > first-mode 鐢熸垚鍥涙ā寮忎腑鏂?[32m 2ms
+ 鉁?[39m tests/features/catalogModel.test.ts > describeUnlock > 鏃?id 褰掍竴鍚庡悓鏍风敓鎴愭彁绀?[32m 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > describeUnlock > streak 鐢熸垚杩炵画澶╂暟 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > describeUnlock > mood-combo 鐢熸垚蹇冩儏 + 杩炵画澶╂暟 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > describeUnlock > 鏈煡 id 杩斿洖绁炵鎻愮ず 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > buildCatalogCards > 鏈В閿?common锛氫笉鏄剧ず鍚嶇О銆佹樉绀烘彁绀?[32m 1ms
+ 鉁?[39m tests/features/catalogModel.test.ts > buildCatalogCards > 鏈В閿?rare锛氫笉鏄剧ず鍚嶇О涔熶笉鏄剧ず鎻愮ず 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > buildCatalogCards > 宸茶В閿?common/rare锛氭樉绀哄悕绉般€佷笉鏄剧ず鎻愮ず 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > buildCatalogCards > 鎸夊叆鍙傞『搴忚緭鍑哄叏閮ㄦ潯鐩笖甯﹁姳璇?[32m 1ms
+ 鉁?[39m tests/features/catalogModel.test.ts > buildCatalogCards > 鏃?id 涓庢柊鍝佺閲嶅鏃跺彧淇濈暀涓€寮犲崱鐗?[32m 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > buildCatalogCards > 鏈煡鏉＄洰鎸夋湭瑙ｉ攣 common 澶勭悊 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > buildCatalogCards > 绌哄浘閴磋繑鍥炵┖鍗＄墖 1ms
+ 鉁?[39m tests/features/catalogModel.test.ts > markSeen > unseen 鏉＄洰杩斿洖鏂版暟缁勫苟缃?seen 1ms
+ 鉁?[39m tests/features/catalogModel.test.ts > markSeen > 宸?seen 杩斿洖 null 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > markSeen > 鏈煡 id 杩斿洖 null 0ms
+ 鉁?[39m tests/features/catalogModel.test.ts > markSeen > 绌烘暟缁勮繑鍥?null 0ms
+ 鉁?[39m tests/three/envCatalog.test.ts > GardenEnvCatalog > parts 椤哄簭鍥哄畾涓斿寘鍚?6 涓幆澧冧欢 2ms
+ 鉁?[39m tests/three/envCatalog.test.ts > GardenEnvCatalog > fileFor 鐢熸垚 models/env 璺緞锛宺idge 鍥哄畾 lod0 1ms
+ 鉁?[39m tests/three/envCatalog.test.ts > GardenEnvCatalog > trisFor 涓庣編鏈骇鍑洪绠椾竴鑷?[32m 0ms
+ 鉁?[39m tests/three/envCatalog.test.ts > GardenEnvCatalog > 鏈煡 lod 鍥炶惤 lod0锛屾湭鐭?part 鍥炶惤 lawn 0ms
+ 鉁?[39m tests/three/envCatalog.test.ts > GardenEnvCatalog > entry 鏆撮湶鑺傜偣鍚嶄笌涓夋。鏂囦欢 1ms
+ 鉁?[39m tests/three/renderStyle.test.ts > renderStyle > sRGB 榛?鐧借浆绾挎€?[32m 3ms
+ 鉁?[39m tests/three/renderStyle.test.ts > renderStyle > 钖勮嵎缁胯浆绾挎€у湪鍚堢悊鑼冨洿 0ms
+ 鉁?[39m tests/three/renderStyle.test.ts > renderStyle > 闈炴硶鑹插€煎洖钀介粦鑹?[32m 0ms
+ 鉁?[39m tests/three/renderStyle.test.ts > renderStyle > 杩滆窛 fov 闅忚楂樺崟璋冮€掑涓旇澶圭揣 0ms
+ 鉁?[39m tests/three/renderStyle.test.ts > renderStyle > 鐗瑰啓璺濈鍦ㄧ缉鏀捐寖鍥村唴涓斾綆浜庤繎鏅?LOD 闃堝€?[32m 0ms
+ 鉁?[39m tests/three/renderStyle.test.ts > renderStyle > 楂樿川閲忔。寮€鍚?Bloom/Vignette/MSAA 0ms
+ 鉁?[39m tests/three/renderStyle.test.ts > renderStyle > 鐪佺數妗ｅ叧闂?Bloom/Vignette/MSAA锛屼繚鐣?ACES 鏇濆厜 0ms
+ 鉁?[39m tests/three/renderStyle.test.ts > renderStyle > Bloom 闃堝€兼湁搴忎笖棰滆壊娓愬彉鍏変笉鍚敤鑹插樊 0ms
+ 鉁?[39m tests/three/renderStyle.test.ts > renderStyle > 澶╃┖娓呭睆鑹蹭负娴呰摑缁?[32m 0ms
+ 鉁?[39m tests/three/growPose.test.ts > speciesGrowScale > 浠?8% 闀垮埌 100% 3ms
+ 鉁?[39m tests/three/growPose.test.ts > speciesGrowScale > 涓棿杩涘害鍗曡皟閫掑 1ms
+ 鉁?[39m tests/three/growPose.test.ts > speciesGrowScale > 杩涘害瓒婄晫澶瑰埌 0..1 0ms
+ 鉁?[39m tests/three/growPose.test.ts > speciesGrowScale > 闈炴湁闄愬€兼寜 0 澶勭悊 0ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > ensureStarterWallet > 鏃?starter 娴佹按鏃?+3 骞惰拷鍔犱竴鏉℃祦姘?[32m 2ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > ensureStarterWallet > 宸叉湁 starter 娴佹按鏃跺箓绛夎繑鍥?null 0ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > ensureStarterWallet > 杩炵画璋冪敤鍙彂涓€娆?[32m 0ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > awardBloom > 褰撴棩棣栨缁芥斁 +1 骞惰褰?bloom:<day> 0ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > awardBloom > 鍚屾棩閲嶅璋冪敤杩斿洖 null 0ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > mergeCatalog > 鎸?flowerIds 椤哄簭琛ラ綈锛屼繚鐣欏凡瑙ｉ攣瀛楁 1ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > mergeCatalog > 涓嶄慨鏀瑰叆鍙?[32m 0ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > mergeCatalog > 绌哄浘閴存寜 flowerIds 鍏ㄩ噺琛ラ綈 0ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > planUnlocks > 杩炵画 30 澶╄В閿佺櫧闆忚強涓庡北鑼讹紝鍐欏叆 firstUnlockedAt 1ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > planUnlocks > stage < 4 涓嶈В閿?[32m 0ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > planUnlocks > 浼犲叆閽卞寘涓?stage===4 鏃跺彂鏀剧唤鏀惧鍔憋紝閲嶅璋冪敤骞傜瓑 0ms
+ 鉁?[39m tests/features/bootstrapPlan.test.ts > planUnlocks > 涓嶄慨鏀瑰叆鍙傚浘閴翠笌璁板綍 0ms
+
+ Test Files  27 passed (27)
+      Tests  412 passed (412)
+   Start at  21:06:26
+   Duration  2.54s (transform 3.93s, setup 0ms, collect 7.23s, tests 331ms, environment 6ms, prepare 5.41s)
+

@@ -98,7 +98,6 @@
 | `NONE` | 全 0 透明 | 需要显式关闭投影时 |
 
 ## 5. 图标系统
-
 位置：`entry/src/main/resources/base/media/ic_*.svg`
 
 规范：
@@ -120,6 +119,8 @@
 | `ic_flower` | 花/图鉴徽章/空状态 | 图鉴已解锁计数、EmptyState |
 | `ic_arrow_left` | 返回 | `NavBackButton` |
 | `ic_chevron_right` | 进入详情 | 列表行 |
+| `ic_arrow_right` | 向右/下一年 | 年份总览切换（`ic_arrow_left` 的镜像） |
+| `ic_export` | 导出/备份 | 设置页「数据备份」 |
 | `ic_close` | 关闭 | 弹窗 |
 | `ic_plus` | 新增 | 设置页新增习惯/任务（预留） |
 | `ic_calendar` | 日期 | 预留 |
@@ -130,6 +131,16 @@
 | `ic_heart` | 喜爱/心情 | 预留 |
 
 新增图标必须同风格：先画 24 网格→统一线宽→只取调色板中的颜色→在奶油底与薄荷底都自测。
+
+### 5.1 应用图标（桌面 / 启动）
+
+- 资产：`AppScope/resources/base/media/` 与 `entry/src/main/resources/base/media/` 两处同名同内容（`background.png` 1024²、`foreground.png` 1024²、`startIcon.png` 152²），入口 `layered_image.json`（`$media:layered_image`）。
+- 制作：`python tools/icon/make_app_icon.py <源图.png>`，源图留档 `docs/design/app-icon-source.png`，验收图 `docs/design/app-icon-preview.png`（圆角 + 圆形双遮罩预览）。
+- 规则：
+  - 背景不用纯白，用 `#FFF9EB → #FFF0D7` 径向柔光（系统遮罩边缘不发灰）。
+  - 主体缩放到安全区 **80%** 并居中，四周留白 ≥10%，防止圆角/圆形遮罩裁切。
+  - 白底源图会先做「白→透明」键控（阈值 244 / 羽化 230，从四边 flood fill）；已带透明通道的源图直接用 alpha，不再键控。
+  - 桌面显示名取 `EntryAbility_label`（现为「日历花园」），应用名取 `AppScope/app_name`。
 
 ## 6. 组件规范
 

@@ -10,6 +10,8 @@ export class RouteName {
   static readonly PLANT: string = 'Plant';
   static readonly CATALOG: string = 'Catalog';
   static readonly SETTINGS: string = 'Settings';
+  /** M7 年份总览：12 月卡 + 年度统计。 */
+  static readonly YEAR: string = 'Year';
 }
 
 /** 探针页入栈参数：depth 用于验证参数随页面栈传递。 */

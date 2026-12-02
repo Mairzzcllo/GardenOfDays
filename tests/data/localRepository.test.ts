@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalRepository } from '../../entry/src/main/ets/data/LocalRepository';
 import {
+  REPO_ERR_INVALID_DTO,
   REPO_ERR_NOT_INIT,
   REPO_ERR_STORE_READ,
   REPO_ERR_STORE_WRITE,
@@ -337,6 +338,75 @@ describe('LocalRepository 未初始化', () => {
     };
     await expect(repo.saveSettings(settings)).rejects.toMatchObject({ code: REPO_ERR_NOT_INIT });
     await expect(repo.flush()).rejects.toMatchObject({ code: REPO_ERR_NOT_INIT });
+  });
+});
+
+describe('LocalRepository.replaceAll', () => {
+  it('整包替换并保留设备级字段', async () => {
+    const { store, repo } = await newRepo(1000);
+    await repo.saveDay(makeDay('2024-05-01', 4));
+    await repo.saveSettings({ ...repo.getSettings(), onboardingDone: true });
+    await repo.flush();
+    const before = repo.snapshot();
+
+    const next = repo.snapshot();
+    next.days = [makeDay('2025-01-01', 4), makeDay('2025-01-02', 2)];
+    next.settings = {
+      currentMode: 'mood',
+      habits: [],
+      tasks: [],
+      moodPalette: DEFAULT_MOOD_PALETTE,
+      soundOn: false,
+      powerSave: true,
+      onboardingDone: false
+    };
+    next.wallet = { fertilizer: 7, ledger: [{ at: 10, delta: 7, reason: 'import' }] };
+    next.catalog = [{ flowerId: 'daisy', unlocked: true, firstUnlockedAt: 20, seen: true }];
+    next.meta = { schemaVersion: 99, createdAt: 1, lastOpenAt: 2 };
+
+    await repo.replaceAll(next);
+
+    expect(repo.listDays().map((record) => record.dateKey)).toEqual(['2025-01-01', '2025-01-02']);
+    expect(repo.getDay('2024-05-01')).toBeNull();
+    expect(repo.getSettings().currentMode).toBe('mood');
+    expect(repo.getSettings().onboardingDone).toBe(true);
+    expect(repo.getWallet().fertilizer).toBe(7);
+    expect(repo.getCatalog()[0].flowerId).toBe('daisy');
+    expect(repo.getMeta().schemaVersion).toBe(SCHEMA_VERSION);
+    expect(repo.getMeta().createdAt).toBe(before.meta.createdAt);
+    expect(store.data.size).toBe(5);
+    expect(store.data.has(StorageKey.DAYS)).toBe(true);
+  });
+
+  it('flush 失败回滚到替换前', async () => {
+    const { store, repo } = await newRepo(1000);
+    await repo.saveDay(makeDay('2024-05-01', 4));
+    await repo.flush();
+    const beforeDays = repo.listDays();
+    const beforeWallet = repo.getWallet();
+
+    const next = repo.snapshot();
+    next.days = [makeDay('2025-01-01', 4)];
+    next.wallet = { fertilizer: 9, ledger: [] };
+    store.failFlush = true;
+
+    await expect(repo.replaceAll(next)).rejects.toMatchObject({ code: REPO_ERR_STORE_WRITE });
+
+    expect(repo.listDays()).toEqual(beforeDays);
+    expect(repo.getDay('2025-01-01')).toBeNull();
+    expect(repo.getWallet()).toEqual(beforeWallet);
+  });
+
+  it('非法记录直接拒绝，内存不变', async () => {
+    const { repo } = await newRepo(1000);
+    await repo.saveDay(makeDay('2024-05-01', 4));
+    const before = repo.listDays();
+
+    const next = repo.snapshot();
+    next.days = [makeDay('bad-key', 4)];
+
+    await expect(repo.replaceAll(next)).rejects.toMatchObject({ code: REPO_ERR_INVALID_DTO });
+    expect(repo.listDays()).toEqual(before);
   });
 });
 

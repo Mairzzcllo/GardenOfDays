@@ -1,0 +1,11 @@
+﻿12-01 21:05:24.161 12679 12679 I A00000/GOD: [GOD] bootstrap dayEnd withered=0 catalog=0 starter=0 unlocked=0
+12-01 21:05:24.161 12679 12679 I A00000/GOD: [GOD] index bootstrap done
+12-01 21:05:44.098 12679 12679 I A00000/GOD: [GOD] nav push Catalog depth=1
+12-01 21:05:44.099 12679 12679 I A00000/GOD: [GOD] index open route from garden: Catalog
+12-01 21:05:44.438 12679 12679 I A00000/GOD: [GOD] dialog manager attached token=catalog depth=1
+12-01 21:05:44.440 12679 12679 I A00000/GOD: [GOD] catalog loaded total=9 unlocked=1
+12-01 21:05:44.440 12679 12679 I A00000/GOD: [GOD] catalog page appear
+12-01 21:05:44.542 12679 12679 I A00000/GOD: [GOD] dialog manager attached token=catalog depth=1
+12-01 21:05:44.542 12679 12679 I A00000/GOD: [GOD] catalog loaded total=9 unlocked=1
+12-01 21:06:32.670 13530 13530 I A00000/GOD: [GOD] bootstrap dayEnd withered=0 catalog=0 starter=0 unlocked=0
+12-01 21:06:32.670 13530 13530 I A00000/GOD: [GOD] index bootstrap done

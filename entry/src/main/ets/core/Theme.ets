@@ -76,7 +76,7 @@ export class ThemeColor {
   static readonly DANGER: string = '#D98A7A';
   static readonly WARNING: string = '#B4802A';
 
-  // ---------------------------------------------------------------- 开屏 / 引导（Penpot 原型 01–03 原值）
+  // ---------------------------------------------------------------- 开屏 / 引导（Penpot 原型 01–03 版式）
 
   /** 开屏与引导页标题。 */
   static readonly ONBOARD_TITLE: string = '#3E5A48';
@@ -87,9 +87,6 @@ export class ThemeColor {
   /** 引导进度圆点：未选中 / 选中。 */
   static readonly ONBOARD_DOT: string = '#B8CDB3';
   static readonly ONBOARD_DOT_ACTIVE: string = '#F5D78E';
-  /** 引导末页「进入花园」实心按钮。 */
-  static readonly ONBOARD_BUTTON: string = '#6E9B7E';
-  static readonly ONBOARD_BUTTON_TEXT: string = '#FFFFFF';
 }
 
 /**

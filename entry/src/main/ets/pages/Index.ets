@@ -13,6 +13,7 @@ import { RouteName } from '../core/RouteTable';
 import { ThemeColor } from '../core/Theme';
 import { IDataRepository } from '../data/RepositoryPort';
 import { toDayKey } from '../domain/dateKey';
+import { monthOf } from '../domain/monthKey';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 import { GardenPage } from '../features/garden/GardenPage';
 import { PlantPage } from '../features/plant/PlantPage';
@@ -23,6 +24,7 @@ import { SettingsPage } from '../features/settings/SettingsPage';
 import { OnboardingView } from '../features/shell/OnboardingView';
 import { SplashView } from '../features/shell/SplashView';
 import { GrowRequest } from '../features/shell/pure/growRequest';
+import { YearViewPage } from '../features/year/YearViewPage';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -64,6 +66,8 @@ struct Index {
   @State gardenMode: boolean = true;
   @State gardenBlocked: boolean = false;
   @State pendingGrow: GrowRequest | null = null;
+  /** 花园浏览月份；空串 = 当前月。 */
+  @State gardenMonth: string = '';
   @State onboardingIndex: number = 0;
   @StorageProp('god_shell_reset') @Watch('onShellReset') resetTick: number = 0;
 
@@ -149,6 +153,7 @@ struct Index {
     this.onboardingIndex = 0;
     this.nav.replaceToRoot();
     this.pendingGrow = null;
+    this.gardenMonth = '';
     this.gardenBlocked = false;
     this.gardenMode = true;
     this.phase = next;
@@ -182,6 +187,7 @@ struct Index {
     }
     this.phase = ShellPhase.HOME;
     this.gardenMode = true;
+    this.gardenMonth = '';
     this.pendingGrow = null;
     hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] index phase=home (3d garden)');
   }
@@ -213,6 +219,7 @@ struct Index {
   private enterGarden(request: GrowRequest): void {
     this.nav.replaceToRoot();
     this.pendingGrow = request;
+    this.gardenMonth = '';
     this.gardenBlocked = false;
     this.gardenMode = true;
     hilog.info(DOMAIN, TAG, '[GOD] index garden mode on day=%{public}s mode=%{public}s',
@@ -230,6 +237,7 @@ struct Index {
     ShellRuntime.bootstrapped = false;
     this.nav.replaceToRoot();
     this.gardenMode = true;
+    this.gardenMonth = '';
     this.gardenBlocked = false;
     this.pendingGrow = null;
     this.onboardingIndex = 0;
@@ -287,6 +295,15 @@ struct Index {
       CatalogPage()
     } else if (name === RouteName.SETTINGS) {
       SettingsPage()
+    } else if (name === RouteName.YEAR) {
+      YearViewPage({
+        initialMonth: this.gardenMonth,
+        onPickMonth: (month: string): void => {
+          const currentMonth: string = monthOf(toDayKey(new Date()));
+          this.gardenMonth = month === currentMonth ? '' : month;
+          hilog.info(DOMAIN, TAG, '[GOD] index garden month picked=%{public}s', month);
+        }
+      })
     } else if (PROBE_ENABLED && name === ROUTE_PROBE_3D) {
       Probe3D()
     } else if (PROBE_ENABLED && name === ROUTE_PROBE_M1) {
@@ -334,10 +351,12 @@ struct Index {
       } else if (this.gardenMode) {
         GardenPage({
           growRequest: this.pendingGrow,
+          initialMonth: this.gardenMonth,
           onBlockedChange: (blocked: boolean): void => {
             this.gardenBlocked = blocked;
           },
           onPlantRequest: (): void => {
+            this.gardenMonth = '';
             this.openRoute(RouteName.PLANT);
           },
           onSettings: (): void => {
@@ -345,6 +364,12 @@ struct Index {
           },
           onCatalog: (): void => {
             this.openRoute(RouteName.CATALOG);
+          },
+          onOpenYearView: (): void => {
+            this.openRoute(RouteName.YEAR);
+          },
+          onMonthChange: (month: string): void => {
+            this.gardenMonth = month;
           }
         })
       } else {
