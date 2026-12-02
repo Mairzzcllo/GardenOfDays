@@ -175,36 +175,6 @@ export struct YearViewPage {
     .alignItems(VerticalAlign.Center)
   }
 
-  @Builder
-  statStrip() {
-    SoftCard({ contentPadding: ThemeSpace.MD }) {
-      Row() {
-        this.statCell('记录', this.overview === null ? 0 : this.overview.totals.days, ThemeColor.TEXT_PRIMARY)
-        this.statCell('绽放', this.overview === null ? 0 : this.overview.totals.bloomed, ThemeColor.TEXT_PRIMARY)
-        this.statCell('枯萎', this.overview === null ? 0 : this.overview.totals.withered, ThemeColor.TEXT_PRIMARY)
-        this.statCell('生长中', this.overview === null ? 0 : this.overview.totals.growing,
-          this.overview !== null && this.overview.totals.growing > 0 ? ThemeColor.ACCENT : ThemeColor.TEXT_PRIMARY)
-      }
-      .width('100%')
-    }
-  }
-
-  @Builder
-  statCell(label: string, value: number, color: string) {
-    Column({ space: ThemeSpace.XS }) {
-      Text(`${value}`)
-        .fontSize(ThemeFont.TITLE)
-        .fontWeight(FontWeight.Bold)
-        .fontColor(color)
-      Text(label)
-        .fontSize(ThemeFont.TINY)
-        .fontColor(ThemeColor.TEXT_FAINT)
-    }
-    .layoutWeight(1)
-    .alignItems(HorizontalAlign.Center)
-    .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.SM })
-  }
-
   build() {
     NavDestination() {
       Column() {
@@ -234,7 +204,63 @@ export struct YearViewPage {
         Column({ space: ThemeSpace.SECTION }) {
           this.yearSwitcher()
           if (this.overview !== null && !this.overview.isEmpty) {
-            this.statStrip()
+            // 统计条必须内联：成员 @Builder 的数值参数在本机 API 26 切换年份后不刷新。
+            SoftCard({ contentPadding: ThemeSpace.MD }) {
+              Row() {
+                Column({ space: ThemeSpace.XS }) {
+                  Text(`${this.overview.totals.days}`)
+                    .fontSize(ThemeFont.TITLE)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(ThemeColor.TEXT_PRIMARY)
+                  Text('记录')
+                    .fontSize(ThemeFont.TINY)
+                    .fontColor(ThemeColor.TEXT_FAINT)
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Center)
+                .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.SM })
+
+                Column({ space: ThemeSpace.XS }) {
+                  Text(`${this.overview.totals.bloomed}`)
+                    .fontSize(ThemeFont.TITLE)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(ThemeColor.TEXT_PRIMARY)
+                  Text('绽放')
+                    .fontSize(ThemeFont.TINY)
+                    .fontColor(ThemeColor.TEXT_FAINT)
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Center)
+                .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.SM })
+
+                Column({ space: ThemeSpace.XS }) {
+                  Text(`${this.overview.totals.withered}`)
+                    .fontSize(ThemeFont.TITLE)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(ThemeColor.TEXT_PRIMARY)
+                  Text('枯萎')
+                    .fontSize(ThemeFont.TINY)
+                    .fontColor(ThemeColor.TEXT_FAINT)
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Center)
+                .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.SM })
+
+                Column({ space: ThemeSpace.XS }) {
+                  Text(`${this.overview.totals.growing}`)
+                    .fontSize(ThemeFont.TITLE)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(this.overview.totals.growing > 0 ? ThemeColor.ACCENT : ThemeColor.TEXT_PRIMARY)
+                  Text('生长中')
+                    .fontSize(ThemeFont.TINY)
+                    .fontColor(ThemeColor.TEXT_FAINT)
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Center)
+                .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.SM })
+              }
+              .width('100%')
+            }
           }
         }
         .width('100%')

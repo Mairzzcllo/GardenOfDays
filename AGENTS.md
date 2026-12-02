@@ -39,6 +39,7 @@
 - 2026-12-01：开屏/引导按 Penpot 原型 01–03 重做，并删除原型 04「引导③ · 花开视频」页：`SplashView` 改为云海 + 原型导出的 `god_splash_island` 岛图 + 「日历花园 / Garden of Days」（无圆点）；`OnboardingView` 收口为 2 页（「播下种子」岛图 + 种子组、「花园种下每一天」花株 + 「进入花园」），版式按 390×844 以底部安全区锚定（标题 26、正文 14、圆点 7、按钮 166×46 `#6E9B7E`），移除视频页、顶部页码与「无缝进入 3D 花园」；`Theme` 新增 `ThemeFont.HERO` 与 `ONBOARD_*` 色板；资产经 Penpot MCP `export_shape` 导出（`god_splash_island.png` 1400×1400、`god_onboard_flower.png` 1200×1500、`god_onboard_seed.png` 520×744，由导出的 SVG 4× 栅格化；天空装饰 `god_sky_islands.png`/`god_sky_deco.png` 由 `bg-islands`/`sky-deco` 组 SVG 3× 栅格化）；`Index.ONBOARDING_LAST_INDEX=1`，设置页提示改「2 页」。2026-12-01 补：末页「进入花园」改回设计系统 `AppButton`（MINT 七层皮肤 + `minWidth 166`，`AppButton` 新增 `minWidth` 属性），与主页「今日种花」等主按钮同一材质，删除 `ONBOARD_BUTTON*` 专用色与手绘胶囊。证据 `docs/evidence/M6-visual/onboarding-2026-12-01/`。
 - 2026-12-01：图鉴采集闭环可用性验证（x86_64 模拟器 / API 26）：打卡种花 → 白雏菊首模式解锁（图鉴 1/9）→ 详情（花语/条件/首次解锁）→ `seen=true` → 冷启动后仍 1/9，绽放奖励幂等（花肥 4 不重复）；证据 `docs/evidence/catalog-2026-12-01/`（含 `prefs-after-plant.xml`、`hilog-plant.log`、Vitest 27 文件/412 用例）。结论：核心采集闭环可用；待决策/待修 = 解锁无用户提示（`newlyUnlocked` 被计划丢弃）、稀有花只存在于图鉴（`flowerIdForMode` 固定四花，无种植/展示回报）、`seen` 无消费方、未解锁 common 卡片未按 M4 §8 显示解锁提示（契约冲突）、稀有 30/100 天无端到端验证路径、PROBE HUD 把设置/图鉴挤出屏幕；修复计划见 summary §6。
 - 2026-12-01：M7 契约冻结（`docs/M7-数据备份与月份浏览接口.md`，未实现）：确认年份总览（12 月卡片 + 统计）由 V1.5 前移 V1；花园支持切月，历史月只读查看 + 允许补救、不允许种花；数据导出为全量 ZIP（`manifest.json` + `days/YYYY-MM.json` + settings/wallet/catalog/dictionary + `days.csv`，`formatVersion` 独立于 `schemaVersion`）；导入只预留格式、整包覆盖、设备级字段保留本地；月份为 `dateKey` 派生视图，不新增 Preferences 键。技术路线 v2.20、开发路线 v3.3 同步。
+- 2026-12-02：M7 导入 UI 落地：设置页「数据备份」新增「导入数据（ZIP）」；`BackupService.pickAndParseBackup` 走 picker.select → 复制沙箱 → `getOriginalSize ≤ 50MB` → `decompressFile` → 递归读文本 → `parseBackup`；确认弹窗显示范围/条数/花肥/图鉴/警告，`replaceAll` 成功后发 `god_shell_reset` 重跑 `AppBootstrap`。模拟器导入 419 天压力包 `docs/evidence/M7-backup/GardenOfDays-backup-2026-12-02_1326.zip`：花肥 422、图鉴 9/9、2025 年 115 天、2026 年 304 天、11 月花园 28 朵、备注可读；同时修复年份统计条切换年份后不刷新（成员 `@Builder` 数值参数改用内联）。技术路线 v2.21、M7 接口 v1.3、M7 实现架构 v1.1 同步。
 
 ## 2. 不可违反的路线
 
@@ -194,8 +195,8 @@ npm run test:watch
 - 真机缺席：M0-B 与“3D + Navigation 同页”真机结论待补。
 - M4 遗留（reviewer P2）：grow 启动前切后台的暂停竞态、补救 `dataBusy` 期间返回键可退出、`advanceStage` dispose 悬空 Promise；目前靠人工验证未自动化。
 - API 24：M4/M3 的 `Shape.fill` 构建告警标注 since 26；API 26 模拟器已验证，API 24 设备未验证。
-- M7（契约已冻结，代码未实现）：待办 = `domain/monthKey`、`features/garden/pure/monthView`、`data/BackupPack`（导出/解析）、`IDataRepository.replaceAll` 纯逻辑与 Vitest；`BackupService`（`zlib.compressFile` + `DocumentViewPicker.save`）与设置页「数据备份」卡片；`YearViewPage` + 外壳 `gardenMonth` + GardenPage 月份窗口/只读矩阵/跨月补救；导入 UI 延后（本期只做解析与回环测试）。
-- M7 待验证：`zlib.compressFile` 目录顶层命名与嵌套行为、模拟器 picker 取消/同名/权限路径、同页切月时 3D 槽位复用与相机跳动、`god:days` 体积阈值（2MB / 5000 条）。
+- M7：已实现（`docs/M7-实现架构.md` v1.1）——`domain/monthKey`、`features/garden/pure/monthView`、`data/BackupPack`（导出/解析）、`IDataRepository.replaceAll`、`BackupService`（导出 + `pickAndParseBackup`）、设置页备份卡（导出/导入）、`YearViewPage` + 外壳 `gardenMonth` + GardenPage 月份窗口/只读矩阵/跨月补救。导入 UI 已落地并用 419 天压力包验证。
+- M7 待验证：真机 picker 取消/同名/权限路径、损坏包/超 50MB/路径穿越的负向手测、导入中切后台竞态、同页切月时 3D 槽位复用与相机跳动、`god:days` 体积阈值（2MB / 5000 条）。
 - 跨月补救 P1（`docs/evidence/repair-2026-12-01/summary-2026-12-01.md` 问题 2）由 M7 月份视图关闭，实现后需回归 11-30 枯萎 → 切 11 月 → 补救 → 花肥角标。
 
 ## 11. Agent 工作流

@@ -154,7 +154,7 @@ export struct SettingsPage {
   @State saving: boolean = false;
   @State clearing: boolean = false;
   /** 备份导出中：读快照不写存储，但与数据清除互斥，避免用户误操作。 */
-  @State exporting: boolean = false;
+  @State backupBusy: boolean = false;
   /** 重看引导：置 onboardingDone=false 后通知外壳重启，避免重复触发。 */
   @State replaying: boolean = false;
   /** 每次写入尝试 +1，驱动开关子组件回到权威值（失败时回退视觉状态）。 */
@@ -599,7 +599,7 @@ export struct SettingsPage {
   // ---------------------------------------------------------------- 数据清除
 
   private openClearFirst(): void {
-    if (this.clearing || this.exporting) {
+    if (this.clearing || this.backupBusy) {
       return;
     }
     if (!this.repoReady) {
@@ -643,7 +643,7 @@ export struct SettingsPage {
       this.setHint(TEXT_REPO_MISSING, true);
       return;
     }
-    if (this.clearing || this.exporting) {
+    if (this.clearing || this.backupBusy) {
       return;
     }
     this.clearing = true;
@@ -1008,7 +1008,7 @@ export struct SettingsPage {
             BackupCard({
               isEnabled: this.repoReady && !this.clearing,
               onBusyChange: (busy: boolean): void => {
-                this.exporting = busy;
+                this.backupBusy = busy;
               }
             })
 
@@ -1021,7 +1021,7 @@ export struct SettingsPage {
               AppButton({
                 label: TEXT_CLEAR_BUTTON,
                 variant: ButtonVariant.DANGER,
-                isEnabled: this.repoReady && !this.clearing && !this.exporting,
+                isEnabled: this.repoReady && !this.clearing && !this.backupBusy,
                 onTap: (): void => {
                   this.openClearFirst();
                 }
