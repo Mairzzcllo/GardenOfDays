@@ -228,7 +228,7 @@ export class FlowerVisualCatalog {
     return copyStrings(FLOWER_IDS);
   }
 
-  /** 12 色按 MOOD_COLOR_IDS 顺序均分到 0..2；未知色回落 0，不读时间/随机。 */
+  /** 11 色按 MOOD_COLOR_IDS 顺序均分到 0..2；未知色回落 0，不读时间/随机。 */
   static variantOf(colorId: string): number {
     const index: number = MOOD_COLOR_IDS.indexOf(colorId);
     if (index < 0) {

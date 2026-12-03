@@ -31,6 +31,22 @@
     {
       "name": "god_empty_description",
       "value": "添加第一条记录后会显示在这里"
+    },
+    {
+      "name": "GardenFormAbility_label",
+      "value": "今日花园"
+    },
+    {
+      "name": "GardenFormAbility_desc",
+      "value": "显示今天是否种花、本月花朵与连续天数"
+    },
+    {
+      "name": "card_today_name",
+      "value": "今日花园"
+    },
+    {
+      "name": "card_today_desc",
+      "value": "今天种花了吗？点一下去种花"
     }
   ]
 }

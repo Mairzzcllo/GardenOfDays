@@ -89,7 +89,7 @@ export interface Settings {
   reminderOn?: boolean;
   /** 提醒时间（本地时区，分钟数 0–1439）；默认 21:30。 */
   reminderMinutes?: number;
-  /** 系统提醒 id；-1/缺省表示未发布。 */
+  /** 系统提醒 id（设备级）；-1/缺省表示未发布，导入/清除后由本地重挂。 */
   reminderId?: number;
 }
 
@@ -149,15 +149,15 @@ export const MOOD_TIRED: string = 'tired';
 
 export const DEFAULT_MOOD_PALETTE: MoodOption[] = [
   { id: MOOD_JOY, name: '喜悦', colorId: 'amber' },
-  { id: MOOD_CALM, name: '平静', colorId: 'aqua' },
+  { id: MOOD_CALM, name: '平静', colorId: 'peach' },
   { id: MOOD_SAD, name: '难过', colorId: 'blue' },
   { id: MOOD_ANGRY, name: '生气', colorId: 'coral' },
   { id: MOOD_TIRED, name: '疲惫', colorId: 'violet' }
 ];
 
-/** 12 色板键；具体色值由视觉层映射。存储与校验用，UI 取色排除重复的绿色。 */
+/** 11 色板键；具体色值由视觉层映射。存储与校验用，UI 取色排除重复的绿色。 */
 export const MOOD_COLOR_IDS: string[] = [
-  'amber', 'aqua', 'blue', 'coral', 'violet', 'mint',
+  'amber', 'blue', 'coral', 'violet', 'mint',
   'peach', 'lilac', 'sky', 'rose', 'sand', 'sage'
 ];
 
@@ -167,7 +167,7 @@ export const MOOD_COLOR_IDS: string[] = [
  * 历史数据里已选绿色的心情仍按原色渲染，取色时会把该色临时补进列表。
  */
 export const MOOD_PICKER_COLOR_IDS: string[] = [
-  'amber', 'aqua', 'blue', 'coral', 'violet',
+  'amber', 'blue', 'coral', 'violet',
   'peach', 'lilac', 'sky', 'rose', 'sand'
 ];
 

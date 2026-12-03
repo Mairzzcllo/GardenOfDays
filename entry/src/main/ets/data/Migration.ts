@@ -18,6 +18,7 @@ import {
   LIST_MAX_COUNT,
   Meta,
   MoodOption,
+  MOOD_COLOR_IDS,
   SCHEMA_VERSION,
   Settings,
   Wallet,
@@ -127,6 +128,15 @@ function sanitizeTasks(input: DailyTask[], nowMs: number): DailyTask[] {
   return out;
 }
 
+function defaultMoodColorOf(moodId: string): string {
+  for (const option of DEFAULT_MOOD_PALETTE) {
+    if (option.id === moodId) {
+      return option.colorId;
+    }
+  }
+  return DEFAULT_MOOD_PALETTE[0].colorId;
+}
+
 function sanitizeMoodPalette(input: MoodOption[]): MoodOption[] {
   const out: MoodOption[] = [];
   if (Array.isArray(input)) {
@@ -138,7 +148,12 @@ function sanitizeMoodPalette(input: MoodOption[]): MoodOption[] {
       if (id === '') {
         continue;
       }
-      out.push({ id: id, name: asString(item.name), colorId: asString(item.colorId) });
+      const colorId: string = asString(item.colorId);
+      out.push({
+        id: id,
+        name: asString(item.name),
+        colorId: MOOD_COLOR_IDS.indexOf(colorId) >= 0 ? colorId : defaultMoodColorOf(id)
+      });
     }
   }
   if (out.length === 0) {

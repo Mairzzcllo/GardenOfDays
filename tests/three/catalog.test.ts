@@ -48,7 +48,7 @@ describe('FlowerVisualCatalog', () => {
   });
 
   it('占位花的颜色仍映射到 3 色雏菊变体', () => {
-    const visual = FlowerVisualCatalog.resolve(PLACEHOLDER_FLOWER_ID, 'violet');
+    const visual = FlowerVisualCatalog.resolve(PLACEHOLDER_FLOWER_ID, 'peach');
     expect(visual.lodKeys).toEqual(C1_LOD_FILES);
     expect(visual.materialKey).toBe('mat_daisy_c1');
   });
@@ -106,9 +106,9 @@ describe('FlowerVisualCatalog', () => {
     expect(visual.materialKey).toBe('mat_daisy_c0');
   });
 
-  it('variantOf 对 12 色确定且落在 0..2', () => {
-    const expected: number[] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2];
-    expect(MOOD_COLOR_IDS).toHaveLength(12);
+  it('variantOf 对 11 色确定且落在 0..2', () => {
+    const expected: number[] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2];
+    expect(MOOD_COLOR_IDS).toHaveLength(11);
     for (let i: number = 0; i < MOOD_COLOR_IDS.length; i++) {
       const colorId: string = MOOD_COLOR_IDS[i];
       const first: number = FlowerVisualCatalog.variantOf(colorId);

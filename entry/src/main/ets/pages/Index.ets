@@ -3,6 +3,7 @@ import { AppBootstrap } from '../core/AppBootstrap';
 import { PROBE_ENABLED } from '../core/BuildFlags';
 import { DataService } from '../core/DataService';
 import { DialogManager } from '../core/DialogManager';
+import { LAUNCH_TARGET_KEY, LAUNCH_TARGET_PLANT } from '../core/LaunchTarget';
 import {
   NavigationController,
   ROUTE_PROBE_3D,
@@ -15,6 +16,7 @@ import { IDataRepository } from '../data/RepositoryPort';
 import { toDayKey } from '../domain/dateKey';
 import { monthOf } from '../domain/monthKey';
 import { ArchivePage } from '../features/archive/ArchivePage';
+import { CardBridge } from '../features/card/CardBridge';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 import { GardenPage } from '../features/garden/GardenPage';
 import { PlantPage } from '../features/plant/PlantPage';
@@ -73,6 +75,8 @@ struct Index {
   /** F1 种花页目标日期；空串 = 今天。 */
   @State plantTargetDay: string = '';
   @State onboardingIndex: number = 0;
+  /** 卡片 router 拉起的目标；SPLASH/ONBOARDING 期间挂起，HOME 后消费。 */
+  @StorageProp(LAUNCH_TARGET_KEY) @Watch('onLaunchTarget') launchTarget: string = '';
   @StorageProp('god_shell_reset') @Watch('onShellReset') resetTick: number = 0;
 
   /** 只冷启动启动一次开屏；后台恢复不重播。 */
@@ -108,9 +112,10 @@ struct Index {
     const generation: number = this.splashGeneration;
     const repo: IDataRepository | null = DataService.getRepository();
     const boot: Promise<void> = this.bootstrapOnce(repo);
-    const minDelay: Promise<void> = delay(SPLASH_MIN_MS);
+    const minMs: number = this.launchTarget === LAUNCH_TARGET_PLANT ? 0 : SPLASH_MIN_MS;
+    const minDelay: Promise<void> = delay(minMs);
     hilog.info(DOMAIN, TAG, '[GOD] index splash start repo=%{public}s minMs=%{public}d',
-      repo === null ? 'null' : 'ready', SPLASH_MIN_MS);
+      repo === null ? 'null' : 'ready', minMs);
     Promise.all([boot, minDelay]).then((): void => {
       this.finishSplash(generation, repo);
     }).catch((err: Error): void => {
@@ -131,8 +136,10 @@ struct Index {
     }
     ShellRuntime.bootstrapped = true;
     return AppBootstrap.run(repo, toDayKey(new Date()), Date.now())
-      .then((): void => {
+      .then((): Promise<void> => {
         hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] index bootstrap done');
+        // 日终/解锁/钱包结算后刷新一次卡片，保证“本月朵数”等派生值一致。
+        return CardBridge.refreshAll(repo);
       })
       .catch((err: Error): void => {
         hilog.error(DOMAIN, TAG, '[GOD] index bootstrap failed: %{public}s', err.message);
@@ -162,6 +169,29 @@ struct Index {
     this.gardenMode = true;
     this.phase = next;
     hilog.info(DOMAIN, TAG, '[GOD] index phase=%{public}s after splash', next);
+    this.consumeLaunchTarget();
+  }
+
+  // ---------------------------------------------------------------- 卡片拉起
+
+  private onLaunchTarget(): void {
+    this.consumeLaunchTarget();
+  }
+
+  /** 只在 HOME 消费；SPLASH/ONBOARDING 期间保留，等外壳就绪。 */
+  private consumeLaunchTarget(): void {
+    if (this.launchTarget !== LAUNCH_TARGET_PLANT || this.phase !== ShellPhase.HOME) {
+      return;
+    }
+    this.clearLaunchTarget();
+    this.openPlant('');
+  }
+
+  private clearLaunchTarget(): void {
+    if (this.launchTarget.length === 0) {
+      return;
+    }
+    AppStorage.setOrCreate<string>(LAUNCH_TARGET_KEY, '');
   }
 
   // ---------------------------------------------------------------- 引导
@@ -172,6 +202,7 @@ struct Index {
       this.enterHome();
       // F6：引导末页直接落到种花页，第一晚就完成一朵。
       this.openPlant('');
+      this.clearLaunchTarget();
     };
     if (repo === null) {
       finish();
@@ -260,6 +291,7 @@ struct Index {
     this.gardenBlocked = false;
     this.pendingGrow = null;
     this.onboardingIndex = 0;
+    this.clearLaunchTarget();
     this.phase = ShellPhase.SPLASH;
     this.splashStarted = false;
     this.startSplash();

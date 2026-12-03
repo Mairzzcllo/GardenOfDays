@@ -39,6 +39,20 @@
     ],
     "extensionAbilities": [
       {
+        "name": "GardenFormAbility",
+        "srcEntry": "./ets/features/card/GardenFormAbility.ets",
+        "label": "$string:GardenFormAbility_label",
+        "description": "$string:GardenFormAbility_desc",
+        "type": "form",
+        "exported": true,
+        "metadata": [
+          {
+            "name": "ohos.extension.form",
+            "resource": "$profile:form_config"
+          }
+        ]
+      },
+      {
         "name": "EntryBackupAbility",
         "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ets",
         "type": "backup",

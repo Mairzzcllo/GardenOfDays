@@ -66,7 +66,10 @@ import {
   SettingsStaticRow
 } from './SettingsWidgets';
 import { BackupCard } from './BackupCard';
-import { ReminderResult, ReminderService, reminderMinutesOf, reminderTimeLabel } from './ReminderService';
+import { ReminderResult, ReminderService } from './ReminderService';
+import { reminderMinutesOf, reminderTimeLabel } from './pure/reminderPlan';
+import { CardBridge } from '../card/CardBridge';
+import { toDayKey } from '../../domain/dateKey';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -423,18 +426,23 @@ export struct SettingsPage {
     this.reminderBusy = true;
     const context: common.Context = this.getUIContext().getHostContext() as common.Context;
     const previousId: number = this.settings.reminderId === undefined ? -1 : this.settings.reminderId;
+    const repo: IDataRepository | null = DataService.getRepository();
+    const hasTodayRecord: boolean = repo !== null && repo.getDay(toDayKey(new Date())) !== null;
     // 关闭时也把旧 id 交给服务取消，落盘值再写 -1。
     const candidate: Settings = this.withReminder(this.settings, on, minutes, previousId);
-    const result: ReminderResult = await ReminderService.sync(candidate, context);
+    const result: ReminderResult = await ReminderService.sync(candidate, context, hasTodayRecord);
     if (!on) {
       await this.commitSettings(this.withReminder(this.settings, false, minutes, -1),
         '每晚提醒已关闭');
+      await this.rearmReminder(repo, context);
+      this.refreshCard();
       this.reminderBusy = false;
       return;
     }
     if (!result.ok) {
       await this.commitSettings(this.withReminder(this.settings, false, minutes, -1),
         '提醒没有开启');
+      this.refreshCard();
       this.reminderBusy = false;
       this.showReminderFailed(result);
       return;
@@ -444,8 +452,25 @@ export struct SettingsPage {
       `每晚 ${reminderTimeLabel(minutes)} 提醒，种完就停`);
     if (ok) {
       this.reminderDraftMinutes = minutes;
+      // 再按已落盘的设置重挂一次，确保并发 rearm 后只剩一条提醒。
+      await this.rearmReminder(repo, context);
     }
+    this.refreshCard();
     this.reminderBusy = false;
+  }
+
+  private async rearmReminder(repo: IDataRepository | null, context: common.Context): Promise<void> {
+    if (repo === null) {
+      return;
+    }
+    await ReminderService.rearm(repo, context);
+  }
+
+  /** 卡片只展示；刷新失败只记日志，不影响设置写入。 */
+  private refreshCard(): void {
+    CardBridge.refreshAll(DataService.getRepository()).catch((err: Error) => {
+      hilog.warn(DOMAIN, TAG, '[GOD] settings card refresh failed: %{public}s', err.message);
+    });
   }
 
   private toggleReminder(on: boolean): void {
@@ -762,8 +787,12 @@ export struct SettingsPage {
     this.clearing = true;
     hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] settings clear start');
     try {
+      // 数据清除也要撤掉系统提醒，否则清空后仍会响；用 Repository 当前值，避免页面状态过期。
+      const currentSettings: Settings = repo.getSettings();
+      await ReminderService.cancel(currentSettings.reminderId === undefined ? -1 : currentSettings.reminderId);
       await repo.clearAll();
       await repo.flush();
+      await CardBridge.refreshAll(repo);
       // 只发信号；切页、开屏与引导全部由外壳负责，避免页面卸载后继续写状态。
       AppStorage.setOrCreate<number>(SHELL_RESET_KEY, Date.now());
       hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] settings clear ok, shell reset signalled');

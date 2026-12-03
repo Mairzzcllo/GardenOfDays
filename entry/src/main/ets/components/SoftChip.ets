@@ -16,6 +16,7 @@ export struct SoftChip {
           .fontSize(this.compact ? ThemeFont.MICRO : ThemeFont.CAPTION)
           .fontColor(ThemeButtonSkin.CREAM.text)
           .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
       .alignItems(VerticalAlign.Center)
       .justifyContent(FlexAlign.Center)
@@ -30,6 +31,7 @@ export struct SoftChip {
     }
     .padding(1.5)
     .borderRadius(ThemeRadius.PILL)
+    .constraintSize({ maxWidth: '100%' })
     .border({ width: 1.5, color: ThemeButtonSkin.CREAM.outline })
     .backgroundColor(ThemeButtonSkin.CREAM.body)
     .linearGradient({

@@ -2,7 +2,7 @@
 import { colorwayNameOf } from '../data/FlowerColorways';
 import { flowerContentOf, FlowerContentDef } from '../data/FlowerDefs';
 
-/** 语义色 → 中文名；mint/sage 是旧 12 色，仍给可读名，未知色回落色键。 */
+/** 语义色 → 中文名；mint/sage 是旧色板遗留，仍给可读名；已移除/未知色按渲染结果回落“原色”。 */
 export function flowerColorNameOf(colorId: string): string {
   if (colorId.length === 0) {
     return '原色';
@@ -13,8 +13,7 @@ export function flowerColorNameOf(colorId: string): string {
   if (colorId === 'sage') {
     return '鼠尾草';
   }
-  const name: string = colorwayNameOf(colorId);
-  return name === '原色' ? colorId : name;
+  return colorwayNameOf(colorId);
 }
 
 /** `白雏菊 · 雾蓝`；花名与花色都可解释。 */

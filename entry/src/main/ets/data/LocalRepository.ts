@@ -366,7 +366,11 @@ export class LocalRepository implements IDataRepository {
     this.store = store;
   }
 
-  async init(nowMs: number): Promise<void> {
+  /**
+   * readOnly=true 供卡片进程使用：解析/迁移只在内存完成，不写回、不启动防抖落盘。
+   * 主应用必须用默认 false。
+   */
+  async init(nowMs: number, readOnly: boolean = false): Promise<void> {
     const now: number = asTimestamp(nowMs);
     let rawMeta: string = '';
     let rawDays: string = '';
@@ -435,6 +439,10 @@ export class LocalRepository implements IDataRepository {
     }
 
     this.inited = true;
+    if (readOnly) {
+      this.dirty.clear();
+      return;
+    }
     try {
       for (const key of needWrite) {
         await this.store.putString(key, this.serializeKey(key));
@@ -633,8 +641,9 @@ export class LocalRepository implements IDataRepository {
     }
     const now: number = asTimestamp(Date.now());
     const nextSettings: Settings = sanitizeSettings(snapshot.settings, now);
-    // 引导状态属设备级：永远使用本地值，不采用备份里的值。
+    // 引导状态与系统提醒 id 属设备级：永远使用本地值，不采用备份里的值。
     nextSettings.onboardingDone = this.settings.onboardingDone;
+    nextSettings.reminderId = -1;
     const nextWallet: Wallet = sanitizeWallet(snapshot.wallet);
     const nextCatalog: CatalogEntry[] = sanitizeCatalog(snapshot.catalog);
     const nextMeta: Meta = {

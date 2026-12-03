@@ -96,7 +96,7 @@ describe('dayOrdinal / monthPaletteFor', () => {
     expect(dayOrdinal('2027-01-01') - dayOrdinal('2026-12-31')).toBe(1);
   });
 
-  it('每月 3 色、全部在 10 色内、12 个月都有值', () => {
+  it('每月 3 色、全部在 9 色内、12 个月都有值', () => {
     expect(MONTH_PALETTES).toHaveLength(12);
     for (const palette of MONTH_PALETTES) {
       expect(palette).toHaveLength(3);

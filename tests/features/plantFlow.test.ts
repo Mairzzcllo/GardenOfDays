@@ -160,7 +160,7 @@ describe('colorIdForPlant', () => {
   it('mood 首个心情色为空时跳到下一个非空色', () => {
     const emptyPalette: MoodOption[] = [
       { id: 'joy', name: '喜悦', colorId: '' },
-      { id: 'calm', name: '平静', colorId: 'aqua' }
+      { id: 'calm', name: '平静', colorId: 'peach' }
     ];
     const settings: Settings = {
       currentMode: 'mood',
@@ -171,7 +171,7 @@ describe('colorIdForPlant', () => {
       powerSave: false,
       onboardingDone: true
     };
-    expect(colorIdForPlant('mood', settings, [], null)).toBe('aqua');
+    expect(colorIdForPlant('mood', settings, [], null)).toBe('peach');
   });
 
   it('habit 取首个已完成项的配置色，其次首个启用项，最后 amber', () => {
@@ -422,7 +422,7 @@ describe('planPlantSubmit', () => {
       createDefaultCatalog(FLOWER_IDS),
       []
     );
-    expect(plan.result.record.colorId).toBe('aqua');
+    expect(plan.result.record.colorId).toBe('peach');
     expect(plan.grow).toEqual({ dayKey: TODAY, mode: 'full' });
     expect(findEntry(plan.catalog as CatalogEntry[], 'lily').unlocked).toBe(true);
   });

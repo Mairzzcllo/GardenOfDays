@@ -300,7 +300,8 @@ function encodeSettings(settings: Settings): string {
     onboardingDone: settings.onboardingDone,
     reminderOn: settings.reminderOn === true,
     reminderMinutes: settings.reminderMinutes === undefined ? 1290 : settings.reminderMinutes,
-    reminderId: settings.reminderId === undefined ? -1 : settings.reminderId
+    // 系统提醒 id 是设备级字段，导出固定 -1，导入后由本地重挂。
+    reminderId: -1
   });
 }
 
@@ -748,7 +749,11 @@ function narrowSettings(bag: Record<string, Object>): Settings {
     moodPalette: palette,
     soundOn: readBool(bag, 'soundOn', true),
     powerSave: readBool(bag, 'powerSave', false),
-    onboardingDone: readBool(bag, 'onboardingDone', false)
+    onboardingDone: readBool(bag, 'onboardingDone', false),
+    reminderOn: readBool(bag, 'reminderOn', false),
+    reminderMinutes: readNum(bag, 'reminderMinutes') > 0 ?
+      readNum(bag, 'reminderMinutes') : 21 * 60 + 30,
+    reminderId: -1
   };
 }
 

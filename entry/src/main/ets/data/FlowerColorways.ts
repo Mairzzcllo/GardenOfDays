@@ -1,6 +1,6 @@
-// 花朵配色目录（纯 TS）：10 个调色板色 + 每品种 1 个原色，共 10 个 colorway/品种。
-// 资产来自 E:\AI\mcp\blender\output\colors\manifest.csv（90 个 GLB）：
-// 每品种 = Original + 调色板中排除“最接近原色”的 9 色。
+// 花朵配色目录（纯 TS）：9 个调色板色 + 每品种 1 个原色，共 9 个 colorway/品种。
+// 资产来自 E:\AI\mcp\blender\output\colors\manifest.csv；项目内保留 81 个 GLB：
+// 每品种 = Original + 调色板中排除“最接近原色”的 8 色。
 // 不得 import @kit.*；只做键 → 资源路径/色值的纯映射。
 
 export interface FlowerColorwayDef {
@@ -9,18 +9,17 @@ export interface FlowerColorwayDef {
   hex: string;
 }
 
-/** 原色 colorway 键；每品种都可渲染，不属于全局 10 色调色板。 */
+/** 原色 colorway 键；每品种都可渲染，不属于全局 9 色调色板。 */
 export const ORIGINAL_COLORWAY_ID: string = 'original';
 
-/** 10 色取色器色板（与 MOOD_PICKER_COLOR_IDS 一致，去 mint/sage）。顺序即选择顺序。 */
+/** 9 色取色器色板（与 MOOD_PICKER_COLOR_IDS 一致，去 mint/sage）。顺序即选择顺序。 */
 export const FLOWER_COLORWAY_IDS: string[] = [
-  'amber', 'aqua', 'blue', 'coral', 'violet',
+  'amber', 'blue', 'coral', 'violet',
   'peach', 'lilac', 'sky', 'rose', 'sand'
 ];
 
 export const FLOWER_COLORWAY_DEFS: FlowerColorwayDef[] = [
   { id: 'amber', name: '琥珀', hex: '#FFD36E' },
-  { id: 'aqua', name: '水青', hex: '#A8CFC0' },
   { id: 'blue', name: '雾蓝', hex: '#AFC5D4' },
   { id: 'coral', name: '珊瑚', hex: '#E8A79C' },
   { id: 'violet', name: '紫藤', hex: '#C3B0D6' },
@@ -90,7 +89,7 @@ export function flowerAssetBaseOf(flowerId: string): string {
  * 语义色 → 可渲染 colorway。
  * - 调色板色有独立文件 → 原样返回；
  * - 该品种跳过该色（与原色最接近）→ original；
- * - 未知色/空色/旧 12 色中的 mint·sage → original。
+ * - 未知色/空色/旧色板中的 mint·sage → original。
  */
 export function colorwayIdFor(flowerId: string, colorId: string): string {
   if (colorId === ORIGINAL_COLORWAY_ID) {
@@ -149,7 +148,7 @@ export function colorwayFileOf(flowerId: string, colorwayId: string): string {
   return `models/colors/${base}/GardenOfDays_${base}_${suffix}.glb`;
 }
 
-/** 该品种可渲染的 colorway 列表（Original + 9 调色板，顺序稳定）。 */
+/** 该品种可渲染的 colorway 列表（Original + 8 调色板，顺序稳定）。 */
 export function colorwaysOf(flowerId: string): string[] {
   if (flowerAssetBaseOf(flowerId).length === 0) {
     return [ORIGINAL_COLORWAY_ID];

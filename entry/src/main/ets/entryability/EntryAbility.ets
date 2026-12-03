@@ -2,11 +2,14 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { DataService } from '../core/DataService';
+import { LAUNCH_TARGET_KEY } from '../core/LaunchTarget';
 import { ThemeColor } from '../core/Theme';
 import { SCHEMA_VERSION } from '../data/Dto';
 import { LocalRepository } from '../data/LocalRepository';
 import { openPreferencesStore, PreferencesStore } from '../data/PreferencesStore';
 import { IDataRepository } from '../data/RepositoryPort';
+import { CardBridge } from '../features/card/CardBridge';
+import { ReminderService } from '../features/settings/ReminderService';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -24,6 +27,13 @@ export default class EntryAbility extends UIAbility {
       EntryAbility.initLogged = true;
       hilog.info(DOMAIN, TAG, '[GOD] app init once schema=%{public}d', SCHEMA_VERSION);
     }
+    this.applyLaunchWant(want);
+  }
+
+  /** 卡片 router 事件：params 是 JSON 字符串，写入 AppStorage 由 Index 消费。 */
+  onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    hilog.info(DOMAIN, TAG, '[GOD] ability new want');
+    this.applyLaunchWant(want);
   }
 
   onDestroy(): void {
@@ -77,8 +87,37 @@ export default class EntryAbility extends UIAbility {
       this.repository = repo;
       DataService.setRepository(repo);
       hilog.info(DOMAIN, TAG, '[GOD] repository ready meta=%{public}d', repo.getMeta().schemaVersion);
+      this.syncReminderAndCard(repo);
     } catch (err) {
       hilog.error(DOMAIN, TAG, '[GOD] repository init failed: %{public}s', (err as Error).message);
+    }
+  }
+
+  /** 冷启动/回前台：重挂下一次提醒 + 推送卡片快照；失败只记日志。 */
+  private syncReminderAndCard(repo: IDataRepository): void {
+    ReminderService.rearm(repo, this.context).catch((err: Error) => {
+      hilog.warn(DOMAIN, TAG, '[GOD] reminder rearm failed: %{public}s', err.message);
+    });
+    CardBridge.refreshAll(repo).catch((err: Error) => {
+      hilog.warn(DOMAIN, TAG, '[GOD] card refresh failed: %{public}s', err.message);
+    });
+  }
+
+  /** 只处理卡片 router 的 params；其他 Want 忽略。 */
+  private applyLaunchWant(want: Want): void {
+    const raw: Object | undefined = want.parameters === undefined ? undefined : want.parameters.params;
+    if (typeof raw !== 'string') {
+      return;
+    }
+    try {
+      const params: Record<string, Object> = JSON.parse(raw) as Record<string, Object>;
+      const target: Object = params['target'];
+      if (typeof target === 'string' && target.length > 0) {
+        AppStorage.setOrCreate<string>(LAUNCH_TARGET_KEY, target);
+        hilog.info(DOMAIN, TAG, '[GOD] launch target=%{public}s', target);
+      }
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, '[GOD] launch params parse failed: %{public}s', (err as Error).message);
     }
   }
 
@@ -99,6 +138,10 @@ export default class EntryAbility extends UIAbility {
   onForeground(): void {
     AppStorage.setOrCreate<boolean>(FOREGROUND_KEY, true);
     hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] ability foreground');
+    const repo: IDataRepository | null = this.repository;
+    if (repo !== null) {
+      this.syncReminderAndCard(repo);
+    }
   }
 
   onBackground(): void {

@@ -37,7 +37,10 @@ import {
   BACKUP_ERR_UNSUPPORTED_FORMAT,
   BackupRestorePlan
 } from '../../data/BackupPack';
+import { Settings } from '../../data/Dto';
 import { IDataRepository } from '../../data/RepositoryPort';
+import { CardBridge } from '../card/CardBridge';
+import { ReminderService } from './ReminderService';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -239,12 +242,19 @@ export struct BackupCard {
       this.showMessage('导入失败', this.errorMessage(BACKUP_EXPORT_REPO_MISSING));
       return;
     }
+    const context: common.Context = this.getUIContext().getHostContext() as common.Context;
     this.busy = true;
     this.actionLabel = '正在写入…';
     this.onBusyChange(true);
     try {
+      const previousSettings: Settings = repo.getSettings();
+      const previousReminderId: number = previousSettings.reminderId === undefined ?
+        -1 : previousSettings.reminderId;
+      await ReminderService.cancel(previousReminderId);
       await repo.replaceAll(plan.snapshot);
       await repo.flush();
+      await ReminderService.rearm(repo, context);
+      await CardBridge.refreshAll(repo);
       hilog.info(DOMAIN, TAG, '[GOD] backup import committed days=%{public}d',
         plan.snapshot.days.length);
       this.showImportSuccess(plan.counts.days);

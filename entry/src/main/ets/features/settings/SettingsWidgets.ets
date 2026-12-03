@@ -41,7 +41,7 @@ export struct ColorDot {
 }
 
 /**
- * 色板单选（10 色，已去掉 mint / sage 两个绿色）。
+ * 色板单选（9 色，已去掉 mint / sage 两个绿色）。
  * 平台坑：ForEach 键不变时不会重建条目，选中态必须进入键，否则色块描边不刷新。
  */
 @Component
@@ -82,7 +82,7 @@ export struct ColorPickerRow {
   }
 }
 
-/** 心情映射行：心情名 + 当前色块 + 12 色单选（手账行样式，无独立卡片）。 */
+/** 心情映射行：心情名 + 当前色块 + 11 色单选（手账行样式，无独立卡片）。 */
 @Component
 export struct MoodMappingRow {
   @Prop moodName: string = '';
@@ -203,7 +203,7 @@ export struct SettingsStaticRow {
 }
 
 /**
- * 习惯/任务内联编辑器：原生 TextInput（maxLength 20）+ 12 色 + 保存/取消。
+ * 习惯/任务内联编辑器：原生 TextInput（maxLength 20）+ 11 色 + 保存/取消。
  * 名称由子组件持有草稿，父组件只在保存时校验，避免每次输入重建页面。
  */
 @Component

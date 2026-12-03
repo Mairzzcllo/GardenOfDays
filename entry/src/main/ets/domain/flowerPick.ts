@@ -82,11 +82,11 @@ export const RARE_SIGNATURE_COLOR: Map<string, string> = new Map<string, string>
 export const MONTH_PALETTES: string[][] = [
   ['blue', 'sky', 'lilac'],      // 1 月 深冬
   ['rose', 'peach', 'lilac'],    // 2 月 早春
-  ['aqua', 'sky', 'amber'],      // 3 月 春
+  ['lilac', 'sky', 'amber'],     // 3 月 春
   ['rose', 'peach', 'sand'],     // 4 月 春末
   ['amber', 'coral', 'peach'],   // 5 月 初夏
-  ['aqua', 'sky', 'lilac'],      // 6 月 夏
-  ['sky', 'aqua', 'peach'],      // 7 月 盛夏
+  ['peach', 'sky', 'lilac'],     // 6 月 夏
+  ['sky', 'amber', 'peach'],     // 7 月 盛夏
   ['amber', 'coral', 'sand'],    // 8 月 夏末
   ['sand', 'amber', 'rose'],     // 9 月 秋
   ['coral', 'amber', 'violet'],  // 10 月 深秋

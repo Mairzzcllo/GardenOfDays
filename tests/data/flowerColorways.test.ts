@@ -14,25 +14,25 @@ import {
 import { FLOWER_IDS } from '../../entry/src/main/ets/data/FlowerDefs';
 
 describe('FlowerColorways', () => {
-  it('调色板为 10 色且唯一，顺序稳定', () => {
+  it('调色板为 9 色且唯一，顺序稳定', () => {
     expect(FLOWER_COLORWAY_IDS).toEqual([
-      'amber', 'aqua', 'blue', 'coral', 'violet',
+      'amber', 'blue', 'coral', 'violet',
       'peach', 'lilac', 'sky', 'rose', 'sand'
     ]);
-    expect(new Set(FLOWER_COLORWAY_IDS).size).toBe(10);
-    expect(FLOWER_COLORWAY_DEFS).toHaveLength(10);
+    expect(new Set(FLOWER_COLORWAY_IDS).size).toBe(9);
+    expect(FLOWER_COLORWAY_DEFS).toHaveLength(9);
   });
 
-  it('每品种 10 个 colorway = Original + 9 调色板色', () => {
+  it('每品种 9 个 colorway = Original + 8 调色板色', () => {
     for (const flowerId of FLOWER_IDS) {
       const colorways: string[] = colorwaysOf(flowerId);
-      expect(colorways).toHaveLength(10);
+      expect(colorways).toHaveLength(9);
       expect(colorways[0]).toBe(ORIGINAL_COLORWAY_ID);
       expect(colorways).toContain(ORIGINAL_COLORWAY_ID);
       const skipped: string = skippedPaletteColorOf(flowerId);
       expect(skipped.length).toBeGreaterThan(0);
       expect(colorways).not.toContain(skipped);
-      expect(colorways.filter((id: string) => id !== ORIGINAL_COLORWAY_ID)).toHaveLength(9);
+      expect(colorways.filter((id: string) => id !== ORIGINAL_COLORWAY_ID)).toHaveLength(8);
     }
   });
 
@@ -79,7 +79,7 @@ describe('FlowerColorways', () => {
     expect(colorwayNameOf('mint')).toBe('原色');
   });
 
-  it('isPaletteColorway 只认 10 色', () => {
+  it('isPaletteColorway 只认 9 色', () => {
     expect(isPaletteColorway('amber')).toBe(true);
     expect(isPaletteColorway('sand')).toBe(true);
     expect(isPaletteColorway('mint')).toBe(false);

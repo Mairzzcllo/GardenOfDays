@@ -6,6 +6,7 @@
 2. `docs/开发路线拆解.md`：执行顺序、门禁与验证。
 3. `docs/M3-花园与生长接口.md`：M3 花园契约（Garden3DM3/布局/视觉目录/视图模型/生长动画/预算收口）。
 4. `docs/M7-数据备份与月份浏览接口.md`：M7 数据备份/导入/月份视图契约（导出格式 v1/校验/只读矩阵/年份总览）。
+4b. `docs/M8-桌面卡片与提醒接口.md`：M8 桌面卡片/提醒契约（2×2/2×4 字段/刷新/点击/只读；F2 一次性提醒与重挂）。
 5. `docs/M1-工程骨架接口.md`：M1 接口契约（Theme/Route/DTO/Repository/Garden3D）。
 6. `docs/design/Mint-Sunshine-设计系统.md`：Mint Sunshine 设计系统（色彩/字体/圆角/阴影/图标/组件/动效/验收清单）。
 7. `docs/M2-领域规则接口.md`：M2 领域规则契约（日期/每日唯一/阶段/连续/补救/解锁/心情/日终）。
@@ -45,7 +46,10 @@
 - 2026-12-02：花朵出现机制设计 `docs/design/花朵出现机制.md` v1.0（提案，未改代码）：面向 9 种花 × 10 色（`MOOD_PICKER_COLOR_IDS`，去 mint/sage）。结论 = 双轴：花种由「日期确定性伪随机 + 已解锁 common 池」决定（`splitmix32(dayOrdinal(dateKey))`，排除昨天 + 近 7 天同种 <2；连续 7/14/21 天投放 tulip/forget_me_not/bellflower；rare 不进池，只在连续 30/100 倍数当天出现，允许习惯/任务当天“升华”一次）；花色由模式决定（心情映射色 / 习惯任务项色 / 打卡按 12 个月三色系 + 排除昨天），语义色不参与冷却。90 组合实际可达 72（7 common×10 + 2 rare×1），图鉴仍只收 9 种、颜色只在详情展示。补渲染契约：`FlowerVisualCatalog.resolveFor()` 现忽略 `colorId`，需按 `mat_<species>_<color>` 返回并保留基准色兜底；资源推荐 9 GLB + 10 材质（非 90 GLB），同屏材质 ≤16、LRU。列 D1–D7 待决策（花种轴、投放顺序、打卡色、稀有升华、图鉴色、资源形态、当天换色）与 20 条纯函数测试；`技术路线 §4.1`「打卡随机花种」由此落地为确定性轮换。
 - 2026-12-03：花朵出现机制**纯逻辑落地**（未接 UI/3D，`plantFlow`/`flowerIdForMode` 未改，V1 范围未改）：核对 `E:\AI\mcp\blender\output\colors\manifest.csv` = 9 品种 × 10 colorway（Original + 调色板中排除最接近原色的 9 色）共 90 GLB；新增 `data/FlowerColorways.ts`（10 语义色、`colorwayIdFor` 跳过/未知→`original`、`colorwayFileOf` → `models/colors/<Base>/GardenOfDays_<Base>_<colorway>.glb`）与 `domain/flowerPick.ts`（`speciesPool`、`pendingNewSpecies`、`bloomedAtCreation`、`rareFlowerForStreak`、`streakDeliveryIds`、`monthPaletteFor`、`pickFlower`、`rareUpgradeForBloom`；splitmix32 + UTC 日序号、排除昨天 + 7 天频次、组合 7 天冷却、打卡 12 月三色系）。测试 `tests/domain/flowerPick.test.ts` 25 例 + `tests/data/flowerColorways.test.ts` 8 例全过，全仓 `npm test` 35 文件/508 例通过；设计文档升 v1.1（补 §1.2b 资产现状、§4.6 金样本改实际输出、渲染契约改为 90 GLB 懒加载、D6 改“先用 90 GLB”）。
 - 2026-12-03：UX 提案 + 花朵机制接入页面（V1 范围按 `docs/技术路线与约束.md` v2.22 前移 F1/F2/F3/F4/F5/F6/F8）：新增 `domain/grace.ts`（空槽四分支、次日 12:00 补种）、`features/archive/**`（月度流水/搜索/补记标记）、`features/share/**`（月度长图预览/PNG 保存/系统分享）、`ReminderService`（`reminderAgentManager` 日历提醒 + `PUBLISH_AGENT_REMINDER`）；`PlantPage` 支持 `targetDayKey`，补记写 `late` 且播 `stage`，创建态只预告花色不预告花种；`GardenPage` 空槽弹窗、连续天数/里程碑提示、生长字幕与解锁卡；`DayDetailDialog` 显示花名·花色、7 天改备注、补记；`CatalogPage/Model` 三态（未解锁/已解锁未种到/已种到）+ 稀有进度 + 可见颜色；`Dto` schema v2（可选 `late`、提醒字段）、备注 100→200；备份 CSV 增 `colorId/late`，v1 包兼容；Vitest 38 文件/541 例、`assembleHap` 通过；模拟器实测流水/图鉴/种花已种态/设置花园卡。
+- 2026-12-03：修复花园顶部右侧按钮被长提示条挤出屏幕：提示条从固定宽度子项改为 `layoutWeight(1)` 的居中容器，`SoftChip` 增加 `maxWidth:100%` 与 `textOverflow(Ellipsis)`，右侧设置/图鉴/月份/记录恢复 16vp 边距；同时把里程碑提示压缩为「再 N 天 · 山茶会开 / 樱花会开」「再种 N 天 · 图鉴 +1」和「轻触花朵看记录」，避免短屏省略。证据 `docs/evidence/M6-visual/garden-topbar-fix-2026-12-03.png`。
+- 2026-12-03：M8 桌面卡片 + F2 提醒补齐：F9 由 V1.5 前移 V1（裁决：`FormExtensionAbility` 无窗口、不参与导航，单 UIAbility 红线保持）；新增 `features/card/**`（`TodayCard` 2×2/2×4、`GardenFormAbility` 只读快照、`CardBridge` 批量 `updateForm`、`features/card/pure/cardModel` 纯函数）、`form_config.json` 与 `module.json5` form 扩展；卡片显示今日状态/本月朵数/连续天数/提醒时间，CTA 用七层薄荷按钮（与 `AppButton` 同族），点击 `router` 带 `target=plant`，`EntryAbility` 写入 `god_launch_target`，`Index` 在 HOME 后消费并跳过开屏；提醒改为 `nextReminderAt` 一次性日历提醒，种花/冷启动/回前台/导入后重挂，`reminderId` 转设备级（导入/清除重置）；新增 `docs/M8-桌面卡片与提醒接口.md`、技术路线 v2.23。Vitest 40 文件/558 例、`assembleHap` 通过（35.64 MB）；模拟器实测卡片 2×2/2×4、桌面预览、点击冷启动 `minMs=0` 直达种花页、`card refresh pushed=2`；模拟器提醒服务配额为 0（`1700002`）且通知未授权，真实到达标“待真机”，失败回弹与文案已验证；证据 `docs/evidence/M8/`。
 - 2026-12-03：花朵出现机制**接入**（未改页面 UI，未改 V1 范围）：90 个 colorway GLB（15.15 MB）拷入 `rawfile/models/colors/`；`FlowerVisualCatalog.resolveFor()` 改按 `colorwayIdFor/colorwayFileOf` 返回 `models/colors/<Base>/...`，跳过色/未知色回落 Original，`entry.lodFiles` 默认 Original；`plantFlow.planPlantSubmit` 创建日调用 `pickFlower`（日期池/月度色系/新花保底/稀有），习惯/任务当天养到绽放时 `rareUpgradeForBloom` 升级山茶/樱花；`bootstrapPlan.planStreakDeliveries` 并入 `planUnlocks`，7/14/21 天写图鉴（已解锁阈值跳过，不额外顺延）；`flowerIdForMode`/`colorIdForPlant` 仅保留给 `PlantPage` 旧预览。测试 `plantFlow` 25 例、`bootstrapPlan` 13 例、`catalog` 13 例等全仓 35 文件/513 例通过，`assembleHap` BUILD SUCCESSFUL（HAP 36.9 MB）。`ArkGarden3D.ensureVisualTemplates` 对同一 colorway 路径只加载 LOD0，LOD1/2 复用同一模板（x86_64 模拟器实测 2 朵花由 6 次加载降为 2 次）。模拟器点“种下今日的花”实测：`plant submit ok` 后按 `cosmos + rose` 加载 `models/colors/Cosmos/GardenOfDays_Cosmos_rose.glb` 并完成 3967ms 生长，花园出现玫瑰色波斯菊；证据 `docs/evidence/flowers-2026-12/`。待办：页面预览改走 pick、图鉴解锁卡/红点、31 个 colorway 模板的内存/LOD 实测。
+- 2026-12-03：删除水青色 `aqua #A8CFC0`（原型 + 代码同步）：Penpot 设置页 `06 设置/06b/06c` 各删 2 个 `ColorPetal / aqua`、母版删 1 个，后续色块左移补位（行距 32.6、母版 40）；代码侧 `FLOWER_COLORWAY_IDS`/`MOOD_PICKER_COLOR_IDS` 10→9、`MOOD_COLOR_IDS` 12→11、`ThemeMoodColor.AQUA` 删除、默认「平静」改为蜜桃 `peach`、月度色系 3/6/7 月改为丁香/蜜桃/琥珀；删 `rawfile/models/colors/*/GardenOfDays_*_aqua.glb` 共 9 个（90→81 GLB）；`sanitizeSettings` 将已保存的非法色回落到该心情默认色，历史记录 `colorId=aqua` 仍按 Original 安全渲染。测试 40 文件/558 例通过。
 
 ## 2. 不可违反的路线
 
@@ -71,6 +75,7 @@
 - 花朵生长动画（3–5 秒）。
 - 设置页：模式切换、习惯配置、任务配置、心情↔花色映射、花肥库存、音效/省电。
 - 图鉴（9 种花，普通剪影 + 稀有“?”；2026-11-29 按已交付资产收口）。
+- 桌面卡片（F9，2026-12-03 由 V1.5 前移）：2×2/2×4，今日状态/本月朵数/连续天数/提醒时间，点击进种花页。
 - 断签枯萎 + 花肥补救（不限时间，越晚越贵）。
 - 本地数据 Repository。
 
@@ -190,7 +195,7 @@ npm run test:watch
 - 单花 GLB、`grow`、doubleSided/emissive 已可见；365/分块/LOD/raycast 已在探针实现，待接真实花园与 G2 收口。
 - 365 朵克隆的节点/帧时长/内存预算未校准；M3 口径先收 28 可见槽位（节点 365、LOD0 6888 tris）。
 - GLES 兜底的触发阈值未定义（待 M0 指标）。
-- Vitest：27 文件 / 410 用例（M2 + M3 + M4 + 九种花纯逻辑；`features/**/pure` 已纳入覆盖率）；hypium 冒烟 4/4 未回归。
+- Vitest：40 文件 / 558 用例（M2 + M3 + M4 + 九种花 + M8 卡片/提醒纯逻辑；`features/**/pure` 已纳入覆盖率）；hypium 冒烟 4/4 未回归。
 - M4：实现完成（见 `docs/evidence/M4/summary-2026-11-16.md`）；待办 = 真机 A8/A9、API 24 `fill` 兼容复核、真实音效、`idle` 运行时播放。
 - 九种花：图鉴图由 Blender 2.5D 正交相机渲染并接入模拟器验证；花园按 flowerId 加载对应 GLB（模板根节点 `<Species>_Root`），生长使用各 GLB 自带 120 帧 `Animation`。待办 = 各品种枯萎资产、单 LOD 预算实测。
 - 场景资产（M5）：`temp.blend` 重建雏菊 3 色 ×3 LOD + 枯萎、环境场景包（草地/土床/草簇/石/木牌/远山）、512 图集；证据 `docs/evidence/M5/env/`。2026-11-25 起花园改用 `monthly_garden.glb`（31 槽 8×4 月度岛屿，152 节点 / 14472 tris），程序化环境瓦片不再挂载。待办 = 模拟器加载、节点/三角面预算实测、真机观感。

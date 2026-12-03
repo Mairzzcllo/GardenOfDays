@@ -1,5 +1,6 @@
 // M4 种花页：四模式创建（每日唯一）+ 今日已种花 + 进度推进 + 备注编辑。
 // 只读 Repository 接口；写盘只经 planPlantSubmit / planNoteEdit 的计划结果。
+import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AppBackground } from '../../components/AppBackground';
 import { AppButton } from '../../components/AppButton';
@@ -43,6 +44,8 @@ import { monthPaletteFor } from '../../domain/flowerPick';
 import { PlantError } from '../../domain/planting';
 import { computeStreak, StreakState } from '../../domain/streak';
 import { normalizeNote } from '../../domain/text';
+import { CardBridge } from '../card/CardBridge';
+import { ReminderService } from '../settings/ReminderService';
 import { GrowRequest } from '../shell/pure/growRequest';
 import {
   colorIdForPlant,
@@ -647,6 +650,14 @@ export struct PlantPage {
         if (saved.moodId !== null) {
           this.moodId = saved.moodId;
         }
+        // 今天已有记录 → 当晚不再提醒；卡片同步刷新。失败只记日志。
+        const context: common.Context = this.getUIContext().getHostContext() as common.Context;
+        CardBridge.refreshAll(repo).catch((err: Error) => {
+          hilog.warn(DOMAIN, TAG, '[GOD] plant card refresh failed: %{public}s', err.message);
+        });
+        ReminderService.rearm(repo, context).catch((err: Error) => {
+          hilog.warn(DOMAIN, TAG, '[GOD] plant reminder rearm failed: %{public}s', err.message);
+        });
       }
       this.fertilizer = repo.getWallet().fertilizer;
       this.busy = false;

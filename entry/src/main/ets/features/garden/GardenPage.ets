@@ -12,7 +12,6 @@ import {
   DayMode,
   DayRecord,
   DayStatus,
-  MOOD_COLOR_IDS,
   Wallet
 } from '../../data/Dto';
 import { flowerContentOf } from '../../data/FlowerDefs';
@@ -78,7 +77,7 @@ const DEMO_SPARSE_STEP_DAYS: number = 3;
 function buildDemoRecords(todayKey: string): DayRecord[] {
   const records: DayRecord[] = [];
   const nowMs: number = Date.now();
-  const colorIds: string[] = [MOOD_COLOR_IDS[0], MOOD_COLOR_IDS[4], MOOD_COLOR_IDS[8]];
+  const colorIds: string[] = ['amber', 'violet', 'sky'];
   let sequence: number = 0;
   for (let offset = GARDEN_WINDOW_DAYS - 1; offset >= 0; offset--) {
     const inDailyTail: boolean = offset < DEMO_DAILY_TAIL_DAYS;
@@ -378,22 +377,22 @@ export struct GardenPage {
       return;
     }
     if (records.length === 0) {
-      this.hintText = '第 1 格是 1 号，按日号落格';
+      this.hintText = '按日号落格';
       return;
     }
     if (current > 0 && current < 7) {
-      this.hintText = `再种 ${7 - current} 天，图鉴会多一朵花`;
+      this.hintText = `再种 ${7 - current} 天 · 图鉴 +1`;
       return;
     }
     if (current >= 7 && current < 30) {
-      this.hintText = `再连续 ${30 - current} 天，山茶会开`;
+      this.hintText = `再 ${30 - current} 天 · 山茶会开`;
       return;
     }
     if (current >= 30 && current < 100) {
-      this.hintText = `再连续 ${100 - current} 天，樱花会开`;
+      this.hintText = `再 ${100 - current} 天 · 樱花会开`;
       return;
     }
-    this.hintText = '轻触花朵查看当天记录';
+    this.hintText = '轻触花朵看记录';
   }
 
   /**
@@ -1418,14 +1417,15 @@ export struct GardenPage {
           }
           .alignItems(HorizontalAlign.Start)
 
-          Blank()
-
-          // 提示条独立居中，位于花肥与设置之间；长按打开调试面板。
+          // 提示条占据剩余宽度并在其中居中；过长时省略，避免把右侧按钮挤出屏幕。
           if (this.isCurrentView()) {
             Row() {
-              SoftChip({ label: this.hintText.length > 0 ? this.hintText : '轻触花朵查看当天记录', compact: true })
+              SoftChip({ label: this.hintText.length > 0 ? this.hintText : '轻触花朵看记录', compact: true })
             }
-            .margin({ left: ThemeSpace.MD, right: ThemeSpace.MD, top: ThemeSpace.SM })
+            .layoutWeight(1)
+            .justifyContent(FlexAlign.Center)
+            .padding({ left: ThemeSpace.MD, right: ThemeSpace.MD, top: ThemeSpace.SM })
+            .clip(true)
             .gesture(LongPressGesture({ repeat: false })
               .onAction((): void => {
                 this.showDebug = !this.showDebug;
@@ -1433,8 +1433,6 @@ export struct GardenPage {
           } else {
             Blank()
           }
-
-          Blank()
 
           Column({ space: ThemeSpace.SM }) {
             AppButton({

@@ -111,10 +111,9 @@ export class ThemePaper {
   static readonly OPTION_EDGE: string = '#EBD8BC';
 }
 
-/** 12 色板（与 data/Dto.MOOD_COLOR_IDS 顺序一致）；页面只经 colorOf 取色。 */
+/** 11 色板（与 data/Dto.MOOD_COLOR_IDS 顺序一致）；页面只经 colorOf 取色。 */
 export class ThemeMoodColor {
   static readonly AMBER: string = '#FFD36E';
-  static readonly AQUA: string = '#A8CFC0';
   static readonly BLUE: string = '#AFC5D4';
   static readonly CORAL: string = '#E8A79C';
   static readonly VIOLET: string = '#C3B0D6';
@@ -129,9 +128,6 @@ export class ThemeMoodColor {
   static colorOf(colorId: string): string {
     if (colorId === 'amber') {
       return ThemeMoodColor.AMBER;
-    }
-    if (colorId === 'aqua') {
-      return ThemeMoodColor.AQUA;
     }
     if (colorId === 'blue') {
       return ThemeMoodColor.BLUE;

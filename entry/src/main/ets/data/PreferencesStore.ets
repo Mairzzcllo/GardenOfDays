@@ -71,3 +71,17 @@ export async function openPreferencesStore(context: common.Context): Promise<Pre
     throw writeError('open', err as Error);
   }
 }
+
+/**
+ * 卡片进程专用：先清 Preferences 缓存再打开，避免读到主进程写入前的旧值。
+ * 主应用进程不要调用，避免打断自身缓存。
+ */
+export async function openPreferencesStoreFresh(context: common.Context): Promise<PreferencesStore> {
+  const options: preferences.Options = { name: STORE_NAME };
+  try {
+    await preferences.removePreferencesFromCache(context, options);
+  } catch (err) {
+    // 清理失败继续用当前缓存，卡片更新失败只记日志，不影响主应用。
+  }
+  return openPreferencesStore(context);
+}

@@ -20,8 +20,8 @@ function moodIds(palette: MoodOption[]): string[] {
 }
 
 describe('isMoodColorId', () => {
-  it('12 种固定色 ID 全部判定为真', () => {
-    expect(MOOD_COLOR_IDS.length).toBe(12);
+  it('11 种固定色 ID 全部判定为真', () => {
+    expect(MOOD_COLOR_IDS.length).toBe(11);
     for (const colorId of MOOD_COLOR_IDS) {
       expect(isMoodColorId(colorId)).toBe(true);
     }
@@ -81,7 +81,7 @@ describe('normalizeMoodPalette', () => {
 
   it('非法 colorId 回落到该心情的默认色', () => {
     const out = normalizeMoodPalette([{ id: MOOD_CALM, name: '宁静', colorId: 'black' }]);
-    expect(out[1]).toEqual({ id: MOOD_CALM, name: '宁静', colorId: 'aqua' });
+    expect(out[1]).toEqual({ id: MOOD_CALM, name: '宁静', colorId: 'peach' });
   });
 
   it('空名字回落到默认名', () => {
