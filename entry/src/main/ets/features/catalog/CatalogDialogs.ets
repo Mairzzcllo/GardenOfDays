@@ -15,13 +15,36 @@ function firstUnlockedText(entry: CatalogEntry | null): string {
   return toDayKey(new Date(entry.firstUnlockedAt));
 }
 
-/** 详情正文：花语 + 解锁条件 + 首次解锁日期（YYYY-MM-DD）。 */
+/** 详情正文：花语 + 解锁条件 + 首次解锁 + 三态/花色。 */
 export function formatCatalogDetail(card: CatalogCardModel, entry: CatalogEntry | null): string {
   const lines: string[] = [];
   lines.push(`花语：${card.meaning}`);
   lines.push(`解锁条件：${describeUnlock(card.flowerId)}`);
   lines.push(`首次解锁：${firstUnlockedText(entry)}`);
+  lines.push(card.planted ? `首次种到：${card.firstPlantedDayKey}` : '首次种到：—');
+  if (card.colorNames.length > 0) {
+    lines.push(`见过的颜色：${card.colorNames.join(' / ')}`);
+  } else {
+    lines.push('见过的颜色：—');
+  }
+  if (card.rareProgress !== null) {
+    lines.push(`连续进度：${card.rareProgress.current} / ${card.rareProgress.target} 天`);
+    lines.push(card.rareProgress.remaining > 0 ?
+      `还差 ${card.rareProgress.remaining} 天` : '今天会开');
+  }
   return lines.join('\n');
+}
+
+/** 稀有未解锁：可点看连续进度与获得路径（原型 07b）。 */
+export function showCatalogRareHint(dialog: DialogManager, card: CatalogCardModel): boolean {
+  const options: DialogOptions = new DialogOptions();
+  options.key = `catalog-rare-${card.flowerId}`;
+  options.title = card.name;
+  options.message = formatCatalogDetail(card, null);
+  options.primaryText = CONFIRM_LABEL;
+  options.hasSecondary = false;
+  options.dismissOnMask = true;
+  return dialog.show(options);
 }
 
 /** 未解锁 common 点击：提示解锁条件（rare 不提供提示，调用方直接忽略）。 */

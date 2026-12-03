@@ -15,10 +15,19 @@ import {
   MOOD_COLOR_IDS,
   Wallet
 } from '../../data/Dto';
+import { flowerContentOf } from '../../data/FlowerDefs';
 import { IDataRepository } from '../../data/RepositoryPort';
 import { addDays, prevDayKey, toDayKey } from '../../domain/dateKey';
+import { dayTitleOf, flowerTitleOf } from '../../domain/flowerText';
+import {
+  backfillDeadlineLabel,
+  backfillHoursLeft,
+  EmptySlotState,
+  resolveEmptySlot
+} from '../../domain/grace';
 import { isFutureMonth, isYearMonth, monthOf } from '../../domain/monthKey';
 import { planRepair, RepairError, RepairPlan } from '../../domain/repair';
+import { computeStreak, isStreakDay } from '../../domain/streak';
 import {
   DayLabel,
   Garden3DHit,
@@ -144,6 +153,15 @@ export struct GardenPage {
   @State recordCount: number = 0;
   @State fertilizer: number = 0;
   @State dataBusy: boolean = false;
+  /** F5：连续天数与首周/里程碑提示。 */
+  @State streakDays: number = 0;
+  @State hintText: string = '';
+  /** F5：生长期间字幕与结束收束。 */
+  @State growCaption: string = '';
+  @State growSubCaption: string = '';
+  @State settleText: string = '';
+  /** F3：生长结束后展示的解锁卡。 */
+  @State unlockFlowerId: string = '';
   /** 调试面板默认隐藏：长按底部提示切换（仅 debug 构建有探针按钮）。 */
   @State showDebug: boolean = false;
   @State insets: SafeAreaInsets = new SafeAreaInsets();
@@ -159,9 +177,15 @@ export struct GardenPage {
   };
   onPlantRequest: () => void = () => {
   };
+  /** F1：带目标日期进入种花页（空槽补种 / 改备注）。 */
+  onPlantDayRequest: (dayKey: string) => void = (_dayKey: string): void => {
+  };
   onSettings: () => void = () => {
   };
   onCatalog: () => void = () => {
+  };
+  /** F4：打开当前浏览月份的流水。 */
+  onOpenArchive: () => void = () => {
   };
   /** 历史月顶部月份条：打开年份总览。 */
   onOpenYearView: () => void = () => {
@@ -190,6 +214,8 @@ export struct GardenPage {
   private dialogAttached: boolean = false;
   private disposed: boolean = false;
   private growRequestConsumed: boolean = false;
+  private settleTimer: number = -1;
+  private unlockTimer: number = -1;
   /** 月份切换/数据重载期间作废上一轮异步 load。 */
   private loadGeneration: number = 0;
 
@@ -214,6 +240,18 @@ export struct GardenPage {
       clearTimeout(this.labelTimer);
       this.labelTimer = -1;
     }
+    if (this.settleTimer !== -1) {
+      clearTimeout(this.settleTimer);
+      this.settleTimer = -1;
+    }
+    if (this.unlockTimer !== -1) {
+      clearTimeout(this.unlockTimer);
+      this.unlockTimer = -1;
+    }
+    this.growCaption = '';
+    this.growSubCaption = '';
+    this.settleText = '';
+    this.unlockFlowerId = '';
     const garden: ArkGarden3D | null = this.garden;
     if (garden !== null) {
       garden.onHit(null);
@@ -321,6 +359,43 @@ export struct GardenPage {
     this.fertilizer = repo !== null ? repo.getWallet().fertilizer : 0;
   }
 
+  /** F5：连续天数取“今天若已绽放则算今天，否则算到昨天”；提示只给一个可达目标。 */
+  private refreshProgressHints(records: DayRecord[]): void {
+    let endKey: string = this.todayKey;
+    const today: DayRecord | undefined = this.recordsByDay.get(this.todayKey);
+    if (today === undefined || !isStreakDay(today)) {
+      endKey = prevDayKey(this.todayKey);
+    }
+    let current: number = 0;
+    try {
+      current = computeStreak(records, endKey).current;
+    } catch (err) {
+      current = 0;
+    }
+    this.streakDays = current;
+    if (!this.isCurrentView()) {
+      this.hintText = '';
+      return;
+    }
+    if (records.length === 0) {
+      this.hintText = '第 1 格是 1 号，按日号落格';
+      return;
+    }
+    if (current > 0 && current < 7) {
+      this.hintText = `再种 ${7 - current} 天，图鉴会多一朵花`;
+      return;
+    }
+    if (current >= 7 && current < 30) {
+      this.hintText = `再连续 ${30 - current} 天，山茶会开`;
+      return;
+    }
+    if (current >= 30 && current < 100) {
+      this.hintText = `再连续 ${100 - current} 天，樱花会开`;
+      return;
+    }
+    this.hintText = '轻触花朵查看当天记录';
+  }
+
   /**
    * 单次数据落位：configure（同 endDayKey 不重载 GLB）→ load → focusCenter。
    * boot、切月、演示 365 开关、切回真实仓库都走这一条路径。
@@ -352,10 +427,12 @@ export struct GardenPage {
     this.demoActive = demo;
     this.refreshLabels();
     this.refreshStats();
+    this.refreshProgressHints(records);
     hilog.info(DOMAIN, TAG,
       '[GOD] garden page data demo=%{public}s month=%{public}s records=%{public}d flowers=%{public}d empty=%{public}s',
       `${demo}`, this.displayMonth, records.length, view.flowers.length, `${view.isEmpty}`);
-    if (this.isCurrentView()) {
+    const request: GrowRequest | null = this.growRequest;
+    if (request !== null && monthOf(request.dayKey) === this.displayMonth) {
       this.consumeGrowRequest(garden);
     }
   }
@@ -423,6 +500,9 @@ export struct GardenPage {
     try {
       // 先推近到今日花特写再播生长；过渡期间同步清掉全景 Label，避免旧投影错位。
       this.labels = [];
+      this.growCaption = dayTitleOf(record.dateKey);
+      const flower = flowerContentOf(record.flowerId);
+      this.growSubCaption = `${flowerTitleOf(record.flowerId, record.colorId)} · ${flower.meaning}`;
       if (request.mode !== 'stage') {
         this.setBlocked(true);
         // 完整生长前隐藏当日槽位，避免特写先露出已绽放的花再瞬间消失。
@@ -435,9 +515,11 @@ export struct GardenPage {
       this.scheduleLabelRefresh();
       if (request.mode === 'stage') {
         await garden.advanceStage(request.dayKey, record.stage, record.status);
+        this.finishGrowFeedback(request, record);
         return;
       }
       await garden.playGrow(request.dayKey);
+      this.finishGrowFeedback(request, record);
     } catch (err) {
       hilog.error(DOMAIN, TAG, '[GOD] garden grow request failed day=%{public}s: %{public}s',
         request.dayKey, (err as Error).message);
@@ -448,6 +530,61 @@ export struct GardenPage {
         this.refreshStats();
       }
     }
+  }
+
+  /** 生长结束收束：字幕淡出 + 3 秒“已种下”；有新解锁时随后弹解锁卡。 */
+  private finishGrowFeedback(request: GrowRequest, record: DayRecord): void {
+    if (this.disposed) {
+      return;
+    }
+    this.growCaption = '';
+    this.growSubCaption = '';
+    this.settleText = `已种下 · ${dayTitleOf(record.dateKey)}`;
+    if (this.settleTimer !== -1) {
+      clearTimeout(this.settleTimer);
+    }
+    this.settleTimer = setTimeout((): void => {
+      this.settleTimer = -1;
+      if (!this.disposed) {
+        this.settleText = '';
+      }
+    }, 3000);
+    const unlocks: string[] = request.unlocks === undefined ? [] : request.unlocks;
+    if (unlocks.length === 0) {
+      return;
+    }
+    if (this.unlockTimer !== -1) {
+      clearTimeout(this.unlockTimer);
+    }
+    this.unlockTimer = setTimeout((): void => {
+      this.unlockTimer = -1;
+      if (!this.disposed) {
+        this.showUnlockCard(unlocks[0]);
+      }
+    }, 3200);
+  }
+
+  /** F3 解锁反馈：半屏语义用统一弹窗，主按钮去图鉴，次按钮留在花园。 */
+  private showUnlockCard(flowerId: string): void {
+    const flower = flowerContentOf(flowerId);
+    this.unlockFlowerId = flowerId;
+    const options: DialogOptions = new DialogOptions();
+    options.key = `garden-unlock-${flowerId}`;
+    options.title = `你解锁了「${flower.name}」`;
+    options.message = `${flower.meaning}\n已加入花池，之后会按日期出现`;
+    options.primaryText = '去图鉴看看';
+    options.secondaryText = '留在这里';
+    options.hasSecondary = true;
+    options.dismissOnMask = true;
+    options.onConfirm = (): void => {
+      this.unlockFlowerId = '';
+      this.onCatalog();
+    };
+    options.onCancel = (): void => {
+      this.unlockFlowerId = '';
+    };
+    this.dialog.show(options);
+    hilog.info(DOMAIN, TAG, '[GOD] garden unlock card id=%{public}s', flowerId);
   }
 
   /** 「演示 365」：内存数据 ⇄ 真实仓库数据切换，均不落盘。 */
@@ -776,15 +913,69 @@ export struct GardenPage {
   private openDayDetail(dayKey: string): void {
     const record: DayRecord | undefined = this.recordsByDay.get(dayKey);
     if (record === undefined) {
+      this.openEmptySlot(dayKey);
       return;
     }
-    const shown: boolean = record.status === 'withered' ?
-      showDayDetail(this.dialog, record, (): void => {
+    const shown: boolean = showDayDetail(this.dialog, record, Date.now(), {
+      onRepair: (): void => {
         this.startRepair(dayKey);
-      }) :
-      showDayDetail(this.dialog, record);
+      },
+      onEditNote: (): void => {
+        this.onPlantDayRequest(dayKey);
+      }
+    });
     hilog.info(DOMAIN, TAG, '[GOD] garden detail day=%{public}s shown=%{public}s',
       dayKey, `${shown}`);
+  }
+
+  /**
+   * F1 空槽四分支：今天 / 昨天宽限内 / 昨天已截止 / 更早。
+   * 空槽不创建半成品记录；补种只在确认后带目标日期进种花页。
+   */
+  private openEmptySlot(dayKey: string): void {
+    const state: EmptySlotState = resolveEmptySlot(Date.now(), this.todayKey, dayKey, false);
+    const options: DialogOptions = new DialogOptions();
+    options.key = `garden-empty-${dayKey}`;
+    options.dismissOnMask = true;
+    if (state.kind === 'today') {
+      options.title = '今天还没有花';
+      options.message = `${dayTitleOf(dayKey)}\n种下一朵花，今天就算有着落了`;
+      options.primaryText = '去种今天的花';
+      options.secondaryText = '明天再说';
+      options.hasSecondary = true;
+      options.onConfirm = (): void => {
+        this.onPlantRequest();
+      };
+    } else if (state.kind === 'backfill') {
+      const hours: number = backfillHoursLeft(Date.now(), this.todayKey);
+      options.title = `补种 ${dayTitleOf(dayKey)}？`;
+      options.message = `还有 ${hours} 小时 · ${backfillDeadlineLabel(this.todayKey)} 截止\n` +
+        '补记的花会标注「补记」，不触发稀有花';
+      options.primaryText = `补种 ${dayTitleOf(dayKey)}`;
+      options.secondaryText = '明天再说';
+      options.hasSecondary = true;
+      options.onConfirm = (): void => {
+        this.onPlantDayRequest(dayKey);
+      };
+    } else if (state.kind === 'expired') {
+      options.title = '补种已结束';
+      options.message = `${dayTitleOf(dayKey)} · 未种\n这一天没有种花。更早的日期只能查看。`;
+      options.primaryText = '知道了';
+      options.hasSecondary = false;
+    } else if (state.kind === 'future') {
+      options.title = '还没到这一天';
+      options.message = `${dayTitleOf(dayKey)} 还没到，先过好今天。`;
+      options.primaryText = '知道了';
+      options.hasSecondary = false;
+    } else {
+      options.title = '这一天没有种花';
+      options.message = `${dayTitleOf(dayKey)} · 未种\n更早的日期只能查看。`;
+      options.primaryText = '知道了';
+      options.hasSecondary = false;
+    }
+    this.dialog.show(options);
+    hilog.info(DOMAIN, TAG, '[GOD] garden empty slot day=%{public}s kind=%{public}s',
+      dayKey, state.kind);
   }
 
   // ---------------------------------------------------------------- 补救
@@ -1143,6 +1334,53 @@ export struct GardenPage {
         GardenLabels({ labels: this.labels })
       }
 
+      // F5：生长期间字幕放在下 1/3，不遮挡花朵主体；结束后 3 秒收束淡出。
+      if (this.growCaption.length > 0) {
+        Column({ space: ThemeSpace.XS }) {
+          Text(this.growCaption)
+            .fontSize(ThemeFont.HEADLINE)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(ThemeColor.TEXT_PRIMARY)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+          Text(this.growSubCaption)
+            .fontSize(ThemeFont.CAPTION)
+            .fontColor(ThemeColor.TEXT_MUTED)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+          if (this.streakDays > 0) {
+            Text(`已连续 ${this.streakDays} 天`)
+              .fontSize(ThemeFont.MICRO)
+              .fontColor(ThemeColor.ACCENT)
+              .textAlign(TextAlign.Center)
+              .width('100%')
+          }
+        }
+        .width('100%')
+        .padding({ left: ThemeSpace.PAGE, right: ThemeSpace.PAGE })
+        .position({ x: 0, y: '60%' })
+        .hitTestBehavior(HitTestMode.None)
+      }
+
+      if (this.settleText.length > 0) {
+        Column({ space: ThemeSpace.XS }) {
+          Text(this.settleText)
+            .fontSize(ThemeFont.LABEL)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(ThemeColor.TEXT_PRIMARY)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+          Text('轻点花朵看详情')
+            .fontSize(ThemeFont.MICRO)
+            .fontColor(ThemeColor.TEXT_FAINT)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+        }
+        .width('100%')
+        .position({ x: 0, y: '68%' })
+        .hitTestBehavior(HitTestMode.None)
+      }
+
       Column() {
         Row() {
           Column({ space: ThemeSpace.SM }) {
@@ -1155,6 +1393,10 @@ export struct GardenPage {
               onTap: (): void => {
               }
             })
+
+            if (this.streakDays > 0 && this.isCurrentView()) {
+              SoftChip({ label: `连续 ${this.streakDays} 天`, compact: true })
+            }
 
             if (this.growBlocked) {
               Text(this.growText())
@@ -1181,7 +1423,7 @@ export struct GardenPage {
           // 提示条独立居中，位于花肥与设置之间；长按打开调试面板。
           if (this.isCurrentView()) {
             Row() {
-              SoftChip({ label: '轻触花朵查看当天记录', compact: true })
+              SoftChip({ label: this.hintText.length > 0 ? this.hintText : '轻触花朵查看当天记录', compact: true })
             }
             .margin({ left: ThemeSpace.MD, right: ThemeSpace.MD, top: ThemeSpace.SM })
             .gesture(LongPressGesture({ repeat: false })
@@ -1223,6 +1465,16 @@ export struct GardenPage {
               isEnabled: !this.growBlocked && !this.dataBusy,
               onTap: (): void => {
                 this.openYearView();
+              }
+            })
+            AppButton({
+              label: '记录',
+              compact: true,
+              variant: ButtonVariant.GHOST,
+              icon: $r('app.media.ic_list'),
+              isEnabled: !this.growBlocked && !this.dataBusy,
+              onTap: (): void => {
+                this.onOpenArchive();
               }
             })
           }

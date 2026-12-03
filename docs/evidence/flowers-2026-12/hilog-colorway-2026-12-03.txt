@@ -1,0 +1,8 @@
+﻿12-03 00:39:21.350  6829  6829 I A00000/GOD: [GOD] garden load flowers=2 visible=2 chunks=1
+12-03 00:39:21.576  6829  6829 I A00000/GOD: [GOD] garden page data demo=false month=2026-12 records=419 flowers=2 empty=false
+12-03 00:40:06.568  7406  7406 I A00000/GOD: [GOD] garden load flowers=2 visible=2 chunks=1
+12-03 00:40:06.643  7406  7406 I A00000/GOD: [GOD] garden page data demo=false month=2026-12 records=419 flowers=2 empty=false
+12-03 00:40:35.510  7406  7406 I A00000/GOD: [GOD] plant submit ok day=2026-12-03 stage=4 status=bloomed grow=full
+12-03 00:40:38.967  7406  7406 I A00000/GOD: [GOD] garden load flowers=3 visible=3 chunks=1
+12-03 00:40:39.183  7406  7406 I A00000/GOD: [GOD] garden page data demo=false month=2026-12 records=420 flowers=3 empty=false
+12-03 00:40:41.527  7406  7406 I A00000/GOD: [GOD] garden species grow ready id=cosmos file=models/colors/Cosmos/GardenOfDays_Cosmos_rose.glb dur=3967ms

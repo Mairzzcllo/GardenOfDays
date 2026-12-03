@@ -9,7 +9,11 @@ const EMPTY_CARD: CatalogCardModel = {
   unlocked: false,
   showName: false,
   showHint: false,
-  hint: ''
+  hint: '',
+  planted: false,
+  firstPlantedDayKey: '',
+  colorNames: [],
+  rareProgress: null
 };
 
 /**

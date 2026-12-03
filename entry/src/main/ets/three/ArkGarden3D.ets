@@ -928,12 +928,18 @@ export class ArkGarden3D implements Garden3DM3 {
     if (this.hasAllTemplates(key)) {
       return;
     }
+    const lod0Path: string = this.visualLodPath(visual, 0);
     for (let lod = 0; lod < 3; lod++) {
       if (this.disposed) {
         return;
       }
       const set: Array<Node | null> = this.templateSetFor(key);
       if (set[lod] !== null) {
+        continue;
+      }
+      // 90 色 colorway 没有单独 LOD：同一文件只加载一次，其余档位复用同一模板。
+      if (lod > 0 && set[0] !== null && this.visualLodPath(visual, lod) === lod0Path) {
+        set[lod] = set[0];
         continue;
       }
       await this.ensureVisualTemplate(scene, key, visual, lod, set);
@@ -2200,6 +2206,36 @@ export class ArkGarden3D implements Garden3DM3 {
           candidates.push(candidate);
         }
       }
+    }
+    const result: ScreenPickResult | null = ScreenPick.nearest(camera.position, camera.rotation,
+      camera.fov, aspect, ndcX, ndcY, candidates, maxDelta);
+    if (result === null) {
+      // F1：没有花时也要能点到空槽；先让花优先，再单独命中土壤格。
+      return this.emptySlotPick(camera, aspect, ndcX, ndcY, maxDelta);
+    }
+    const slot: FlowerSlot | null = this.slotForDay(result.dayKey);
+    const distance: number = slot !== null ? this.distanceTo(this.referenceEye(), slot.world) : result.delta;
+    const hit: Garden3DHit = { dayKey: result.dayKey, distance: distance };
+    return hit;
+  }
+
+  /** 空槽投影命中：layout.cells 含当月每个日号，土壤面作为可点区域。 */
+  private emptySlotPick(camera: Camera, aspect: number, ndcX: number, ndcY: number,
+    maxDelta: number): Garden3DHit | null {
+    const layout: GardenLayout | null = this.layout;
+    if (layout === null) {
+      return null;
+    }
+    const candidates: PickCandidate[] = [];
+    for (let i: number = 0; i < layout.cells.length; i++) {
+      const cell: GardenCell = layout.cells[i];
+      if (cell.dayKey.length === 0) {
+        continue;
+      }
+      candidates.push({
+        dayKey: cell.dayKey,
+        world: pos(cell.x, MONTHLY_SOIL_TOP_Y, cell.z)
+      });
     }
     const result: ScreenPickResult | null = ScreenPick.nearest(camera.position, camera.rotation,
       camera.fov, aspect, ndcX, ndcY, candidates, maxDelta);

@@ -80,6 +80,9 @@ function copyDayRecord(input: DayRecord): DayRecord {
     createdAt: input.createdAt,
     updatedAt: input.updatedAt
   };
+  if (input.late === true) {
+    out.late = true;
+  }
   return out;
 }
 
@@ -129,7 +132,10 @@ function copySettings(input: Settings): Settings {
     moodPalette: copyMoodPalette(input.moodPalette),
     soundOn: input.soundOn,
     powerSave: input.powerSave,
-    onboardingDone: input.onboardingDone
+    onboardingDone: input.onboardingDone,
+    reminderOn: input.reminderOn === true,
+    reminderMinutes: input.reminderMinutes === undefined ? 21 * 60 + 30 : input.reminderMinutes,
+    reminderId: input.reminderId === undefined ? -1 : input.reminderId
   };
   return out;
 }
@@ -279,7 +285,10 @@ function narrowSettings(bag: Record<string, Object>): Settings {
     moodPalette: moodPalette,
     soundOn: readBoolean(bag, 'soundOn', true),
     powerSave: readBoolean(bag, 'powerSave', false),
-    onboardingDone: readBoolean(bag, 'onboardingDone', false)
+    onboardingDone: readBoolean(bag, 'onboardingDone', false),
+    reminderOn: readBoolean(bag, 'reminderOn', false),
+    reminderMinutes: readNumber(bag, 'reminderMinutes') > 0 ? readNumber(bag, 'reminderMinutes') : 21 * 60 + 30,
+    reminderId: readNumber(bag, 'reminderId') > 0 ? readNumber(bag, 'reminderId') : -1
   };
   return out;
 }

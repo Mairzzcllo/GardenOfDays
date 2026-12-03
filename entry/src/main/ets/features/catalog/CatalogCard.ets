@@ -2,7 +2,7 @@ import { ThemeColor, ThemeFont, ThemeMoodColor, ThemePaper, ThemeRadius, ThemeSh
 import { CatalogCardModel } from './pure/catalogModel';
 
 /** 固定卡片高度，供 GridItem 预估行高；内容在卡片内垂直居中。 */
-export const CATALOG_CARD_HEIGHT: number = 176;
+export const CATALOG_CARD_HEIGHT: number = 190;
 
 const OBSCURED_NAME: string = '• • •';
 const SILHOUETTE_SIZE: number = 60;
@@ -11,10 +11,10 @@ const CENTER_SIZE: number = 14;
 const HALO_SIZE: number = 54;
 const RARE_MARK_SIZE: number = 54;
 const AMBER_HALO_OPACITY: number = 0.16;
-const IMAGE_FRAME_WIDTH: number = 78;
-const IMAGE_FRAME_HEIGHT: number = 96;
-const IMAGE_WIDTH: number = 68;
-const IMAGE_HEIGHT: number = 86;
+const IMAGE_FRAME_WIDTH: number = 76;
+const IMAGE_FRAME_HEIGHT: number = 88;
+const IMAGE_WIDTH: number = 66;
+const IMAGE_HEIGHT: number = 78;
 
 const EMPTY_CARD: CatalogCardModel = {
   flowerId: '',
@@ -24,7 +24,11 @@ const EMPTY_CARD: CatalogCardModel = {
   unlocked: false,
   showName: false,
   showHint: false,
-  hint: ''
+  hint: '',
+  planted: false,
+  firstPlantedDayKey: '',
+  colorNames: [],
+  rareProgress: null
 };
 
 /** 暗色/琥珀色花形：五个圆花瓣 + 圆心，全部由 ArkUI 形状绘制，不加载图片。 */
@@ -136,6 +140,14 @@ export struct CatalogCard {
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .width('100%')
+        if (this.card.showHint) {
+          Text(this.card.hint)
+            .fontSize(ThemeFont.TINY)
+            .fontColor(this.card.planted ? ThemeColor.SUCCESS : ThemeColor.TEXT_FAINT)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .width('100%')
+        }
       } else if (this.isRareLocked()) {
         Stack({ alignContent: Alignment.Center }) {
           Circle({ width: RARE_MARK_SIZE, height: RARE_MARK_SIZE })
@@ -148,12 +160,28 @@ export struct CatalogCard {
         }
         .width(SILHOUETTE_SIZE)
         .height(SILHOUETTE_SIZE)
+        if (this.card.showHint) {
+          Text(this.card.hint)
+            .fontSize(ThemeFont.TINY)
+            .fontColor(ThemeColor.TEXT_FAINT)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .width('100%')
+        }
       } else {
         FlowerSilhouette({ color: ThemeColor.BG_EDGE })
         Text(OBSCURED_NAME)
           .fontSize(ThemeFont.BODY)
           .fontColor(ThemeColor.TEXT_MUTED)
           .maxLines(1)
+        if (this.card.showHint) {
+          Text(this.card.hint)
+            .fontSize(ThemeFont.TINY)
+            .fontColor(ThemeColor.TEXT_FAINT)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .width('100%')
+        }
       }
     }
     .width('100%')

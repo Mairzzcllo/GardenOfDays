@@ -1,7 +1,9 @@
 import { DialogManager, DialogOptions } from '../../core/DialogManager';
 import { DayRecord, DEFAULT_MOOD_PALETTE, MoodOption } from '../../data/Dto';
+import { daysBetweenDayKeys, toDayKey } from '../../domain/dateKey';
+import { flowerContentOf } from '../../data/FlowerDefs';
+import { flowerColorNameOf, dayTitleOf } from '../../domain/flowerText';
 import { modeLabel, stageLabel, statusLabel } from '../../domain/labels';
-import { FlowerVisualCatalog, FlowerVisualEntry } from '../../three/FlowerVisualCatalog';
 
 function moodLabel(moodId: string | null): string {
   if (moodId === null || moodId.length === 0) {
@@ -16,40 +18,70 @@ function moodLabel(moodId: string | null): string {
   return moodId;
 }
 
-/** 详情正文：花名/花语/模式/心情/备注/状态；只做展示格式化，不做业务判定。 */
-export function formatDayDetail(record: DayRecord): string {
-  const entry: FlowerVisualEntry = FlowerVisualCatalog.entry(record.flowerId);
+/** 备注窗口：今天及之前 7 天可改（F4/D4）。 */
+export function canEditNote(record: DayRecord, nowMs: number): boolean {
+  const todayKey: string = toDayKey(new Date(nowMs));
+  const gap: number = daysBetweenDayKeys(record.dateKey, todayKey);
+  return gap >= 0 && gap <= 7;
+}
+
+/** 详情正文：花名+花色 / 花语 / 模式 / 心情 / 状态 / 备注 / 补记。 */
+export function formatDayDetail(record: DayRecord, nowMs: number): string {
+  const flower = flowerContentOf(record.flowerId);
   const note: string = record.note.trim();
   const lines: string[] = [];
-  lines.push(`花名：${entry.name}`);
-  lines.push(`花语：${entry.meaning}`);
+  lines.push(`${flower.name} · ${flowerColorNameOf(record.colorId)}`);
+  lines.push(`花语：${flower.meaning}`);
   lines.push(`模式：${modeLabel(record.mode)}`);
   lines.push(`心情：${moodLabel(record.moodId)}`);
+  lines.push(`状态：${statusLabel(record.status)} · ${stageLabel(record.stage)}` +
+    (record.late === true ? ' · 补记' : ''));
   lines.push(`备注：${note.length > 0 ? note : '无'}`);
-  lines.push(`状态：${statusLabel(record.status)} · ${stageLabel(record.stage)}`);
+  if (canEditNote(record, nowMs)) {
+    lines.push('7 天内可以改备注，之后只能查看');
+  }
   return lines.join('\n');
 }
 
+export interface DayDetailActions {
+  onRepair?: () => void;
+  onEditNote?: () => void;
+}
+
 /**
- * 详情弹窗配置：枯萎花主按钮为「补救」，其余为「关闭」。
- * onRepair 在弹窗关闭完成后由 DialogManager 回调，可安全打开二次确认。
+ * 详情弹窗：枯萎 → 补救；7 天内 → 改备注；其余只读关闭。
+ * 主按钮执行主操作，次按钮/遮罩只关闭。
  */
-export function buildDayDetailOptions(record: DayRecord, onRepair?: () => void): DialogOptions {
+export function buildDayDetailOptions(record: DayRecord, nowMs: number,
+  actions?: DayDetailActions): DialogOptions {
   const withered: boolean = record.status === 'withered';
+  const editable: boolean = canEditNote(record, nowMs);
   const options: DialogOptions = new DialogOptions();
   options.key = `garden-day-${record.dateKey}`;
-  options.title = record.dateKey;
-  options.message = formatDayDetail(record);
-  options.primaryText = withered ? '补救' : '关闭';
-  options.secondaryText = '取消';
-  options.hasSecondary = withered;
+  options.title = dayTitleOf(record.dateKey);
+  options.message = formatDayDetail(record, nowMs);
   options.dismissOnMask = true;
-  options.onConfirm = withered && onRepair !== undefined ? onRepair : null;
+  if (withered && actions !== undefined && actions.onRepair !== undefined) {
+    options.primaryText = '补救';
+    options.secondaryText = '关闭';
+    options.hasSecondary = true;
+    options.onConfirm = actions.onRepair;
+    return options;
+  }
+  if (editable && actions !== undefined && actions.onEditNote !== undefined) {
+    options.primaryText = '改备注';
+    options.secondaryText = '关闭';
+    options.hasSecondary = true;
+    options.onConfirm = actions.onEditNote;
+    return options;
+  }
+  options.primaryText = '关闭';
+  options.hasSecondary = false;
   return options;
 }
 
 /** 经 DialogManager 展示详情；返回 false 表示被未注册 UIContext 或重复打开拦下。 */
 export function showDayDetail(dialog: DialogManager, record: DayRecord,
-  onRepair?: () => void): boolean {
-  return dialog.show(buildDayDetailOptions(record, onRepair));
+  nowMs: number, actions?: DayDetailActions): boolean {
+  return dialog.show(buildDayDetailOptions(record, nowMs, actions));
 }

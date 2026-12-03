@@ -10,11 +10,17 @@ import {
   Settings,
   Wallet
 } from '../../../data/Dto';
-import { toDayKey } from '../../../domain/dateKey';
+import { compareDayKey, daysBetweenDayKeys, prevDayKey, toDayKey } from '../../../domain/dateKey';
 import { colorIdForMood } from '../../../domain/mood';
-import { PlantInput, PlantResult, plantDay } from '../../../domain/planting';
+import { PlantError, PlantInput, PlantResult, plantDayFor } from '../../../domain/planting';
 import { cloneDayRecord } from '../../../domain/record';
 import { normalizeNote } from '../../../domain/text';
+import { computeStreak } from '../../../domain/streak';
+import {
+  FlowerPick,
+  pickFlower,
+  rareUpgradeForBloom
+} from '../../../domain/flowerPick';
 import { GrowRequest } from '../../shell/pure/growRequest';
 import { planUnlocks, UnlockPlan } from '../../shell/pure/bootstrapPlan';
 
@@ -27,6 +33,8 @@ export interface PlantContext {
   moodId: string | null;
   note: string;
   nowMs: number;
+  /** F1 补种目标日期；空/缺省 = 今天。 */
+  targetDayKey?: string;
 }
 
 export interface PlantSubmitPlan {
@@ -35,6 +43,56 @@ export interface PlantSubmitPlan {
   nextWallet: Wallet | null;
   catalog: CatalogEntry[] | null;
   grow: GrowRequest | null;
+  /** 本次绽放新解锁的花；由页面在图鉴入口出红点/回花园展示解锁卡。 */
+  newlyUnlocked: string[];
+}
+
+/** 解析目标日期并拒绝未来日期；空串回落到今天。 */
+export function resolveTargetDayKey(ctx: PlantContext): string {
+  const todayKey: string = toDayKey(new Date(ctx.nowMs));
+  const raw: string = ctx.targetDayKey === undefined ? '' : ctx.targetDayKey;
+  if (raw.length === 0) {
+    return todayKey;
+  }
+  if (compareDayKey(raw, todayKey) > 0) {
+    throw new PlantError('stale-day', `Cannot plant future day ${raw}`);
+  }
+  return raw;
+}
+
+function streakBefore(records: DayRecord[], targetKey: string): number {
+  return computeStreak(records, prevDayKey(targetKey)).current;
+}
+
+function pickForContext(
+  ctx: PlantContext,
+  catalog: CatalogEntry[],
+  records: DayRecord[],
+  targetKey: string,
+  todayKey: string
+): FlowerPick {
+  return pickFlower({
+    dayKey: targetKey,
+    todayKey: todayKey,
+    mode: ctx.settings.currentMode,
+    moodId: ctx.moodId,
+    completedIds: ctx.completedIds,
+    settings: ctx.settings,
+    catalog: catalog,
+    records: records,
+    streakBeforeToday: streakBefore(records, targetKey)
+  });
+}
+
+/** 种花页预览只取“花色”；花种仍由提交时确定，不提前泄露。 */
+export function previewFlower(
+  ctx: PlantContext,
+  catalog: CatalogEntry[],
+  records: DayRecord[]
+): FlowerPick {
+  const todayKey: string = toDayKey(new Date(ctx.nowMs));
+  const targetKey: string = resolveTargetDayKey(ctx);
+  return pickForContext(ctx, catalog, records, targetKey, todayKey);
 }
 
 /** 四模式固定花键（与 UNLOCK_RULES first-mode 一致）。 */
@@ -203,14 +261,21 @@ function copyIds(ids: string[]): string[] {
   return out;
 }
 
-/** 组装 plantDay 输入：快照只取当前模式一侧，备注原样交由领域归一。 */
-export function buildPlantInput(ctx: PlantContext): PlantInput {
+/** 组装 plantDay 输入：快照只取当前模式一侧；pick 为空时沿用旧的模式固定花/色（兼容预览）。 */
+export function buildPlantInput(ctx: PlantContext, pick?: FlowerPick | null): PlantInput {
   const mode: DayMode = ctx.settings.currentMode;
+  const hasPick: boolean = pick !== undefined && pick !== null;
+  const todayKey: string = toDayKey(new Date(ctx.nowMs));
+  const targetKey: string = resolveTargetDayKey(ctx);
   return {
     nowMs: ctx.nowMs,
+    dateKey: targetKey,
+    late: targetKey !== todayKey,
     mode: mode,
-    flowerId: flowerIdForMode(mode),
-    colorId: colorIdForPlant(mode, ctx.settings, ctx.completedIds, ctx.moodId),
+    flowerId: hasPick ? (pick as FlowerPick).flowerId : flowerIdForMode(mode),
+    colorId: hasPick
+      ? (pick as FlowerPick).colorId
+      : colorIdForPlant(mode, ctx.settings, ctx.completedIds, ctx.moodId),
     habitIds: mode === 'habit' ? enabledHabitIds(ctx.settings) : [],
     taskIds: mode === 'task' ? enabledTaskIds(ctx.settings) : [],
     completedIds: copyIds(ctx.completedIds),
@@ -237,7 +302,8 @@ function mergeRecords(records: DayRecord[], record: DayRecord): DayRecord[] {
 }
 
 /**
- * 提交计划：plantDay 幂等推进；stage===4 时评估解锁并发放当日绽放奖励。
+ * 提交计划：plantDay 幂等推进；创建日按 (日期, 模式) 选花/色；
+ * 习惯/任务当天养到绽放时可升华稀有；stage===4 时评估解锁、连续投放与绽放奖励。
  * 纯函数：不读墙钟、不写盘、不修改入参。
  */
 export function planPlantSubmit(
@@ -246,11 +312,40 @@ export function planPlantSubmit(
   catalog: CatalogEntry[],
   records: DayRecord[]
 ): PlantSubmitPlan {
-  const input: PlantInput = buildPlantInput(ctx);
-  const result: PlantResult = plantDay(input, ctx.existing);
+  const todayKey: string = toDayKey(new Date(ctx.nowMs));
+  const targetKey: string = resolveTargetDayKey(ctx);
+  const streakBeforeToday: number = streakBefore(records, todayKey);
+
+  let pick: FlowerPick | null = null;
+  if (ctx.existing === null) {
+    pick = pickForContext(ctx, catalog, records, targetKey, todayKey);
+  }
+
+  const input: PlantInput = buildPlantInput(ctx, pick);
+  const result: PlantResult = plantDayFor(input, ctx.existing, targetKey);
+
+  // 习惯/任务先创建“生长中”，当天养到绽放时允许一次稀有升华（只升不降）。
+  if (targetKey === todayKey && !result.created && result.changed &&
+    result.record.stage === STAGE_BLOOM) {
+    const upgrade = rareUpgradeForBloom(
+      todayKey,
+      todayKey,
+      result.record.flowerId,
+      streakBeforeToday
+    );
+    if (upgrade !== null) {
+      result.record.flowerId = upgrade.flowerId;
+      result.record.colorId = upgrade.colorId;
+      result.record.updatedAt = ctx.nowMs;
+      input.flowerId = upgrade.flowerId;
+      input.colorId = upgrade.colorId;
+      result.changed = true;
+    }
+  }
 
   let nextWallet: Wallet | null = null;
   let nextCatalog: CatalogEntry[] | null = null;
+  let newlyUnlocked: string[] = [];
   if (result.record.stage === STAGE_BLOOM) {
     const nextRecords: DayRecord[] = mergeRecords(records, result.record);
     const unlock: UnlockPlan = planUnlocks(
@@ -261,6 +356,7 @@ export function planPlantSubmit(
       wallet
     );
     nextWallet = unlock.wallet;
+    newlyUnlocked = unlock.newlyUnlocked;
     if (unlock.newlyUnlocked.length > 0) {
       nextCatalog = unlock.catalog;
     }
@@ -268,7 +364,8 @@ export function planPlantSubmit(
 
   let grow: GrowRequest | null = null;
   if (result.created) {
-    grow = { dayKey: result.record.dateKey, mode: 'full' };
+    // 当天种花走 4 秒 full；补记没有当天仪式，走 stage（1.2–1.8s）。
+    grow = { dayKey: result.record.dateKey, mode: targetKey === todayKey ? 'full' : 'stage' };
   } else if (result.changed && result.record.stage === STAGE_BLOOM) {
     grow = { dayKey: result.record.dateKey, mode: 'stage' };
   }
@@ -278,14 +375,16 @@ export function planPlantSubmit(
     result: result,
     nextWallet: nextWallet,
     catalog: nextCatalog,
-    grow: grow
+    grow: grow,
+    newlyUnlocked: newlyUnlocked
   };
 }
 
-/** 编辑备注：只改 note 与 updatedAt；跨日或归一后未变化返回 null。 */
+/** 编辑备注：今天及之前 7 天可改；更早/未来或归一后未变化返回 null。 */
 export function planNoteEdit(record: DayRecord, note: string, nowMs: number): DayRecord | null {
   const todayKey: string = toDayKey(new Date(nowMs));
-  if (record.dateKey !== todayKey) {
+  const gap: number = daysBetweenDayKeys(record.dateKey, todayKey);
+  if (gap < 0 || gap > 7) {
     return null;
   }
   const normalized: string = normalizeNote(note);

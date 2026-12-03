@@ -7,6 +7,11 @@ import {
   FlowerContentDef,
   flowerContentOf
 } from '../data/FlowerDefs';
+import {
+  colorwayFileOf,
+  colorwayIdFor,
+  ORIGINAL_COLORWAY_ID
+} from '../data/FlowerColorways';
 import { FlowerVisual } from './Garden3D';
 
 export interface FlowerVisualEntry {
@@ -112,15 +117,20 @@ function speciesLodFiles(flowerId: string): string[] {
   return copyStrings(files);
 }
 
-/** M4 内容品种：名称/花语/稀有度取自 FlowerDefs，视觉资源为九套真实花 GLB。 */
+/** M4 内容品种：名称/花语/稀有度取自 FlowerDefs，视觉资源为 90 色 colorway（默认原色）。 */
 function contentEntry(content: FlowerContentDef): FlowerVisualEntry {
+  const fallbackFiles: string[] = speciesLodFiles(content.id);
+  const originalFile: string = colorwayFileOf(content.id, ORIGINAL_COLORWAY_ID);
+  const lodFiles: string[] = originalFile.length > 0
+    ? [originalFile, originalFile, originalFile]
+    : fallbackFiles;
   return {
     flowerId: content.id,
     name: content.name,
     meaning: content.meaning,
     rarity: content.rarity,
-    lodFiles: speciesLodFiles(content.id),
-    materialKey: `mat_${content.id}`,
+    lodFiles: lodFiles,
+    materialKey: `mat_${content.id}_${ORIGINAL_COLORWAY_ID}`,
     glowKey: PLACEHOLDER_GLOW_KEY,
     animKeys: copyAnimKeys(PLACEHOLDER_ANIM_KEYS)
   };
@@ -153,7 +163,7 @@ export class FlowerVisualCatalog {
   }
 
   /**
-   * 九种真实花使用各自 GLB；颜色键只保留在记录里，不再切换 3 色雏菊变体。
+   * 九种真实花按 (flowerId,colorId) 选 90 色 colorway GLB；跳过的色回落 Original。
    * 枯萎仍走独立雏菊资产（各品种枯萎美术待补），占位花维持原 3 色逻辑。
    */
   static resolveFor(flowerId: string, colorId: string, status: DayStatus): FlowerVisual {
@@ -184,6 +194,19 @@ export class FlowerVisualCatalog {
         glbKey: files[0],
         lodKeys: files,
         materialKey: materialKeyOf(variant),
+        glowKey: entry.glowKey,
+        animKeys: copyAnimKeys(entry.animKeys),
+        colorId: colorId
+      };
+    }
+    const colorway: string = colorwayIdFor(canonical, colorId);
+    const colorFile: string = colorwayFileOf(canonical, colorway);
+    if (colorFile.length > 0) {
+      return {
+        flowerId: entry.flowerId,
+        glbKey: colorFile,
+        lodKeys: [colorFile, colorFile, colorFile],
+        materialKey: `mat_${canonical}_${colorway}`,
         glowKey: entry.glowKey,
         animKeys: copyAnimKeys(entry.animKeys),
         colorId: colorId

@@ -241,7 +241,9 @@ export struct PlantMoodRow {
 @Component
 export struct PlantExistingCard {
   @Prop flowerName: string = '';
+  @Prop colorName: string = '';
   @Prop flowerMeaning: string = '';
+  @Prop heading: string = '今日已种花，明天再来';
   @Prop modeLabel: string = '';
   @Prop stage: number = STAGE_BLOOM;
   @Prop statusLabel: string = '';
@@ -254,15 +256,21 @@ export struct PlantExistingCard {
       Row({ space: ThemeSpace.LG }) {
         PlantStageMark({ stage: this.stage, colorId: this.colorId })
         Column({ space: ThemeSpace.XS }) {
-          Text('今日已种花，明天再来')
+          Text(this.heading)
             .fontSize(ThemeFont.LABEL)
             .fontColor(ThemeColor.ACCENT)
             .width('100%')
-          Text(`${this.flowerName} · ${this.flowerMeaning}`)
+          Text(this.colorName.length > 0 ? `${this.flowerName} · ${this.colorName}` : this.flowerName)
             .fontSize(ThemeFont.BODY)
             .fontColor(ThemeColor.TEXT_PRIMARY)
             .width('100%')
-            .maxLines(2)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text(this.flowerMeaning)
+            .fontSize(ThemeFont.CAPTION)
+            .fontColor(ThemeColor.TEXT_MUTED)
+            .width('100%')
+            .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }
         .layoutWeight(1)

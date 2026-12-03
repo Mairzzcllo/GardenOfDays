@@ -130,7 +130,10 @@ function cloneSettings(settings: Settings): Settings {
     moodPalette: clonePalette(settings.moodPalette),
     soundOn: settings.soundOn,
     powerSave: settings.powerSave,
-    onboardingDone: settings.onboardingDone
+    onboardingDone: settings.onboardingDone,
+    reminderOn: settings.reminderOn === true,
+    reminderMinutes: settings.reminderMinutes,
+    reminderId: settings.reminderId
   };
 }
 

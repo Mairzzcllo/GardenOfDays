@@ -246,7 +246,8 @@ function encodeDayRecord(record: DayRecord): Object {
     moodId: record.moodId,
     note: record.note,
     createdAt: record.createdAt,
-    updatedAt: record.updatedAt
+    updatedAt: record.updatedAt,
+    late: record.late === true
   };
 }
 
@@ -296,7 +297,10 @@ function encodeSettings(settings: Settings): string {
     moodPalette: palette,
     soundOn: settings.soundOn,
     powerSave: settings.powerSave,
-    onboardingDone: settings.onboardingDone
+    onboardingDone: settings.onboardingDone,
+    reminderOn: settings.reminderOn === true,
+    reminderMinutes: settings.reminderMinutes === undefined ? 1290 : settings.reminderMinutes,
+    reminderId: settings.reminderId === undefined ? -1 : settings.reminderId
   });
 }
 
@@ -372,14 +376,15 @@ function encodeDictionary(settings: Settings): string {
 
 function buildDaysCsv(records: DayRecord[], settings: Settings): string {
   const lines: string[] = [];
-  lines.push('dateKey,flowerId,flowerName,mode,modeLabel,status,statusLabel,stage,stageLabel,' +
-    'moodId,moodName,note,completedCount,totalCount');
+  lines.push('dateKey,flowerId,flowerName,colorId,mode,modeLabel,status,statusLabel,stage,stageLabel,' +
+    'moodId,moodName,note,completedCount,totalCount,late');
   for (const record of sortedDays(records)) {
     const flower: FlowerContentDef = flowerContentOf(record.flowerId);
     const values: string[] = [
       record.dateKey,
       record.flowerId,
       flower.name,
+      record.colorId,
       record.mode,
       modeLabel(record.mode),
       record.status,
@@ -390,7 +395,8 @@ function buildDaysCsv(records: DayRecord[], settings: Settings): string {
       moodNameOf(settings, record.moodId),
       record.note,
       `${record.completedIds.length}`,
-      `${record.totalCount}`
+      `${record.totalCount}`,
+      record.late === true ? '1' : '0'
     ];
     const escaped: string[] = [];
     for (const value of values) {
@@ -796,7 +802,8 @@ function narrowDayRecord(dateKey: string, value: Object): DayRecord {
     moodId: typeof moodId === 'string' ? moodId as string : null,
     note: readStr(record, 'note'),
     createdAt: readNum(record, 'createdAt'),
-    updatedAt: readNum(record, 'updatedAt')
+    updatedAt: readNum(record, 'updatedAt'),
+    late: readBool(record, 'late', false)
   };
 }
 

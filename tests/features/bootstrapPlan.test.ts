@@ -153,7 +153,7 @@ describe('mergeCatalog', () => {
 });
 
 describe('planUnlocks', () => {
-  it('连续 30 天解锁白雏菊与山茶，写入 firstUnlockedAt', () => {
+  it('连续 30 天解锁白雏菊与山茶，并补齐连续投放，写入 firstUnlockedAt', () => {
     const records: DayRecord[] = [];
     for (let day: number = 1; day <= 30; day++) {
       records.push(makeRecord(`2026-11-${day < 10 ? `0${day}` : `${day}`}`, 'checkin', 4, 'bloomed'));
@@ -161,11 +161,27 @@ describe('planUnlocks', () => {
     const today: DayRecord = records[records.length - 1];
     const catalog: CatalogEntry[] = createDefaultCatalog(FLOWER_IDS);
     const plan: UnlockPlan = planUnlocks(records, catalog, today, NOW);
-    expect(plan.newlyUnlocked).toEqual(['daisy', 'camellia']);
+    expect(plan.newlyUnlocked).toEqual([
+      'daisy', 'camellia', 'tulip', 'forget_me_not', 'bellflower'
+    ]);
     expect(findEntry(plan.catalog, 'daisy').unlocked).toBe(true);
     expect(findEntry(plan.catalog, 'camellia').firstUnlockedAt).toBe(NOW);
+    expect(findEntry(plan.catalog, 'tulip').firstUnlockedAt).toBe(NOW);
     expect(findEntry(plan.catalog, 'sakura').unlocked).toBe(false);
     expect(plan.wallet).toBeNull();
+  });
+
+  it('连续 7 天投放郁金香，且重复调用幂等', () => {
+    const records: DayRecord[] = [];
+    for (let day: number = 1; day <= 7; day++) {
+      records.push(makeRecord(`2026-11-${day < 10 ? `0${day}` : `${day}`}`, 'checkin', 4, 'bloomed'));
+    }
+    const today: DayRecord = records[records.length - 1];
+    const plan: UnlockPlan = planUnlocks(records, createDefaultCatalog(FLOWER_IDS), today, NOW);
+    expect(plan.newlyUnlocked).toEqual(['daisy', 'tulip']);
+    expect(findEntry(plan.catalog, 'tulip').unlocked).toBe(true);
+    const again: UnlockPlan = planUnlocks(records, plan.catalog, today, NOW + 1);
+    expect(again.newlyUnlocked).toEqual([]);
   });
 
   it('stage < 4 不解锁', () => {

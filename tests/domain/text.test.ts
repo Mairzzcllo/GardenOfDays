@@ -13,17 +13,17 @@ describe('normalizeNote', () => {
     expect(normalizeNote('   \n\t ')).toBe('');
   });
 
-  it('超过 100 字符截断到上限', () => {
-    expect(normalizeNote('x'.repeat(120)).length).toBe(100);
-    expect(normalizeNote('x'.repeat(100))).toBe('x'.repeat(100));
+  it('超过 200 字符截断到上限', () => {
+    expect(normalizeNote('x'.repeat(240)).length).toBe(200);
+    expect(normalizeNote('x'.repeat(200))).toBe('x'.repeat(200));
   });
 
   it('按码点截断，不切开代理对（emoji）', () => {
     const emoji = '🌻';
-    const out = normalizeNote(emoji.repeat(120));
-    expect(Array.from(out).length).toBe(100);
-    expect(out).toBe(emoji.repeat(100));
-    expect(out.length).toBe(200);
+    const out = normalizeNote(emoji.repeat(240));
+    expect(Array.from(out).length).toBe(200);
+    expect(out).toBe(emoji.repeat(200));
+    expect(out.length).toBe(400);
   });
 
   it('非字符串输入回落空串', () => {

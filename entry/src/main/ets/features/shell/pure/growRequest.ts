@@ -2,4 +2,6 @@
 export interface GrowRequest {
   dayKey: string;
   mode: 'full' | 'stage';
+  /** F3 解锁反馈：本次绽放新解锁的花，花园在生长结束后展示解锁卡。 */
+  unlocks?: string[];
 }

@@ -156,7 +156,10 @@ export function sanitizeSettings(input: Settings, nowMs: number): Settings {
     moodPalette: sanitizeMoodPalette(input.moodPalette),
     soundOn: asBoolean(input.soundOn, true),
     powerSave: asBoolean(input.powerSave, false),
-    onboardingDone: asBoolean(input.onboardingDone, false)
+    onboardingDone: asBoolean(input.onboardingDone, false),
+    reminderOn: asBoolean(input.reminderOn, false),
+    reminderMinutes: asNonNegativeInt(input.reminderMinutes, 21 * 60 + 30),
+    reminderId: asInt(input.reminderId, -1)
   };
   return out;
 }
@@ -194,6 +197,9 @@ export function sanitizeDayRecord(input: DayRecord): DayRecord {
     createdAt: asNonNegativeInt(input.createdAt, 0),
     updatedAt: asNonNegativeInt(input.updatedAt, 0)
   };
+  if (input.late === true) {
+    out.late = true;
+  }
   return out;
 }
 
@@ -289,6 +295,11 @@ function readNumber(record: Record<string, Object>, key: string): number {
   return typeof value === 'number' ? value as number : 0;
 }
 
+function readBoolean(record: Record<string, Object>, key: string): boolean {
+  const value: Object = record[key];
+  return typeof value === 'boolean' ? value as boolean : false;
+}
+
 function readNullableString(record: Record<string, Object>, key: string): string | null {
   const value: Object = record[key];
   return typeof value === 'string' ? value as string : null;
@@ -327,6 +338,9 @@ function narrowDayRecord(dateKey: string, value: Object): DayRecord {
     createdAt: readNumber(record, 'createdAt'),
     updatedAt: readNumber(record, 'updatedAt')
   };
+  if (readBoolean(record, 'late')) {
+    out.late = true;
+  }
   return out;
 }
 

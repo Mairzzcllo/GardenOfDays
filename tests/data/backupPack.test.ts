@@ -186,8 +186,8 @@ describe('BackupPack CSV', () => {
     const csv = result.files.find((file) => file.path === 'days.csv')?.content ?? '';
     expect(csv.charCodeAt(0)).toBe(0xFEFF);
     expect(csv).toContain('\r\n');
-    expect(csv).toContain('dateKey,flowerId,flowerName,mode,modeLabel,status,statusLabel,stage,stageLabel,moodId,moodName,note,completedCount,totalCount');
-    expect(csv).toContain('2026-11-01,lavender,薰衣草,mood,心情记录,repaired,已补救,4,绽放,calm,平静,"含,逗号""引号""\n换行",0,1');
+    expect(csv).toContain('dateKey,flowerId,flowerName,colorId,mode,modeLabel,status,statusLabel,stage,stageLabel,moodId,moodName,note,completedCount,totalCount,late');
+    expect(csv).toContain('2026-11-01,lavender,薰衣草,violet,mood,心情记录,repaired,已补救,4,绽放,calm,平静,"含,逗号""引号""\n换行",0,1,0');
   });
 
   it('心情为空时 mood 两列为空', () => {
@@ -195,7 +195,7 @@ describe('BackupPack CSV', () => {
     record.moodId = null;
     const result = buildBackup(makeInput(makeSnapshot([record])));
     const csv = result.files.find((file) => file.path === 'days.csv')?.content ?? '';
-    expect(csv).toContain('2026-11-02,lavender,薰衣草,mood,心情记录,bloomed,已绽放,4,绽放,,,,0,1');
+    expect(csv).toContain('2026-11-02,lavender,薰衣草,violet,mood,心情记录,bloomed,已绽放,4,绽放,,,,0,1,0');
   });
 });
 

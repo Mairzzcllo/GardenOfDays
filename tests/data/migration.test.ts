@@ -326,10 +326,10 @@ describe('sanitizeDayRecord note 归一（M2 决议）', () => {
     expect(out.note).toBe('今天 很 好');
   });
 
-  it('超过 100 字符截断', () => {
-    const out = sanitizeDayRecord({ ...baseDay(), note: 'a'.repeat(150) });
-    expect(out.note.length).toBe(100);
-    expect(out.note).toBe('a'.repeat(100));
+  it('超过 200 字符截断', () => {
+    const out = sanitizeDayRecord({ ...baseDay(), note: 'a'.repeat(250) });
+    expect(out.note.length).toBe(200);
+    expect(out.note).toBe('a'.repeat(200));
   });
 });
 

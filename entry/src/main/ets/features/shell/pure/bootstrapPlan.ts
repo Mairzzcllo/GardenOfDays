@@ -1,6 +1,7 @@
 // M4 启动接线纯逻辑：起始花肥、绽放奖励、图鉴补齐、解锁计划。不得 import @kit.*。
 import { CatalogEntry, DayRecord, STAGE_BLOOM, Wallet, WalletEntry } from '../../../data/Dto';
 import { appendLedger } from '../../../domain/repair';
+import { streakDeliveryIds } from '../../../domain/flowerPick';
 import { computeStreak, StreakState } from '../../../domain/streak';
 import { evaluateUnlocks, UnlockContext, UnlockOutcome } from '../../../domain/unlock';
 
@@ -110,6 +111,48 @@ export function mergeCatalog(
 }
 
 /**
+ * 连续投放：把达到阈值但尚未解锁的 common 写入图鉴（幂等）。
+ * 与 evaluateUnlocks 分开，便于单测；返回新数组，不修改入参。
+ */
+export interface StreakDeliveryPlan {
+  catalog: CatalogEntry[];
+  newlyUnlocked: string[];
+}
+
+export function planStreakDeliveries(
+  catalog: CatalogEntry[],
+  streak: number,
+  nowMs: number
+): StreakDeliveryPlan {
+  const unlockedIds: string[] = [];
+  for (const entry of catalog) {
+    if (entry.unlocked) {
+      unlockedIds.push(entry.flowerId);
+    }
+  }
+  const delivered: string[] = streakDeliveryIds(streak, unlockedIds);
+  if (delivered.length === 0) {
+    return { catalog: catalog, newlyUnlocked: [] };
+  }
+  const next: CatalogEntry[] = [];
+  for (const entry of catalog) {
+    next.push(cloneEntry(entry));
+  }
+  for (const flowerId of delivered) {
+    for (const entry of next) {
+      if (entry.flowerId === flowerId) {
+        entry.unlocked = true;
+        if (entry.firstUnlockedAt <= 0) {
+          entry.firstUnlockedAt = nowMs;
+        }
+        entry.seen = false;
+      }
+    }
+  }
+  return { catalog: next, newlyUnlocked: delivered };
+}
+
+/**
  * 计算连续天数后评估解锁；stage===4 且传入钱包时发放当日绽放奖励。
  * wallet 为可选扩展参数：M4 §5 的四参调用仍有效（不发放奖励）。
  */
@@ -130,14 +173,16 @@ export function planUnlocks(
     moodId: record.moodId
   };
   const outcome: UnlockOutcome = evaluateUnlocks(context, catalog);
+  const delivery: StreakDeliveryPlan = planStreakDeliveries(outcome.catalog, streak.current, nowMs);
+  const newlyUnlocked: string[] = outcome.newlyUnlocked.concat(delivery.newlyUnlocked);
 
   let nextWallet: Wallet | null = null;
   if (record.stage === STAGE_BLOOM && wallet !== undefined && wallet !== null) {
     nextWallet = awardBloom(wallet, record.dateKey, nowMs);
   }
   return {
-    newlyUnlocked: outcome.newlyUnlocked,
-    catalog: outcome.catalog,
+    newlyUnlocked: newlyUnlocked,
+    catalog: delivery.catalog,
     wallet: nextWallet
   };
 }

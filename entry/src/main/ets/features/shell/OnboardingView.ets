@@ -139,7 +139,7 @@ export struct OnboardingView {
   @Builder
   enterButton() {
     AppButton({
-      label: '进入花园',
+      label: '种下今天的花',
       minWidth: BUTTON_WIDTH_VP,
       onTap: (): void => {
         this.onDone();
@@ -169,11 +169,11 @@ export struct OnboardingView {
 
       Swiper(this.swiper) {
         this.pageBlock(0, '播下种子',
-          '在花园中选择一块土地，',
-          '播下希望的种子吧~')
+          '今天是几号，花就落在第几格',
+          '不用挑位置，花园替你排好')
         this.pageBlock(1, '花园种下每一天',
           '每一朵花，都是你走过的一天，',
-          '花园会记得你所有的坚持。')
+          '今天的花，现在就种下吧。')
       }
       .width('100%')
       .height('100%')

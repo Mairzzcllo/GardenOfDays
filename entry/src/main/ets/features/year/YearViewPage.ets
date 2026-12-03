@@ -6,7 +6,7 @@ import { SoftCard } from '../../components/SoftCard';
 import { DataService } from '../../core/DataService';
 import { NavigationController } from '../../core/NavigationController';
 import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
-import { ThemeColor, ThemeFont, ThemeSpace } from '../../core/Theme';
+import { ThemeColor, ThemeFont, ThemeRadius, ThemeSpace } from '../../core/Theme';
 import { DayRecord } from '../../data/Dto';
 import { IDataRepository } from '../../data/RepositoryPort';
 import { monthOf } from '../../domain/monthKey';
@@ -29,6 +29,9 @@ const FALLBACK_BOTTOM_VP: number = 20;
 export struct YearViewPage {
   initialMonth: string = '';
   onPickMonth: (month: string) => void = () => {
+  };
+  /** F4：从年份页直接打开当前显示月份的流水。 */
+  onOpenArchive: (month: string) => void = (_month: string): void => {
   };
 
   @State year: number = 0;
@@ -192,6 +195,22 @@ export struct YearViewPage {
           Text(this.overview === null ? '' : `共 ${this.overview.totals.days} 天`)
             .fontSize(ThemeFont.CAPTION)
             .fontColor(ThemeColor.TEXT_MUTED)
+          Text('记录')
+            .fontSize(ThemeFont.MICRO)
+            .fontColor(ThemeColor.TEXT_SECONDARY)
+            .padding({
+              left: ThemeSpace.LG,
+              right: ThemeSpace.LG,
+              top: ThemeSpace.SM,
+              bottom: ThemeSpace.SM
+            })
+            .backgroundColor(ThemeColor.BG_SURFACE)
+            .borderRadius(ThemeRadius.PILL)
+            .onClick((): void => {
+              const fallback: string = `${this.year}-${this.currentMonth().substring(5, 7)}`;
+              const month: string = this.initialMonth.length === 7 ? this.initialMonth : fallback;
+              this.onOpenArchive(month);
+            })
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)

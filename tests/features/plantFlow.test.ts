@@ -13,6 +13,7 @@ import {
 } from '../../entry/src/main/ets/data/Dto';
 import { FLOWER_IDS } from '../../entry/src/main/ets/data/FlowerDefs';
 import { PlantError } from '../../entry/src/main/ets/domain/planting';
+import { addDays } from '../../entry/src/main/ets/domain/dateKey';
 import {
   PlantContext,
   PlantSubmitPlan,
@@ -290,6 +291,8 @@ describe('planPlantSubmit', () => {
     );
     expect(plan.result.created).toBe(true);
     expect(plan.result.record.stage).toBe(4);
+    expect(plan.result.record.flowerId).toBe('daisy');
+    expect(['sand', 'violet', 'blue']).toContain(plan.result.record.colorId);
     expect(plan.grow).toEqual({ dayKey: TODAY, mode: 'full' });
     expect(plan.nextWallet).not.toBeNull();
     expect((plan.nextWallet as Wallet).fertilizer).toBe(4);
@@ -315,6 +318,36 @@ describe('planPlantSubmit', () => {
     expect(plan.catalog).toBeNull();
   });
 
+  it('habit 创建不再固定波斯菊：按日期池选花，色取习惯色', () => {
+    const plan: PlantSubmitPlan = planPlantSubmit(
+      ctxOf(makeSettings('habit', THREE_HABITS, []), null, ['h1'], null),
+      { fertilizer: 3, ledger: [] },
+      createDefaultCatalog(FLOWER_IDS),
+      []
+    );
+    expect(plan.result.record.flowerId).toBe('daisy');
+    expect(plan.result.record.colorId).toBe('mint');
+  });
+
+  it('习惯当天养到绽放且连续第 30 天：升华山茶', () => {
+    const existing: DayRecord = makeRecord(TODAY, 'habit', 3, ['h1', 'h2', 'h3'], [], ['h1', 'h2']);
+    const records: DayRecord[] = [existing];
+    for (let i: number = 1; i <= 29; i++) {
+      records.push(makeRecord(addDays(TODAY, -i), 'checkin', 4, [], [], []));
+    }
+    const plan: PlantSubmitPlan = planPlantSubmit(
+      ctxOf(makeSettings('habit', THREE_HABITS, []), existing, ['h1', 'h2', 'h3'], null),
+      { fertilizer: 3, ledger: [] },
+      createDefaultCatalog(FLOWER_IDS),
+      records
+    );
+    expect(plan.result.record.stage).toBe(4);
+    expect(plan.result.record.flowerId).toBe('camellia');
+    expect(plan.result.record.colorId).toBe('rose');
+    expect(plan.catalog).not.toBeNull();
+    expect(findEntry(plan.catalog as CatalogEntry[], 'camellia').unlocked).toBe(true);
+  });
+
   it('habit 推进到 4：grow stage、解锁三叶、绽放奖励', () => {
     const existing: DayRecord = makeRecord(TODAY, 'habit', 2, ['h1', 'h2', 'h3'], [], ['h1']);
     const wallet: Wallet = { fertilizer: 3, ledger: [] };
@@ -327,6 +360,7 @@ describe('planPlantSubmit', () => {
     expect(plan.result.created).toBe(false);
     expect(plan.result.changed).toBe(true);
     expect(plan.result.record.stage).toBe(4);
+    expect(plan.result.record.flowerId).toBe('cosmos');
     expect(plan.grow).toEqual({ dayKey: TODAY, mode: 'stage' });
     expect(plan.nextWallet).not.toBeNull();
     expect(plan.catalog).not.toBeNull();
@@ -418,15 +452,69 @@ describe('planNoteEdit', () => {
     expect(planNoteEdit(record, '  一样 ', NOW + 1000)).toBeNull();
   });
 
-  it('超长备注按码点截断到 100', () => {
-    const record: DayRecord = recordWithNote('');
-    const long: string = '花'.repeat(120);
-    const edited: DayRecord = planNoteEdit(record, long, NOW + 1) as DayRecord;
-    expect(edited.note.length).toBe(100);
+  it('补种昨天：dateKey=昨天、late=true、grow=stage', () => {
+    const settings = makeSettings('checkin', [], []);
+    const plan: PlantSubmitPlan = planPlantSubmit({
+      settings: settings,
+      existing: null,
+      completedIds: [],
+      moodId: null,
+      note: '补一句',
+      nowMs: NOW,
+      targetDayKey: '2026-11-15'
+    }, { fertilizer: 3, ledger: [] }, createDefaultCatalog(FLOWER_IDS), []);
+    expect(plan.result.record.dateKey).toBe('2026-11-15');
+    expect(plan.result.record.late).toBe(true);
+    expect(plan.grow).toEqual({ dayKey: '2026-11-15', mode: 'stage' });
   });
 
-  it('跨日后不允许改写昨天记录', () => {
+  it('补记不触发稀有：昨天正好第 30 天仍是普通花', () => {
+    const settings = makeSettings('checkin', [], []);
+    const records: DayRecord[] = [];
+    for (let i = 29; i >= 1; i--) {
+      const record = makeRecord(addDays('2026-11-15', -i), 'checkin', 4, [], [], []);
+      record.status = 'bloomed';
+      records.push(record);
+    }
+    const plan: PlantSubmitPlan = planPlantSubmit({
+      settings: settings,
+      existing: null,
+      completedIds: [],
+      moodId: null,
+      note: '',
+      nowMs: NOW,
+      targetDayKey: '2026-11-15'
+    }, { fertilizer: 3, ledger: [] }, createDefaultCatalog(FLOWER_IDS), records);
+    expect(plan.result.record.flowerId).not.toBe('camellia');
+    expect(plan.result.record.flowerId).not.toBe('sakura');
+  });
+
+  it('补种未来日期被拒绝', () => {
+    expect(errorCodeOf(() => planPlantSubmit({
+      settings: makeSettings('checkin', [], []),
+      existing: null,
+      completedIds: [],
+      moodId: null,
+      note: '',
+      nowMs: NOW,
+      targetDayKey: '2026-11-17'
+    }, { fertilizer: 3, ledger: [] }, createDefaultCatalog(FLOWER_IDS), []))).toBe('stale-day');
+  });
+
+  it('超长备注按码点截断到 200', () => {
+    const record: DayRecord = recordWithNote('');
+    const long: string = '花'.repeat(240);
+    const edited: DayRecord = planNoteEdit(record, long, NOW + 1) as DayRecord;
+    expect(edited.note.length).toBe(200);
+  });
+
+  it('7 天内可改昨天备注', () => {
     const record: DayRecord = recordWithNote('昨天');
-    expect(planNoteEdit(record, '今天才改', NOW + 86400000)).toBeNull();
+    expect(planNoteEdit(record, '今天补一句', NOW + 86400000)).not.toBeNull();
+  });
+
+  it('8 天前不允许改写', () => {
+    const record: DayRecord = recordWithNote('8 天前');
+    expect(planNoteEdit(record, '太晚了', NOW + 8 * 86400000)).toBeNull();
   });
 });

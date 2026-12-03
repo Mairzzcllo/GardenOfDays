@@ -35,21 +35,23 @@ import {
   Wallet,
   createDefaultSettings
 } from '../../data/Dto';
-import { FlowerContentDef, flowerContentOf } from '../../data/FlowerDefs';
+import { flowerContentOf } from '../../data/FlowerDefs';
 import { IDataRepository } from '../../data/RepositoryPort';
 import { toDayKey, prevDayKey } from '../../domain/dateKey';
+import { dayTitleOf, flowerColorNameOf } from '../../domain/flowerText';
+import { monthPaletteFor } from '../../domain/flowerPick';
 import { PlantError } from '../../domain/planting';
 import { computeStreak, StreakState } from '../../domain/streak';
 import { normalizeNote } from '../../domain/text';
 import { GrowRequest } from '../shell/pure/growRequest';
 import {
   colorIdForPlant,
-  flowerIdForMode,
   PLANT_COLOR_DEFAULT,
   PlantContext,
   PlantSubmitPlan,
   planNoteEdit,
-  planPlantSubmit
+  planPlantSubmit,
+  previewFlower
 } from './pure/plantFlow';
 import {
   PlantCheckItem,
@@ -127,6 +129,9 @@ function removeId(ids: string[], id: string): string[] {
  */
 @Component
 export struct PlantPage {
+  /** F1 补种/改备注目标日期；空串 = 今天。 */
+  targetDayKey: string = '';
+
   @State settings: Settings = createDefaultSettings();
   @State existing: DayRecord | null = null;
   @State completedIds: string[] = [];
@@ -139,6 +144,8 @@ export struct PlantPage {
   @State noteFocused: boolean = false;
   @State hint: string = '';
   @State insets: SafeAreaInsets = new SafeAreaInsets();
+  /** 机制预览：只显示花色，不提前泄露花种。 */
+  @State previewColorId: string = PLANT_COLOR_DEFAULT;
 
   onGrowRequest: (request: GrowRequest) => void = (_request: GrowRequest): void => {
   };
@@ -177,7 +184,8 @@ export struct PlantPage {
     this.settings = repo.getSettings();
     this.fertilizer = repo.getWallet().fertilizer;
     const todayKey: string = toDayKey(new Date());
-    const loaded: DayRecord | null = repo.getDay(todayKey);
+    const targetKey: string = this.resolvedTargetKey(todayKey);
+    const loaded: DayRecord | null = repo.getDay(targetKey);
     try {
       const streak: StreakState = computeStreak(repo.listDays(), prevDayKey(todayKey));
       this.streakDays = streak.current;
@@ -190,10 +198,52 @@ export struct PlantPage {
     if (initial || previousIdentity !== this.existingIdentity()) {
       this.resetInputs();
     }
+    this.refreshPreview(repo);
     hilog.info(DOMAIN, TAG,
-      '[GOD] plant load day=%{public}s mode=%{public}s existing=%{public}s records=%{public}d catalog=%{public}d',
-      todayKey, this.settings.currentMode, `${loaded !== null}`, repo.listDays().length,
-      repo.getCatalog().length);
+      '[GOD] plant load target=%{public}s mode=%{public}s existing=%{public}s backfill=%{public}s records=%{public}d',
+      targetKey, this.settings.currentMode, `${loaded !== null}`, `${this.isBackfill()}`,
+      repo.listDays().length);
+  }
+
+  /** 目标日期：构造参数优先；非法/未来回落到今天（UI 只在合法分支打开）。 */
+  private resolvedTargetKey(todayKey: string): string {
+    if (this.targetDayKey.length === 10 && this.targetDayKey <= todayKey) {
+      return this.targetDayKey;
+    }
+    return todayKey;
+  }
+
+  private isBackfill(): boolean {
+    return this.resolvedTargetKey(toDayKey(new Date())) !== toDayKey(new Date());
+  }
+
+  /** 预览只算花色（花种在提交时定），随心情/勾选变化刷新。 */
+  private refreshPreview(repo: IDataRepository): void {
+    if (this.existing !== null) {
+      return;
+    }
+    const ctx: PlantContext = {
+      settings: this.settings,
+      existing: null,
+      completedIds: copyIds(this.completedIds),
+      moodId: this.creationMoodId(),
+      note: this.note,
+      nowMs: Date.now(),
+      targetDayKey: this.resolvedTargetKey(toDayKey(new Date()))
+    };
+    try {
+      this.previewColorId = previewFlower(ctx, repo.getCatalog(), repo.listDays()).colorId;
+    } catch (err) {
+      this.previewColorId = PLANT_COLOR_DEFAULT;
+      hilog.warn(DOMAIN, TAG, '[GOD] plant preview failed: %{public}s', (err as Error).message);
+    }
+  }
+
+  private refreshPreviewFromRepo(): void {
+    const repo: IDataRepository | null = DataService.getRepository();
+    if (repo !== null) {
+      this.refreshPreview(repo);
+    }
   }
 
   private existingIdentity(): string {
@@ -295,16 +345,14 @@ export struct PlantPage {
     return this.formMode() === 'habit' ? TEXT_HABIT_SECTION : TEXT_TASK_SECTION;
   }
 
-  private creationFlower(): FlowerContentDef {
-    return flowerContentOf(flowerIdForMode(this.settings.currentMode));
-  }
-
   private creationTitle(): string {
-    const flower: FlowerContentDef = this.creationFlower();
-    return `${flower.name} · ${flower.meaning}`;
+    return this.isBackfill() ? '补记这一天的花苞' : '今天的花苞';
   }
 
   private creationSubtitle(): string {
+    if (this.isBackfill()) {
+      return '补记不预告花种 · 花色按目标日期决定';
+    }
     const mode: DayMode = this.settings.currentMode;
     if (mode === 'habit') {
       return '勾选今天完成的习惯，种子会按进度长大。';
@@ -318,6 +366,19 @@ export struct PlantPage {
     return TEXT_CHECKIN_HINT;
   }
 
+  private previewColorName(): string {
+    return flowerColorNameOf(this.previewColorId);
+  }
+
+  private previewPaletteText(): string {
+    const palette: string[] = monthPaletteFor(this.resolvedTargetKey(toDayKey(new Date())));
+    const names: string[] = [];
+    for (const colorId of palette) {
+      names.push(flowerColorNameOf(colorId));
+    }
+    return names.join(' / ');
+  }
+
   private creationMoodId(): string | null {
     if (this.settings.currentMode !== 'mood') {
       return null;
@@ -326,8 +387,9 @@ export struct PlantPage {
   }
 
   private creationColorId(): string {
-    return colorIdForPlant(this.settings.currentMode, this.settings, this.completedIds,
-      this.creationMoodId());
+    return this.previewColorId.length > 0 ? this.previewColorId :
+      colorIdForPlant(this.settings.currentMode, this.settings, this.completedIds,
+        this.creationMoodId());
   }
 
   private creationSectionTitle(): string {
@@ -446,11 +508,13 @@ export struct PlantPage {
     }
     if (this.isCompleted(id)) {
       this.completedIds = removeId(this.completedIds, id);
+      this.refreshPreviewFromRepo();
       return;
     }
     const next: string[] = copyIds(this.completedIds);
     next.push(id);
     this.completedIds = next;
+    this.refreshPreviewFromRepo();
     hilog.info(DOMAIN, TAG, '[GOD] plant pick id=%{public}s count=%{public}d', id, next.length);
   }
 
@@ -555,8 +619,10 @@ export struct PlantPage {
         completedIds: copyIds(this.completedIds),
         moodId: this.creationMoodId(),
         note: this.note,
-        nowMs: nowMs
-      };      const wallet: Wallet = repo.getWallet();
+        nowMs: nowMs,
+        targetDayKey: this.resolvedTargetKey(todayKey)
+      };
+      const wallet: Wallet = repo.getWallet();
       const catalog: CatalogEntry[] = repo.getCatalog();
       const records: DayRecord[] = repo.listDays();
       const plan: PlantSubmitPlan = planPlantSubmit(ctx, wallet, catalog, records);
@@ -589,7 +655,12 @@ export struct PlantPage {
         plan.result.record.dateKey, plan.result.record.stage, plan.result.record.status,
         plan.grow === null ? 'none' : plan.grow.mode);
       if (plan.grow !== null) {
-        this.onGrowRequest(plan.grow);
+        const request: GrowRequest = {
+          dayKey: plan.grow.dayKey,
+          mode: plan.grow.mode,
+          unlocks: plan.newlyUnlocked
+        };
+        this.onGrowRequest(request);
         return;
       }
       this.hint = TEXT_RECORDED;
@@ -648,7 +719,26 @@ export struct PlantPage {
     return true;
   }
 
+  private pageTitle(): string {
+    if (!this.isBackfill()) {
+      return TEXT_TITLE;
+    }
+    const target: string = this.resolvedTargetKey(toDayKey(new Date()));
+    return `补种 ${Number(target.substring(5, 7))} 月 ${Number(target.substring(8, 10))} 日`;
+  }
+
+  private plantButtonText(): string {
+    return this.isBackfill() ? '补下这一天的花' : TEXT_PLANT;
+  }
+
+  private targetFullLabel(): string {
+    return dayTitleOf(this.resolvedTargetKey(toDayKey(new Date())));
+  }
+
   private headerSubtitle(): string {
+    if (this.isBackfill()) {
+      return this.existing === null ? '补记 · 不改动已种的花' : '补记 · 可补充备注';
+    }
     if (this.existing !== null) {
       return '今日已种下，可更新进度或补充备注';
     }
@@ -667,12 +757,6 @@ export struct PlantPage {
 
   private mySectionTitle(): string {
     return this.settings.currentMode === 'habit' ? '我的习惯' : '我的任务';
-  }
-
-  private todayFullLabel(): string {
-    const now: Date = new Date();
-    const week: string[] = ['日', '一', '二', '三', '四', '五', '六'];
-    return `${now.getMonth() + 1} 月 ${now.getDate()} 日 · 周${week[now.getDay()]}`;
   }
 
   private moodGridHeight(): number {
@@ -694,7 +778,7 @@ export struct PlantPage {
 
   @Builder
   modeTag() {
-    Text(plantModeLabel(this.formMode()))
+    Text(this.isBackfill() ? '补记' : plantModeLabel(this.formMode()))
       .fontSize(ThemeFont.MICRO)
       .fontColor(ThemeColor.TEXT_ON_PRIMARY)
       .padding({
@@ -778,7 +862,7 @@ export struct PlantPage {
       Column() {
         Row({ space: ThemeSpace.MD }) {
           this.backButton()
-          Text(TEXT_TITLE)
+          Text(this.pageTitle())
             .fontSize(ThemeFont.TITLE)
             .fontWeight(FontWeight.Bold)
             .fontColor(ThemeColor.TEXT_PRIMARY)
@@ -806,7 +890,17 @@ export struct PlantPage {
                   Column({ space: ThemeSpace.XS }) {
                     Text(this.creationTitle())
                       .fontSize(ThemeFont.BODY)
+                      .fontWeight(FontWeight.Medium)
                       .fontColor(ThemeColor.TEXT_PRIMARY)
+                      .width('100%')
+                    Text(`${this.isBackfill() ? '花色' : '今天的花色'}：${this.previewColorName()}`)
+                      .fontSize(ThemeFont.LABEL)
+                      .fontColor(ThemeColor.TEXT_SECONDARY)
+                      .width('100%')
+                    Text(`${this.resolvedTargetKey(toDayKey(new Date())).substring(5, 7)} 月色系 · ` +
+                      this.previewPaletteText())
+                      .fontSize(ThemeFont.MICRO)
+                      .fontColor(ThemeColor.TEXT_FAINT)
                       .width('100%')
                     Text(this.creationSubtitle())
                       .fontSize(ThemeFont.CAPTION)
@@ -821,7 +915,9 @@ export struct PlantPage {
             } else {
               PlantExistingCard({
                 flowerName: this.recordFlowerName(),
+                colorName: flowerColorNameOf(this.recordColorId()),
                 flowerMeaning: this.recordFlowerMeaning(),
+                heading: this.isBackfill() ? '补记 · 已种下' : '今日已种花，明天再来',
                 modeLabel: this.recordModeLabel(),
                 stage: this.recordStage(),
                 statusLabel: this.recordStatusLabel(),
@@ -898,6 +994,7 @@ export struct PlantPage {
                         selected: this.moodId === mood.id,
                         onSelect: (): void => {
                           this.moodId = mood.id;
+                          this.refreshPreviewFromRepo();
                         }
                       })
                     }
@@ -954,7 +1051,7 @@ export struct PlantPage {
               } else {
                 Column({ space: ThemeSpace.LG }) {
                   Column({ space: ThemeSpace.XL }) {
-                    Text(this.todayFullLabel())
+                    Text(this.targetFullLabel())
                       .fontSize(ThemeFont.LABEL)
                       .fontColor(ThemeColor.TEXT_MUTED)
                       .width('100%')
@@ -1005,7 +1102,7 @@ export struct PlantPage {
 
               if (this.settings.currentMode !== 'checkin') {
                 AppButton({
-                  label: TEXT_PLANT,
+                  label: this.plantButtonText(),
                   isEnabled: this.canSubmit(),
                   onTap: (): void => {
                     this.submit();
@@ -1088,7 +1185,7 @@ export struct PlantPage {
         if (this.existing === null && this.settings.currentMode === 'checkin') {
           Column() {
             AppButton({
-              label: TEXT_PLANT,
+              label: this.plantButtonText(),
               isEnabled: this.canSubmit(),
               onTap: (): void => {
                 this.submit();

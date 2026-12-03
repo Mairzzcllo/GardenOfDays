@@ -591,14 +591,14 @@ describe('11. 迁移回归', () => {
     expect(byKey.get('2024-05-04')!.stage).toBe(4);
   });
 
-  it('迁移时 note 截断到 100 并折叠换行', () => {
+  it('迁移时 note 截断到 200 并折叠换行', () => {
     const record = createDay(baseInput(localMs(2024, 6, 1, 12), 'checkin'));
-    record.note = '  第一行\n第二行\r\n' + 'x'.repeat(120) + '  ';
+    record.note = '  第一行\n第二行\r\n' + 'x'.repeat(240) + '  ';
 
     const decoded = decodeDays(JSON.parse(encodeDays([record])) as Object);
 
     expect(decoded).toHaveLength(1);
-    expect(decoded[0].note.length).toBe(100);
+    expect(decoded[0].note.length).toBe(200);
     expect(decoded[0].note.startsWith('第一行 第二行 ')).toBe(true);
     expect(decoded[0].note.includes('\n')).toBe(false);
     expect(decoded[0].note.includes('\r')).toBe(false);

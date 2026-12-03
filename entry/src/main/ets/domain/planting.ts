@@ -1,6 +1,6 @@
 // 纯 TS 领域函数：每日唯一、快照与阶段推进。不得 import ArkUI/3D/Preferences。
 import { DayMode, DayRecord, DayStatus, STAGE_MAX, STAGE_SPROUT, isDayMode } from '../data/Dto';
-import { toDayKey } from './dateKey';
+import { assertDayKey, toDayKey } from './dateKey';
 import { cloneDayRecord } from './record';
 import { normalizeNote } from './text';
 
@@ -16,6 +16,10 @@ export interface PlantInput {
   completedIds: string[];
   moodId: string | null;
   note: string;
+  /** 目标日期；缺省用 nowMs 的本地日期。补种昨天时由特征层传入。 */
+  dateKey?: string;
+  /** 补记标记；只在目标日期不是今天时写入。 */
+  late?: boolean;
 }
 
 export interface PlantResult {
@@ -63,6 +67,12 @@ export function mapStageByRatio(completedCount: number, totalCount: number): num
 
 /** 按注入时间创建当日记录；校验模式、花、心情与快照，不读墙钟。 */
 export function createDay(input: PlantInput): DayRecord {
+  return createDayFor(toDayKey(new Date(input.nowMs)), input);
+}
+
+/** 按指定日期创建记录：补种昨天复用同一套校验与快照。 */
+export function createDayFor(dayKey: string, input: PlantInput): DayRecord {
+  assertDayKey(dayKey);
   assertValidMode(input.mode);
   if (typeof input.flowerId !== 'string' || input.flowerId.trim().length === 0) {
     throw new PlantError('invalid-mode-input', 'Invalid flowerId: expected a non-empty id');
@@ -87,8 +97,8 @@ export function createDay(input: PlantInput): DayRecord {
   }
 
   const status: DayStatus = stage === STAGE_MAX ? 'bloomed' : 'growing';
-  return {
-    dateKey: toDayKey(new Date(input.nowMs)),
+  const record: DayRecord = {
+    dateKey: dayKey,
     mode: input.mode,
     stage: stage,
     status: status,
@@ -103,6 +113,10 @@ export function createDay(input: PlantInput): DayRecord {
     createdAt: input.nowMs,
     updatedAt: input.nowMs
   };
+  if (input.late === true) {
+    record.late = true;
+  }
+  return record;
 }
 
 /** 用新的完成集推进已有记录；阶段只增不减，快照与状态不改写，返回深拷贝。 */
@@ -119,7 +133,7 @@ export function advanceDay(record: DayRecord, completedIds: string[], nowMs: num
   const ratioStage: number = mapStageByRatio(merged.length, record.totalCount);
   const nextStage: number = record.stage > ratioStage ? record.stage : ratioStage;
   const nextStatus: DayStatus = statusAfterAdvance(record.status, nextStage);
-  return {
+  const next: DayRecord = {
     dateKey: record.dateKey,
     mode: record.mode,
     stage: nextStage,
@@ -135,19 +149,32 @@ export function advanceDay(record: DayRecord, completedIds: string[], nowMs: num
     createdAt: record.createdAt,
     updatedAt: nowMs
   };
+  if (record.late === true) {
+    next.late = true;
+  }
+  return next;
 }
 
 /** 每日唯一入口：无记录则创建；有记录则锁定模式、按快照推进。 */
 export function plantDay(input: PlantInput, existing: DayRecord | null): PlantResult {
-  const todayKey: string = toDayKey(new Date(input.nowMs));
+  return plantDayFor(input, existing, toDayKey(new Date(input.nowMs)));
+}
+
+/** 指定目标日期的每日唯一入口：补种昨天与今天共用同一套幂等推进。 */
+export function plantDayFor(
+  input: PlantInput,
+  existing: DayRecord | null,
+  targetDayKey: string
+): PlantResult {
+  const targetKey: string = assertDayKey(targetDayKey);
   if (existing === null) {
-    const record: DayRecord = createDay(input);
+    const record: DayRecord = createDayFor(targetKey, input);
     return { record: record, created: true, changed: true, lockedMode: record.mode };
   }
-  if (existing.dateKey !== todayKey) {
+  if (existing.dateKey !== targetKey) {
     throw new PlantError(
       'stale-day',
-      `Cannot plant ${todayKey}: existing record belongs to ${existing.dateKey}`
+      `Cannot plant ${targetKey}: existing record belongs to ${existing.dateKey}`
     );
   }
   const record: DayRecord = advanceDay(existing, input.completedIds, input.nowMs);

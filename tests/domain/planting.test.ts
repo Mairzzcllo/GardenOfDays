@@ -142,8 +142,8 @@ describe('createDay', () => {
     const input = baseInput('checkin');
     input.note = '  今天\n很好\t ';
     expect(createDay(input).note).toBe('今天 很好');
-    input.note = 'x'.repeat(120);
-    expect(createDay(input).note.length).toBe(100);
+    input.note = 'x'.repeat(240);
+    expect(createDay(input).note.length).toBe(200);
   });
 
   it('mood 的 moodId 为 null 抛 invalid-mode-input', () => {
@@ -479,6 +479,6 @@ describe('时间注入与可重复性', () => {
 describe('normalizeNote 转发', () => {
   it('与 text.ts 规则一致', () => {
     expect(normalizeNote('  a\nb  ')).toBe('a b');
-    expect(normalizeNote('y'.repeat(150)).length).toBe(100);
+    expect(normalizeNote('y'.repeat(250)).length).toBe(200);
   });
 });

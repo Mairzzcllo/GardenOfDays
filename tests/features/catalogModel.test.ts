@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CatalogEntry } from '../../entry/src/main/ets/data/Dto';
+import { CatalogEntry, DayRecord } from '../../entry/src/main/ets/data/Dto';
 import { FLOWER_IDS } from '../../entry/src/main/ets/data/FlowerDefs';
 import {
   CatalogCardModel,
@@ -70,24 +70,28 @@ describe('buildCatalogCards', () => {
     expect(card.hint).toBe('首次打卡');
   });
 
-  it('未解锁 rare：不显示名称也不显示提示', () => {
+  it('未解锁 rare：不显示名称，但显示里程碑提示与进度', () => {
     const card: CatalogCardModel = cardFor('camellia', false);
     expect(card.rarity).toBe('rare');
     expect(card.showName).toBe(false);
-    expect(card.showHint).toBe(false);
-    expect(card.hint).toBe('');
+    expect(card.showHint).toBe(true);
+    expect(card.hint).toBe('连续 30 天');
+    expect(card.rareProgress).not.toBeNull();
+    expect(card.rareProgress!.target).toBe(30);
   });
 
-  it('已解锁 common/rare：显示名称、不显示提示', () => {
+  it('已解锁未种到：显示名称与“尚未种到”提示', () => {
     const common: CatalogCardModel = cardFor('cosmos', true);
     expect(common.unlocked).toBe(true);
     expect(common.showName).toBe(true);
-    expect(common.showHint).toBe(false);
+    expect(common.planted).toBe(false);
+    expect(common.showHint).toBe(true);
+    expect(common.hint).toBe('已解锁 · 尚未种到');
     expect(common.name).toBe('波斯菊');
 
     const rare: CatalogCardModel = cardFor('sakura', true);
     expect(rare.showName).toBe(true);
-    expect(rare.showHint).toBe(false);
+    expect(rare.planted).toBe(false);
     expect(rare.rarity).toBe('rare');
   });
 
@@ -126,6 +130,37 @@ describe('buildCatalogCards', () => {
 
   it('空图鉴返回空卡片', () => {
     expect(buildCatalogCards([])).toEqual([]);
+  });
+
+  it('records 派生已种到、首次日期与见过的颜色', () => {
+    const record: DayRecord = {
+      dateKey: '2026-12-01',
+      mode: 'mood',
+      stage: 4,
+      status: 'bloomed',
+      flowerId: 'cosmos',
+      colorId: 'blue',
+      habitIds: [],
+      taskIds: [],
+      totalCount: 1,
+      completedIds: [],
+      moodId: 'calm',
+      note: '',
+      createdAt: 1,
+      updatedAt: 1
+    };
+    const cards: CatalogCardModel[] = buildCatalogCards([entryOf('cosmos', true, false)], [record]);
+    expect(cards[0].planted).toBe(true);
+    expect(cards[0].firstPlantedDayKey).toBe('2026-12-01');
+    expect(cards[0].colorNames).toEqual(['雾蓝']);
+    expect(cards[0].hint).toBe('已种到 12-01');
+  });
+
+  it('稀有进度按当前连续天数计算，已达目标时差 0 天', () => {
+    const card: CatalogCardModel = buildCatalogCards(
+      [entryOf('camellia', false, false)], [], 28)[0];
+    expect(card.rareProgress!.current).toBe(28);
+    expect(card.rareProgress!.remaining).toBe(2);
   });
 });
 

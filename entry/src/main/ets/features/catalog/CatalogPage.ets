@@ -6,11 +6,13 @@ import { DialogManager } from '../../core/DialogManager';
 import { NavigationController } from '../../core/NavigationController';
 import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
 import { ThemeColor, ThemeFont, ThemeLayout, ThemePaper, ThemeSpace } from '../../core/Theme';
-import { CatalogEntry } from '../../data/Dto';
+import { CatalogEntry, DayRecord } from '../../data/Dto';
 import { IDataRepository } from '../../data/RepositoryPort';
+import { toDayKey } from '../../domain/dateKey';
+import { computeStreak } from '../../domain/streak';
 import { CatalogCard, CATALOG_CARD_HEIGHT } from './CatalogCard';
 import { CatalogDataSource } from './CatalogDataSource';
-import { showCatalogDetail, showCatalogLockedHint } from './CatalogDialogs';
+import { showCatalogDetail, showCatalogLockedHint, showCatalogRareHint } from './CatalogDialogs';
 import { buildCatalogCards, CatalogCardModel, markSeen } from './pure/catalogModel';
 
 const DOMAIN: number = 0x0000;
@@ -85,10 +87,17 @@ export struct CatalogPage {
       return;
     }
     const entries: CatalogEntry[] = repo.getCatalog();
+    const records: DayRecord[] = repo.listDays();
+    let streak: number = 0;
+    try {
+      streak = computeStreak(records, toDayKey(new Date())).current;
+    } catch (err) {
+      streak = 0;
+    }
     this.entries = entries;
-    this.applyCards(buildCatalogCards(entries));
-    hilog.info(DOMAIN, TAG, '[GOD] catalog loaded total=%{public}d unlocked=%{public}d',
-      this.totalCount, this.unlockedCount);
+    this.applyCards(buildCatalogCards(entries, records, streak));
+    hilog.info(DOMAIN, TAG, '[GOD] catalog loaded total=%{public}d unlocked=%{public}d streak=%{public}d',
+      this.totalCount, this.unlockedCount, streak);
   }
 
   private applyCards(cards: CatalogCardModel[]): void {
@@ -117,9 +126,11 @@ export struct CatalogPage {
     hilog.info(DOMAIN, TAG, '[GOD] catalog card tap id=%{public}s unlocked=%{public}d',
       card.flowerId, card.unlocked ? 1 : 0);
     if (!card.unlocked) {
-      // 稀有花保持“?”，不显示名称/提示，点击也不弹说明。
       if (card.rarity === 'rare') {
-        hilog.info(DOMAIN, TAG, '[GOD] catalog rare locked ignored id=%{public}s', card.flowerId);
+        const rareShown: boolean = showCatalogRareHint(this.dialog, card);
+        if (!rareShown) {
+          hilog.warn(DOMAIN, TAG, '[GOD] catalog rare hint ignored id=%{public}s', card.flowerId);
+        }
         return;
       }
       const shown: boolean = showCatalogLockedHint(this.dialog, card);

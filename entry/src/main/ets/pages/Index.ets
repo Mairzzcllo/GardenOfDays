@@ -14,6 +14,7 @@ import { ThemeColor } from '../core/Theme';
 import { IDataRepository } from '../data/RepositoryPort';
 import { toDayKey } from '../domain/dateKey';
 import { monthOf } from '../domain/monthKey';
+import { ArchivePage } from '../features/archive/ArchivePage';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 import { GardenPage } from '../features/garden/GardenPage';
 import { PlantPage } from '../features/plant/PlantPage';
@@ -21,6 +22,7 @@ import { Probe3D } from '../features/probe/Probe3D';
 import { ProbeM1 } from '../features/probe/ProbeM1';
 import { ProbeUI } from '../features/probe/ProbeUI';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { SharePage } from '../features/share/SharePage';
 import { OnboardingView } from '../features/shell/OnboardingView';
 import { SplashView } from '../features/shell/SplashView';
 import { GrowRequest } from '../features/shell/pure/growRequest';
@@ -68,6 +70,8 @@ struct Index {
   @State pendingGrow: GrowRequest | null = null;
   /** 花园浏览月份；空串 = 当前月。 */
   @State gardenMonth: string = '';
+  /** F1 种花页目标日期；空串 = 今天。 */
+  @State plantTargetDay: string = '';
   @State onboardingIndex: number = 0;
   @StorageProp('god_shell_reset') @Watch('onShellReset') resetTick: number = 0;
 
@@ -164,8 +168,13 @@ struct Index {
 
   private leaveOnboarding(): void {
     const repo: IDataRepository | null = DataService.getRepository();
-    if (repo === null) {
+    const finish = (): void => {
       this.enterHome();
+      // F6：引导末页直接落到种花页，第一晚就完成一朵。
+      this.openPlant('');
+    };
+    if (repo === null) {
+      finish();
       return;
     }
     const active: IDataRepository = repo;
@@ -173,11 +182,11 @@ struct Index {
       return active.flush();
     }).then((): void => {
       hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] index onboarding done, persisted');
-      this.enterHome();
+      finish();
     }).catch((err: Error): void => {
       // 标记失败不回滚 UI：下次冷启动仍会引导（符合“失败只记日志”）。
       hilog.warn(DOMAIN, TAG, '[GOD] index onboarding persist failed: %{public}s', err.message);
-      this.enterHome();
+      finish();
     });
   }
 
@@ -215,11 +224,21 @@ struct Index {
     hilog.info(DOMAIN, TAG, '[GOD] index open route from garden: %{public}s', route);
   }
 
+  /** 打开种花页；dayKey 非空时用于补种/改备注。 */
+  private openPlant(dayKey: string): void {
+    this.plantTargetDay = dayKey;
+    this.gardenMonth = '';
+    this.openRoute(RouteName.PLANT);
+  }
+
   /** 种花成功后回到 3D 主页并播放生长。 */
   private enterGarden(request: GrowRequest): void {
     this.nav.replaceToRoot();
     this.pendingGrow = request;
-    this.gardenMonth = '';
+    this.plantTargetDay = '';
+    const todayMonth: string = monthOf(toDayKey(new Date()));
+    const targetMonth: string = monthOf(request.dayKey);
+    this.gardenMonth = targetMonth === todayMonth ? '' : targetMonth;
     this.gardenBlocked = false;
     this.gardenMode = true;
     hilog.info(DOMAIN, TAG, '[GOD] index garden mode on day=%{public}s mode=%{public}s',
@@ -287,12 +306,23 @@ struct Index {
   routeMap(name: string) {
     if (name === RouteName.PLANT) {
       PlantPage({
+        targetDayKey: this.plantTargetDay,
         onGrowRequest: (request: GrowRequest): void => {
           this.enterGarden(request);
         }
       })
     } else if (name === RouteName.CATALOG) {
       CatalogPage()
+    } else if (name === RouteName.ARCHIVE) {
+      ArchivePage({
+        initialMonth: this.gardenMonth,
+        onOpenShare: (month: string): void => {
+          this.gardenMonth = month;
+          this.openRoute(RouteName.SHARE);
+        }
+      })
+    } else if (name === RouteName.SHARE) {
+      SharePage({ initialMonth: this.gardenMonth })
     } else if (name === RouteName.SETTINGS) {
       SettingsPage()
     } else if (name === RouteName.YEAR) {
@@ -302,6 +332,10 @@ struct Index {
           const currentMonth: string = monthOf(toDayKey(new Date()));
           this.gardenMonth = month === currentMonth ? '' : month;
           hilog.info(DOMAIN, TAG, '[GOD] index garden month picked=%{public}s', month);
+        },
+        onOpenArchive: (month: string): void => {
+          this.gardenMonth = month;
+          this.openRoute(RouteName.ARCHIVE);
         }
       })
     } else if (PROBE_ENABLED && name === ROUTE_PROBE_3D) {
@@ -356,14 +390,19 @@ struct Index {
             this.gardenBlocked = blocked;
           },
           onPlantRequest: (): void => {
-            this.gardenMonth = '';
-            this.openRoute(RouteName.PLANT);
+            this.openPlant('');
+          },
+          onPlantDayRequest: (dayKey: string): void => {
+            this.openPlant(dayKey);
           },
           onSettings: (): void => {
             this.openRoute(RouteName.SETTINGS);
           },
           onCatalog: (): void => {
             this.openRoute(RouteName.CATALOG);
+          },
+          onOpenArchive: (): void => {
+            this.openRoute(RouteName.ARCHIVE);
           },
           onOpenYearView: (): void => {
             this.openRoute(RouteName.YEAR);

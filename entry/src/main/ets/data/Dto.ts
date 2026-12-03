@@ -23,6 +23,8 @@ export interface DayRecord {
   note: string;
   createdAt: number;
   updatedAt: number;
+  /** F1 补记：仅“次日宽限内补种昨天”为 true；旧数据/实时种花缺省 false。 */
+  late?: boolean;
 }
 
 export interface Habit {
@@ -83,6 +85,12 @@ export interface Settings {
   soundOn: boolean;
   powerSave: boolean;
   onboardingDone: boolean;
+  /** F2 每晚提醒；默认关，旧数据缺省按 false。 */
+  reminderOn?: boolean;
+  /** 提醒时间（本地时区，分钟数 0–1439）；默认 21:30。 */
+  reminderMinutes?: number;
+  /** 系统提醒 id；-1/缺省表示未发布。 */
+  reminderId?: number;
 }
 
 export interface WalletEntry {
@@ -111,11 +119,11 @@ export const STAGE_BLOOM: number = 4;
 export const STAGE_MIN: number = STAGE_SEED;
 export const STAGE_MAX: number = STAGE_BLOOM;
 
-/** 当前存储 schema 版本；不兼容变更必须递增并补 Migration。 */
-export const SCHEMA_VERSION: number = 1;
+/** 当前存储 schema 版本；v2 为 F1 新增可选 late 字段（v1 可读）。 */
+export const SCHEMA_VERSION: number = 2;
 
-/** 备注为单行短文本，超长截断（M2 决议）。 */
-export const NOTE_MAX_LENGTH: number = 100;
+/** 备注为单行短文本，超长截断（F4/D7 决议：100 → 200）。 */
+export const NOTE_MAX_LENGTH: number = 200;
 /** 花肥流水只保留最近 200 条，超出丢弃最旧（M2 决议）。 */
 export const LEDGER_MAX_ENTRIES: number = 200;
 /** 习惯/任务配置上限 5 项，超出按 order 截断（M2 决议）。 */
@@ -175,7 +183,10 @@ export function createDefaultSettings(): Settings {
     moodPalette: palette,
     soundOn: true,
     powerSave: false,
-    onboardingDone: false
+    onboardingDone: false,
+    reminderOn: false,
+    reminderMinutes: 21 * 60 + 30,
+    reminderId: -1
   };
 }
 

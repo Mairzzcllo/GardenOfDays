@@ -12,6 +12,10 @@ export class RouteName {
   static readonly SETTINGS: string = 'Settings';
   /** M7 年份总览：12 月卡 + 年度统计。 */
   static readonly YEAR: string = 'Year';
+  /** F4 月度流水：搜索、状态、补记。 */
+  static readonly ARCHIVE: string = 'Archive';
+  /** F8 月度长图：预览 + 保存 PNG。 */
+  static readonly SHARE: string = 'Share';
 }
 
 /** 探针页入栈参数：depth 用于验证参数随页面栈传递。 */

@@ -5,6 +5,7 @@ import {
 } from '../../entry/src/main/ets/three/FlowerVisualCatalog';
 import { MOOD_COLOR_IDS } from '../../entry/src/main/ets/data/Dto';
 import { FLOWER_DEFS, FLOWER_IDS } from '../../entry/src/main/ets/data/FlowerDefs';
+import { flowerAssetBaseOf } from '../../entry/src/main/ets/data/FlowerColorways';
 
 const LOD_FILES: string[] = [
   'models/flower_daisy_c0_lod0.glb',
@@ -24,9 +25,15 @@ const WITHERED_LOD_FILES: string[] = [
   'models/flower_daisy_withered_lod2.glb'
 ];
 
-function speciesFiles(flowerId: string): string[] {
-  const file: string = `models/flower_${flowerId}.glb`;
+function colorwayFiles(flowerId: string, colorway: string): string[] {
+  const base: string = flowerAssetBaseOf(flowerId);
+  const suffix: string = colorway === 'original' ? 'Original' : colorway;
+  const file: string = `models/colors/${base}/GardenOfDays_${base}_${suffix}.glb`;
   return [file, file, file];
+}
+
+function speciesFiles(flowerId: string): string[] {
+  return colorwayFiles(flowerId, 'original');
 }
 
 describe('FlowerVisualCatalog', () => {
@@ -46,13 +53,33 @@ describe('FlowerVisualCatalog', () => {
     expect(visual.materialKey).toBe('mat_daisy_c1');
   });
 
-  it('九种真实花各自使用独立 GLB', () => {
+  it('九种真实花按 (品种,色) 使用 colorway GLB', () => {
     for (const def of FLOWER_DEFS) {
       const visual = FlowerVisualCatalog.resolve(def.id, 'amber');
       expect(visual.flowerId).toBe(def.id);
-      expect(visual.lodKeys).toEqual(speciesFiles(def.id));
-      expect(visual.materialKey).toBe(`mat_${def.id}`);
+      expect(visual.colorId).toBe('amber');
+      expect(visual.lodKeys).toEqual(colorwayFiles(def.id, 'amber'));
+      expect(visual.materialKey).toBe(`mat_${def.id}_amber`);
     }
+  });
+
+  it('跳过色回落 Original（如雏菊 sand、山茶 rose）', () => {
+    const daisy = FlowerVisualCatalog.resolve('daisy', 'sand');
+    expect(daisy.lodKeys).toEqual(speciesFiles('daisy'));
+    expect(daisy.materialKey).toBe('mat_daisy_original');
+    expect(daisy.colorId).toBe('sand');
+
+    const camellia = FlowerVisualCatalog.resolve('camellia', 'rose');
+    expect(camellia.lodKeys).toEqual(speciesFiles('camellia'));
+    expect(camellia.materialKey).toBe('mat_camellia_original');
+  });
+
+  it('未知色回落 Original，空色也不抛错', () => {
+    const unknown = FlowerVisualCatalog.resolve('tulip', 'mint');
+    expect(unknown.lodKeys).toEqual(speciesFiles('tulip'));
+    expect(unknown.materialKey).toBe('mat_tulip_original');
+    const empty = FlowerVisualCatalog.resolve('tulip', '');
+    expect(empty.lodKeys).toEqual(speciesFiles('tulip'));
   });
 
   it('枯萎使用独立资产与材质', () => {
@@ -66,7 +93,7 @@ describe('FlowerVisualCatalog', () => {
   it('旧 id 归一到新品种视觉', () => {
     const visual = FlowerVisualCatalog.resolve('morning_glory', 'amber');
     expect(visual.flowerId).toBe('daisy');
-    expect(visual.lodKeys).toEqual(speciesFiles('daisy'));
+    expect(visual.lodKeys).toEqual(colorwayFiles('daisy', 'amber'));
 
     const entry = FlowerVisualCatalog.entry('rose');
     expect(entry.flowerId).toBe('camellia');
@@ -119,7 +146,7 @@ describe('FlowerVisualCatalog', () => {
       expect(entry.meaning).toBe(def.meaning);
       expect(entry.rarity).toBe(def.rarity);
       expect(entry.lodFiles).toEqual(speciesFiles(def.id));
-      expect(entry.materialKey).toBe(`mat_${def.id}`);
+      expect(entry.materialKey).toBe(`mat_${def.id}_original`);
       expect(entry.glowKey).toBe('glow_placeholder');
       expect(entry.animKeys).toEqual({ grow: 'grow', idle: 'idle', withered: 'withered' });
     }

@@ -15,7 +15,7 @@ export function cloneDayRecord(record: DayRecord): DayRecord {
   for (const id of record.completedIds) {
     completedIds.push(id);
   }
-  return {
+  const out: DayRecord = {
     dateKey: record.dateKey,
     mode: record.mode,
     stage: record.stage,
@@ -31,4 +31,8 @@ export function cloneDayRecord(record: DayRecord): DayRecord {
     createdAt: record.createdAt,
     updatedAt: record.updatedAt
   };
+  if (record.late === true) {
+    out.late = true;
+  }
+  return out;
 }

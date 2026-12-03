@@ -1,6 +1,7 @@
 // M4 设置页：模式 / 习惯 / 任务 / 心情映射 / 花肥 / 偏好 / 数据清除。
 // 只依赖 Repository 接口与 settingsModel 纯函数；所有写入先构造新 Settings，
 // saveSettings 成功后才替换 @State，失败保留旧状态并提示。
+import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AppButton, ButtonVariant } from '../../components/AppButton';
 import { NavBackButton } from '../../components/NavBackButton';
@@ -65,6 +66,7 @@ import {
   SettingsStaticRow
 } from './SettingsWidgets';
 import { BackupCard } from './BackupCard';
+import { ReminderResult, ReminderService, reminderMinutesOf, reminderTimeLabel } from './ReminderService';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'GOD';
@@ -90,6 +92,12 @@ const TEXT_POWER_HINT: string = '省电模式（下次进入花园生效）';
 const TEXT_REPLAY_ONBOARDING: string = '重看引导';
 const TEXT_ONBOARDING_HINT: string = '重新播放 2 页引导，不改动已有记录';
 const TEXT_REPLAY_STARTED: string = '正在重看引导';
+const TEXT_REMINDER_OFF: string = '默认关 · 种完就停，不催断签';
+const TEXT_REMINDER_ON: string = '每晚提醒 · 种完就停';
+const TEXT_REMINDER_DENIED: string = '通知没有打开，请在系统设置中允许通知';
+const REMINDER_MIN: number = 18 * 60;
+const REMINDER_MAX: number = 23 * 60 + 30;
+const REMINDER_STEP: number = 30;
 
 /** 四模式选项：文案与说明集中定义，避免页面出现散落字符串。 */
 class ModeChoice {
@@ -135,7 +143,10 @@ function withPreferences(settings: Settings, soundOn: boolean, powerSave: boolea
     moodPalette: settings.moodPalette,
     soundOn: soundOn,
     powerSave: powerSave,
-    onboardingDone: settings.onboardingDone
+    onboardingDone: settings.onboardingDone,
+    reminderOn: settings.reminderOn === true,
+    reminderMinutes: settings.reminderMinutes,
+    reminderId: settings.reminderId
   };
 }
 
@@ -169,6 +180,10 @@ export struct SettingsPage {
   @State editorError: string = '';
   /** 每次打开编辑器 +1：同一名称再次打开也丢弃上次草稿。 */
   @State editorTick: number = 0;
+  /** F2 提醒时间面板；开启开关后点时间行展开。 */
+  @State reminderPanelOpen: boolean = false;
+  @State reminderDraftMinutes: number = 21 * 60 + 30;
+  @State reminderBusy: boolean = false;
 
   private readonly dialog: DialogManager = DialogManager.getInstance();
   private readonly nav: NavigationController = NavigationController.getInstance();
@@ -356,6 +371,104 @@ export struct SettingsPage {
     }
     this.commitSettings(withPreferences(this.settings, this.settings.soundOn, on),
       on ? '省电模式将在下次进入花园生效' : '省电模式已关闭');
+  }
+
+  // ---------------------------------------------------------------- 每晚提醒
+
+  private withReminder(settings: Settings, on: boolean, minutes: number, reminderId: number): Settings {
+    return {
+      currentMode: settings.currentMode,
+      habits: settings.habits,
+      tasks: settings.tasks,
+      moodPalette: settings.moodPalette,
+      soundOn: settings.soundOn,
+      powerSave: settings.powerSave,
+      onboardingDone: settings.onboardingDone,
+      reminderOn: on,
+      reminderMinutes: minutes,
+      reminderId: reminderId
+    };
+  }
+
+  private reminderEnabled(): boolean {
+    return this.settings.reminderOn === true;
+  }
+
+  private reminderMinutes(): number {
+    return reminderMinutesOf(this.settings);
+  }
+
+  private showReminderFailed(result: ReminderResult): void {
+    const denied: boolean = result.reason === 'denied';
+    const options: DialogOptions = new DialogOptions();
+    options.key = `settings-reminder-failed-${result.reason}`;
+    options.title = denied ? '通知没有打开' : '提醒没有开启';
+    options.message = denied ?
+      '系统里关闭了日历花园的通知。\n设置 → 通知 → 允许通知，才能按时提醒。' :
+      '系统提醒暂时发布失败（可能数量已满），请稍后重试。';
+    options.primaryText = '知道了';
+    options.hasSecondary = false;
+    options.dismissOnMask = true;
+    this.dialog.show(options);
+  }
+
+  /**
+   * 提醒开关/时间变更：先向系统发布，成功才落盘；拒绝或失败保持关闭并说明。
+   * 发布失败不崩溃，也不静默。
+   */
+  private async applyReminder(on: boolean, minutes: number): Promise<void> {
+    if (this.reminderBusy || this.saving) {
+      return;
+    }
+    this.reminderBusy = true;
+    const context: common.Context = this.getUIContext().getHostContext() as common.Context;
+    const previousId: number = this.settings.reminderId === undefined ? -1 : this.settings.reminderId;
+    // 关闭时也把旧 id 交给服务取消，落盘值再写 -1。
+    const candidate: Settings = this.withReminder(this.settings, on, minutes, previousId);
+    const result: ReminderResult = await ReminderService.sync(candidate, context);
+    if (!on) {
+      await this.commitSettings(this.withReminder(this.settings, false, minutes, -1),
+        '每晚提醒已关闭');
+      this.reminderBusy = false;
+      return;
+    }
+    if (!result.ok) {
+      await this.commitSettings(this.withReminder(this.settings, false, minutes, -1),
+        '提醒没有开启');
+      this.reminderBusy = false;
+      this.showReminderFailed(result);
+      return;
+    }
+    const saved: Settings = this.withReminder(this.settings, true, minutes, result.reminderId);
+    const ok: boolean = await this.commitSettings(saved,
+      `每晚 ${reminderTimeLabel(minutes)} 提醒，种完就停`);
+    if (ok) {
+      this.reminderDraftMinutes = minutes;
+    }
+    this.reminderBusy = false;
+  }
+
+  private toggleReminder(on: boolean): void {
+    if (on === this.reminderEnabled()) {
+      return;
+    }
+    this.applyReminder(on, this.reminderMinutes());
+  }
+
+  private openReminderTime(): void {
+    if (!this.reminderEnabled()) {
+      return;
+    }
+    this.reminderDraftMinutes = this.reminderMinutes();
+    this.reminderPanelOpen = true;
+  }
+
+  private confirmReminderTime(): void {
+    this.reminderPanelOpen = false;
+    if (this.reminderDraftMinutes === this.reminderMinutes()) {
+      return;
+    }
+    this.applyReminder(true, this.reminderDraftMinutes);
   }
 
   // ---------------------------------------------------------------- 习惯
@@ -744,6 +857,115 @@ export struct SettingsPage {
                 .fontSize(ThemeFont.CAPTION)
                 .fontColor(this.hintError ? ThemeColor.DANGER : ThemeColor.SUCCESS)
                 .width('100%')
+            }
+
+            // 0 · 花园（F2/F5：提醒、提示与动画）
+            SoftCard({
+              title: '花园',
+              subtitle: '提醒、提示与动画',
+              icon: $r('app.media.ic_mood')
+            }) {
+              PreferenceRow({
+                label: '每晚提醒',
+                hint: this.reminderEnabled() ?
+                  `每晚 ${reminderTimeLabel(this.reminderMinutes())} · 种完就停` : TEXT_REMINDER_OFF,
+                value: this.reminderEnabled(),
+                revision: this.settingsRevision,
+                isEnabled: this.repoReady && !this.saving && !this.reminderBusy,
+                onToggle: (value: boolean): void => {
+                  this.toggleReminder(value);
+                }
+              })
+
+              Divider()
+                .strokeWidth(1)
+                .color(ThemePaper.DIVIDER)
+
+              Row({ space: ThemeSpace.LG }) {
+                Column({ space: ThemeSpace.XS }) {
+                  Text('提醒时间')
+                    .fontSize(ThemeFont.BODY)
+                    .fontColor(this.reminderEnabled() ? ThemeColor.TEXT_PRIMARY : ThemeColor.TEXT_DISABLED)
+                    .width('100%')
+                  Text('18:00 – 23:30 · 默认 21:30')
+                    .fontSize(ThemeFont.MICRO)
+                    .fontColor(ThemeColor.TEXT_FAINT)
+                    .width('100%')
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Start)
+
+                Text(`${reminderTimeLabel(this.reminderMinutes())} ›`)
+                  .fontSize(ThemeFont.LABEL)
+                  .fontColor(this.reminderEnabled() ? ThemeColor.TEXT_SECONDARY : ThemeColor.TEXT_DISABLED)
+              }
+              .width('100%')
+              .padding({ top: ThemeSpace.MD, bottom: ThemeSpace.MD })
+              .onClick((): void => {
+                this.openReminderTime();
+              })
+
+              if (this.reminderPanelOpen) {
+                Column({ space: ThemeSpace.MD }) {
+                  Text(`每晚 ${reminderTimeLabel(this.reminderDraftMinutes)} 提醒，种完就停`)
+                    .fontSize(ThemeFont.LABEL)
+                    .fontColor(ThemeColor.TEXT_PRIMARY)
+                    .width('100%')
+                  Slider({
+                    value: this.reminderDraftMinutes,
+                    min: REMINDER_MIN,
+                    max: REMINDER_MAX,
+                    step: REMINDER_STEP,
+                    style: SliderStyle.OutSet
+                  })
+                    .width('100%')
+                    .selectedColor(ThemeColor.MINT)
+                    .trackColor(ThemeColor.BG_EDGE)
+                    .onChange((value: number, _mode: SliderChangeMode): void => {
+                      this.reminderDraftMinutes = value;
+                    })
+                  Row({ space: ThemeSpace.MD }) {
+                    Text('18:00')
+                      .fontSize(ThemeFont.TINY)
+                      .fontColor(ThemeColor.TEXT_FAINT)
+                    Blank()
+                    Text('23:30')
+                      .fontSize(ThemeFont.TINY)
+                      .fontColor(ThemeColor.TEXT_FAINT)
+                  }
+                  .width('100%')
+                  Row({ space: ThemeSpace.MD }) {
+                    AppButton({
+                      label: TEXT_CANCEL,
+                      compact: true,
+                      variant: ButtonVariant.GHOST,
+                      onTap: (): void => {
+                        this.reminderPanelOpen = false;
+                      }
+                    })
+                      .layoutWeight(1)
+                    AppButton({
+                      label: '确定',
+                      compact: true,
+                      isEnabled: !this.reminderBusy,
+                      onTap: (): void => {
+                        this.confirmReminderTime();
+                      }
+                    })
+                      .layoutWeight(1)
+                  }
+                  .width('100%')
+                }
+                .width('100%')
+                .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.MD })
+              }
+
+              Divider()
+                .strokeWidth(1)
+                .color(ThemePaper.DIVIDER)
+
+              SettingsStaticRow({ label: '花园提示', value: '首周目标与里程碑小字' })
+              SettingsStaticRow({ label: '动画说明', value: '种花 4 秒 · 更新 1.5 秒' })
             }
 
             // 1 · 模式选择（种植牌）
