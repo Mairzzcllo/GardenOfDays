@@ -20,12 +20,12 @@ export const FLOWER_COLORWAY_IDS: string[] = [
 
 export const FLOWER_COLORWAY_DEFS: FlowerColorwayDef[] = [
   { id: 'amber', name: '琥珀', hex: '#FFD36E' },
-  { id: 'blue', name: '雾蓝', hex: '#AFC5D4' },
+  { id: 'blue', name: '雾蓝', hex: '#73B6DC' },
   { id: 'coral', name: '珊瑚', hex: '#E8A79C' },
-  { id: 'violet', name: '紫藤', hex: '#C3B0D6' },
+  { id: 'violet', name: '紫藤', hex: '#BFA7D6' },
   { id: 'peach', name: '蜜桃', hex: '#F2C4A8' },
-  { id: 'lilac', name: '丁香', hex: '#D8BDE2' },
-  { id: 'sky', name: '天青', hex: '#B4D3E0' },
+  { id: 'lilac', name: '丁香', hex: '#DBBCE6' },
+  { id: 'sky', name: '天青', hex: '#9ED6EC' },
   { id: 'rose', name: '玫瑰', hex: '#F3AAA3' },
   { id: 'sand', name: '沙金', hex: '#E6D3A8' }
 ];
@@ -53,7 +53,7 @@ const SKIPPED_PALETTE: Map<string, string> = new Map<string, string>([
   ['tulip', 'rose'],
   ['lavender', 'violet'],
   ['bellflower', 'violet'],
-  ['forget_me_not', 'blue']
+  ['forget_me_not', 'sky']
 ]);
 
 /** 原色 hex（manifest.csv 的 Original 行）。 */

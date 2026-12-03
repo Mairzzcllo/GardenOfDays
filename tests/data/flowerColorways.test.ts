@@ -42,7 +42,8 @@ describe('FlowerColorways', () => {
     expect(colorwayIdFor('daisy', 'rose')).toBe('rose');
     expect(colorwayIdFor('camellia', 'rose')).toBe(ORIGINAL_COLORWAY_ID);
     expect(colorwayIdFor('lavender', 'violet')).toBe(ORIGINAL_COLORWAY_ID);
-    expect(colorwayIdFor('forget_me_not', 'blue')).toBe(ORIGINAL_COLORWAY_ID);
+    expect(colorwayIdFor('forget_me_not', 'sky')).toBe(ORIGINAL_COLORWAY_ID);
+    expect(colorwayIdFor('forget_me_not', 'blue')).toBe('blue');
   });
 
   it('未知色 / 空色 / 旧 12 色中的 mint·sage 回落 original', () => {
@@ -62,8 +63,8 @@ describe('FlowerColorways', () => {
       .toBe('models/colors/Daisy/GardenOfDays_Daisy_amber.glb');
     expect(colorwayFileOf('daisy', ORIGINAL_COLORWAY_ID))
       .toBe('models/colors/Daisy/GardenOfDays_Daisy_Original.glb');
-    expect(colorwayFileOf('forget_me_not', 'sky'))
-      .toBe('models/colors/ForgetMeNot/GardenOfDays_ForgetMeNot_sky.glb');
+    expect(colorwayFileOf('forget_me_not', 'blue'))
+      .toBe('models/colors/ForgetMeNot/GardenOfDays_ForgetMeNot_blue.glb');
     expect(colorwayFileOf('sakura', 'peach'))
       .toBe('models/colors/CherryBlossom/GardenOfDays_CherryBlossom_peach.glb');
     expect(colorwayFileOf('flower_unknown', 'amber')).toBe('');
@@ -73,6 +74,8 @@ describe('FlowerColorways', () => {
     expect(colorwayHexOf('daisy', ORIGINAL_COLORWAY_ID)).toBe('FFF8E9');
     expect(colorwayHexOf('camellia', ORIGINAL_COLORWAY_ID)).toBe('F0B4C3');
     expect(colorwayHexOf('daisy', 'amber')).toBe('FFD36E');
+    expect(colorwayHexOf('daisy', 'blue')).toBe('73B6DC');
+    expect(colorwayHexOf('daisy', 'sky')).toBe('9ED6EC');
     expect(colorwayNameOf(ORIGINAL_COLORWAY_ID)).toBe('原色');
     expect(colorwayNameOf('amber')).toBe('琥珀');
     expect(colorwayNameOf('sand')).toBe('沙金');

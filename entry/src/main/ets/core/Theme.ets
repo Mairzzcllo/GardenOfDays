@@ -114,13 +114,13 @@ export class ThemePaper {
 /** 11 色板（与 data/Dto.MOOD_COLOR_IDS 顺序一致）；页面只经 colorOf 取色。 */
 export class ThemeMoodColor {
   static readonly AMBER: string = '#FFD36E';
-  static readonly BLUE: string = '#AFC5D4';
+  static readonly BLUE: string = '#73B6DC';
   static readonly CORAL: string = '#E8A79C';
-  static readonly VIOLET: string = '#C3B0D6';
+  static readonly VIOLET: string = '#BFA7D6';
   static readonly MINT: string = '#91B77F';
   static readonly PEACH: string = '#F2C4A8';
-  static readonly LILAC: string = '#D8BDE2';
-  static readonly SKY: string = '#B4D3E0';
+  static readonly LILAC: string = '#DBBCE6';
+  static readonly SKY: string = '#9ED6EC';
   static readonly ROSE: string = '#F3AAA3';
   static readonly SAND: string = '#E6D3A8';
   static readonly SAGE: string = '#A4BD82';
