@@ -42,6 +42,21 @@ import {
   sanitizeSettings,
   sanitizeWallet
 } from './Migration';
+import {
+  AiReview,
+  AiSettings,
+  REVIEW_MAX_KEPT,
+  ReviewLength,
+  ReviewQuote,
+  ReviewSection,
+  ReviewTone,
+  copyAiSettings,
+  copyReview,
+  createDefaultAiSettings,
+  isReviewTone,
+  isReviewLength,
+  sanitizeAiSettings
+} from './AiDto';
 
 /** 与 ThemeDuration.WRITE_DEBOUNCE_MS 对齐；此处内联避免纯 TS 依赖 core/Theme.ets。 */
 const DEBOUNCE_MS: number = 200;
@@ -339,6 +354,91 @@ function narrowMeta(bag: Record<string, Object>): Meta {
   return out;
 }
 
+function readStringArray(record: Record<string, Object>, key: string): string[] {
+  const value: Object = record[key];
+  const out: string[] = [];
+  if (!Array.isArray(value)) {
+    return out;
+  }
+  for (const item of value as Object[]) {
+    if (typeof item === 'string') {
+      out.push(item as string);
+    }
+  }
+  return out;
+}
+
+function narrowAiSettings(bag: Record<string, Object>): AiSettings {
+  const toneRaw: string = readString(bag, 'tone');
+  const lengthRaw: string = readString(bag, 'length');
+  const out: AiSettings = {
+    apiKey: readString(bag, 'apiKey'),
+    tone: isReviewTone(toneRaw) ? toneRaw as ReviewTone : 'gentle',
+    length: isReviewLength(lengthRaw) ? lengthRaw as ReviewLength : 'one',
+    endpoint: readString(bag, 'endpoint'),
+    model: readString(bag, 'model')
+  };
+  return sanitizeAiSettings(out, createDefaultAiSettings());
+}
+
+function narrowReview(value: Object): AiReview | null {
+  if (!isPlainObject(value)) {
+    return null;
+  }
+  const bag: Record<string, Object> = value as Record<string, Object>;
+  const scope: string = readString(bag, 'scope');
+  const title: string = readString(bag, 'title');
+  if (scope.length === 0 || title.length === 0) {
+    return null;
+  }
+  const sections: ReviewSection[] = [];
+  for (const item of readObjectArray(bag, 'sections')) {
+    if (!isPlainObject(item)) {
+      continue;
+    }
+    const sectionBag: Record<string, Object> = item as Record<string, Object>;
+    const heading: string = readString(sectionBag, 'heading');
+    const body: string = readString(sectionBag, 'body');
+    if (heading.length > 0 && body.length > 0) {
+      sections.push({ heading: heading, body: body });
+    }
+  }
+  if (sections.length === 0) {
+    return null;
+  }
+  let quote: ReviewQuote | null = null;
+  const quoteValue: Object = bag['quote'];
+  if (isPlainObject(quoteValue)) {
+    const quoteBag: Record<string, Object> = quoteValue as Record<string, Object>;
+    const dateKey: string = readString(quoteBag, 'dateKey');
+    const text: string = readString(quoteBag, 'text');
+    if (dateKey.length > 0 && text.length > 0) {
+      quote = { dateKey: dateKey, text: text, flowerName: readString(quoteBag, 'flowerName') };
+    }
+  }
+  const kindRaw: string = readString(bag, 'kind');
+  const toneRaw: string = readString(bag, 'tone');
+  const lengthRaw: string = readString(bag, 'length');
+  const review: AiReview = {
+    scope: scope,
+    kind: kindRaw === 'year' ? 'year' : 'month',
+    title: title,
+    lede: readString(bag, 'lede'),
+    sections: sections,
+    quote: quote,
+    flowerName: readString(bag, 'flowerName'),
+    keywords: readStringArray(bag, 'keywords'),
+    closing: readString(bag, 'closing'),
+    tone: isReviewTone(toneRaw) ? toneRaw as ReviewTone : 'gentle',
+    length: isReviewLength(lengthRaw) ? lengthRaw as ReviewLength : 'one',
+    generatedAt: readNumber(bag, 'generatedAt'),
+    sourceDays: readNumber(bag, 'sourceDays'),
+    sourceKeys: readStringArray(bag, 'sourceKeys'),
+    quotedKeys: readStringArray(bag, 'quotedKeys')
+  };
+  return review;
+}
+
 export class LocalRepository implements IDataRepository {
   private readonly store: StorePort;
 
@@ -347,6 +447,8 @@ export class LocalRepository implements IDataRepository {
   private settings: Settings = createDefaultSettings();
   private wallet: Wallet = createDefaultWallet();
   private catalog: CatalogEntry[] = [];
+  private aiSettings: AiSettings = createDefaultAiSettings();
+  private reviews: AiReview[] = [];
   private inited: boolean = false;
 
   // 脏键与“上一次成功落盘”的快照；flush 失败时按快照回滚内存。
@@ -356,6 +458,8 @@ export class LocalRepository implements IDataRepository {
   private oldWallet: Wallet | null = null;
   private oldCatalog: CatalogEntry[] | null = null;
   private oldDays: Map<string, DayRecord | null> = new Map<string, DayRecord | null>();
+  private oldAiSettings: AiSettings | null = null;
+  private oldReviews: AiReview[] | null = null;
 
   private debounceTimer: number = -1;
   private debounceMs: number = DEBOUNCE_MS;
@@ -377,12 +481,16 @@ export class LocalRepository implements IDataRepository {
     let rawSettings: string = '';
     let rawWallet: string = '';
     let rawCatalog: string = '';
+    let rawAiSettings: string = '';
+    let rawReviews: string = '';
     try {
       rawMeta = await this.store.getString(StorageKey.META, '');
       rawDays = await this.store.getString(StorageKey.DAYS, '');
       rawSettings = await this.store.getString(StorageKey.SETTINGS, '');
       rawWallet = await this.store.getString(StorageKey.WALLET, '');
       rawCatalog = await this.store.getString(StorageKey.CATALOG, '');
+      rawAiSettings = await this.store.getString(StorageKey.AI_SETTINGS, '');
+      rawReviews = await this.store.getString(StorageKey.AI_REVIEWS, '');
     } catch (err) {
       this.inited = false;
       throw new RepositoryError(REPO_ERR_STORE_READ, `init read failed: ${(err as Error).message}`);
@@ -415,6 +523,20 @@ export class LocalRepository implements IDataRepository {
     const catalogItems: Object[] | null = parseStoredArray(rawCatalog);
     this.catalog = catalogItems === null ? [] : sanitizeCatalog(narrowCatalog(catalogItems));
 
+    const aiBag: Record<string, Object> | null = parseStoredObject(rawAiSettings);
+    this.aiSettings = aiBag === null ? createDefaultAiSettings() : narrowAiSettings(aiBag);
+    const reviewItems: Object[] | null = parseStoredArray(rawReviews);
+    this.reviews = [];
+    if (reviewItems !== null) {
+      for (const item of reviewItems) {
+        const review: AiReview | null = narrowReview(item);
+        if (review !== null) {
+          this.reviews.push(review);
+        }
+      }
+    }
+    this.reviews.sort((a: AiReview, b: AiReview) => b.generatedAt - a.generatedAt);
+
     // 只写回缺失/损坏/被清洗过的键，避免每次启动全量重写（meta 每次都要更新 lastOpenAt）。
     const needWrite: string[] = [StorageKey.META];
     if (rawDays === '' || daysBag === null || encodeDays(this.collectDays()) !== rawDays) {
@@ -436,6 +558,13 @@ export class LocalRepository implements IDataRepository {
       encodeJson(this.catalog) !== rawCatalog
     ) {
       needWrite.push(StorageKey.CATALOG);
+    }
+    // AI 键默认不落盘：没有 Key/回顾时保持缺失，避免无意义写入。
+    if (rawAiSettings !== '' && encodeJson(this.aiSettings) !== rawAiSettings) {
+      needWrite.push(StorageKey.AI_SETTINGS);
+    }
+    if (rawReviews !== '' && encodeJson(this.reviews) !== rawReviews) {
+      needWrite.push(StorageKey.AI_REVIEWS);
     }
 
     this.inited = true;
@@ -608,6 +737,78 @@ export class LocalRepository implements IDataRepository {
     this.markDirty(StorageKey.CATALOG);
   }
 
+  getAiSettings(): AiSettings {
+    this.ensureInited();
+    return copyAiSettings(this.aiSettings);
+  }
+
+  async saveAiSettings(settings: AiSettings): Promise<void> {
+    this.ensureInited();
+    const clean: AiSettings = sanitizeAiSettings(settings, this.aiSettings);
+    if (this.oldAiSettings === null) {
+      this.oldAiSettings = copyAiSettings(this.aiSettings);
+    }
+    this.aiSettings = clean;
+    this.markDirty(StorageKey.AI_SETTINGS);
+  }
+
+  listReviews(): AiReview[] {
+    this.ensureInited();
+    const out: AiReview[] = [];
+    for (const review of this.reviews) {
+      out.push(copyReview(review));
+    }
+    return out;
+  }
+
+  getReview(scope: string): AiReview | null {
+    this.ensureInited();
+    for (const review of this.reviews) {
+      if (review.scope === scope) {
+        return copyReview(review);
+      }
+    }
+    return null;
+  }
+
+  async saveReview(review: AiReview): Promise<void> {
+    this.ensureInited();
+    if (this.oldReviews === null) {
+      this.oldReviews = [];
+      for (const item of this.reviews) {
+        this.oldReviews.push(copyReview(item));
+      }
+    }
+    const next: AiReview[] = [];
+    for (const item of this.reviews) {
+      if (item.scope !== review.scope) {
+        next.push(item);
+      }
+    }
+    next.push(copyReview(review));
+    next.sort((a: AiReview, b: AiReview) => b.generatedAt - a.generatedAt);
+    this.reviews = next.length > REVIEW_MAX_KEPT ? next.slice(0, REVIEW_MAX_KEPT) : next;
+    this.markDirty(StorageKey.AI_REVIEWS);
+  }
+
+  async removeReview(scope: string): Promise<void> {
+    this.ensureInited();
+    if (this.oldReviews === null) {
+      this.oldReviews = [];
+      for (const item of this.reviews) {
+        this.oldReviews.push(copyReview(item));
+      }
+    }
+    const next: AiReview[] = [];
+    for (const item of this.reviews) {
+      if (item.scope !== scope) {
+        next.push(item);
+      }
+    }
+    this.reviews = next;
+    this.markDirty(StorageKey.AI_REVIEWS);
+  }
+
   async clearAll(): Promise<void> {
     this.cancelScheduledFlush();
     try {
@@ -624,6 +825,8 @@ export class LocalRepository implements IDataRepository {
     this.settings = createDefaultSettings();
     this.wallet = createDefaultWallet();
     this.catalog = [];
+    this.aiSettings = createDefaultAiSettings();
+    this.reviews = [];
     this.inited = true;
   }
 
@@ -674,11 +877,20 @@ export class LocalRepository implements IDataRepository {
     this.wallet = nextWallet;
     this.catalog = nextCatalog;
 
+    // AI 回顾由旧记录派生，导入后清空；本机 Key/语气保留（设备级凭证不随包走）。
+    this.oldAiSettings = copyAiSettings(this.aiSettings);
+    this.oldReviews = [];
+    for (const item of this.reviews) {
+      this.oldReviews.push(copyReview(item));
+    }
+    this.reviews = [];
+
     this.markDirty(StorageKey.META);
     this.markDirty(StorageKey.DAYS);
     this.markDirty(StorageKey.SETTINGS);
     this.markDirty(StorageKey.WALLET);
     this.markDirty(StorageKey.CATALOG);
+    this.markDirty(StorageKey.AI_REVIEWS);
     await this.flush();
   }
 
@@ -742,6 +954,12 @@ export class LocalRepository implements IDataRepository {
     if (key === StorageKey.CATALOG) {
       return encodeJson(this.catalog);
     }
+    if (key === StorageKey.AI_SETTINGS) {
+      return encodeJson(this.aiSettings);
+    }
+    if (key === StorageKey.AI_REVIEWS) {
+      return encodeJson(this.reviews);
+    }
     return encodeJson(this.meta);
   }
 
@@ -758,6 +976,12 @@ export class LocalRepository implements IDataRepository {
     if (this.oldCatalog !== null) {
       this.catalog = this.oldCatalog;
     }
+    if (this.oldAiSettings !== null) {
+      this.aiSettings = this.oldAiSettings;
+    }
+    if (this.oldReviews !== null) {
+      this.reviews = this.oldReviews;
+    }
     this.oldDays.forEach((value: DayRecord | null, key: string) => {
       if (value === null) {
         this.days.delete(key);
@@ -773,6 +997,8 @@ export class LocalRepository implements IDataRepository {
     this.oldSettings = null;
     this.oldWallet = null;
     this.oldCatalog = null;
+    this.oldAiSettings = null;
+    this.oldReviews = null;
     this.oldDays.clear();
   }
 }

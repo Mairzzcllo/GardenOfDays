@@ -1,12 +1,12 @@
 // F8 月度长图：预览 + 保存 PNG；分享走 ShareKit 系统分享面板，面板不可用时回落到「用其他应用打开」。
 import { common, wantConstant, Want } from '@kit.AbilityKit';
 import { uniformTypeDescriptor as utd } from '@kit.ArkData';
-import { componentSnapshot } from '@kit.ArkUI';
+import { componentSnapshot, display } from '@kit.ArkUI';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { systemShare } from '@kit.ShareKit';
-import { AppButton } from '../../components/AppButton';
+import { AppButton, ButtonVariant } from '../../components/AppButton';
 import { NavBackButton } from '../../components/NavBackButton';
 import { SoftCard } from '../../components/SoftCard';
 import { DataService } from '../../core/DataService';
@@ -43,6 +43,8 @@ export struct SharePage {
   @State reviewQuote: string = '';
   @State saving: boolean = false;
   @State insets: SafeAreaInsets = new SafeAreaInsets();
+  /** 底部两颗等宽按钮的可用宽度（vp）；由页面宽度算出，避免 layoutWeight 撑不开内层按钮。 */
+  @State actionRowWidth: number = 0;
 
   private readonly nav: NavigationController = NavigationController.getInstance();
   private readonly dialog: DialogManager = DialogManager.getInstance();
@@ -51,6 +53,7 @@ export struct SharePage {
   aboutToAppear(): void {
     this.dialog.attach(this.getUIContext(), DIALOG_TOKEN);
     this.measureSafeArea();
+    this.measureActionWidth();
     const today: string = toDayKey(new Date());
     this.monthKey = this.initialMonth.length === 7 ? this.initialMonth : monthOf(today);
     this.load();
@@ -91,6 +94,32 @@ export struct SharePage {
 
   private bottomPadding(): number {
     return this.insets.bottom > 0 ? this.insets.bottom + ThemeSpace.PAGE : FALLBACK_BOTTOM_VP;
+  }
+
+  /**
+   * 底部两颗按钮等宽：AppButton 的宽度由内容撑开，layoutWeight 只作用于外层，
+   * 因此用 minWidth 显式给到「(行宽 − 间距) / 2」。
+   */
+  private actionButtonWidth(): number {
+    const gap: number = ThemeSpace.LG;
+    const width: number = this.actionRowWidth;
+    if (width <= gap * 2) {
+      return 0;
+    }
+    return (width - gap) / 2;
+  }
+
+  private measureActionWidth(): void {
+    try {
+      const screenPx: number = display.getDefaultDisplaySync().width;
+      const screenVp: number = this.getUIContext().px2vp(screenPx);
+      const rowWidth: number = screenVp - 2 * ThemeSpace.PAGE;
+      if (rowWidth > 0) {
+        this.actionRowWidth = rowWidth;
+      }
+    } catch (err) {
+      // 取不到屏幕宽度时留给 onAreaChange 修正。
+    }
   }
 
   private cellColor(day: ShareDay): string {
@@ -396,27 +425,32 @@ export struct SharePage {
                 .alignItems(VerticalAlign.Center)
               }
 
-              Row({ space: ThemeSpace.MD }) {
+              Row({ space: ThemeSpace.LG }) {
                 AppButton({
                   label: this.saving ? '正在生成…' : '保存图片',
-                  compact: true,
+                  minWidth: this.actionButtonWidth(),
                   isEnabled: !this.saving,
                   onTap: (): void => {
                     this.saveImage();
                   }
                 })
-                  .layoutWeight(1)
                 AppButton({
                   label: this.saving ? '正在生成…' : '分享',
-                  compact: true,
+                  variant: ButtonVariant.GHOST,
+                  minWidth: this.actionButtonWidth(),
                   isEnabled: !this.saving,
                   onTap: (): void => {
                     this.shareImage();
                   }
                 })
-                  .layoutWeight(1)
               }
               .width('100%')
+              .onAreaChange((_oldArea: Area, newArea: Area) => {
+                const width: number = Number(newArea.width);
+                if (width > 0 && Math.abs(width - this.actionRowWidth) > 1) {
+                  this.actionRowWidth = width;
+                }
+              })
 
               Text('长图含本月花园与三项统计 · 备注默认隐藏 · 可保存至图库')
                 .fontSize(ThemeFont.TINY)

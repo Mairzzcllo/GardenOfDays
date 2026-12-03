@@ -33,6 +33,9 @@ export struct YearViewPage {
   /** F4：从年份页直接打开当前显示月份的流水。 */
   onOpenArchive: (month: string) => void = (_month: string): void => {
   };
+  /** AI 年度回顾：把当前年份交给回顾页。 */
+  onOpenReview: (year: string) => void = (_year: string): void => {
+  };
 
   @State year: number = 0;
   @State todayKey: string = '';
@@ -192,9 +195,22 @@ export struct YearViewPage {
             .fontWeight(FontWeight.Bold)
             .fontColor(ThemeColor.TEXT_PRIMARY)
             .layoutWeight(1)
-          Text(this.overview === null ? '' : `共 ${this.overview.totals.days} 天`)
-            .fontSize(ThemeFont.CAPTION)
-            .fontColor(ThemeColor.TEXT_MUTED)
+          Text('年度回顾 ›')
+            .fontSize(ThemeFont.MICRO)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(ThemeColor.ACCENT)
+            .padding({
+              left: ThemeSpace.LG,
+              right: ThemeSpace.LG,
+              top: ThemeSpace.SM,
+              bottom: ThemeSpace.SM
+            })
+            .backgroundColor(ThemeColor.BG_ACCENT_SOFT)
+            .borderRadius(ThemeRadius.PILL)
+            .border({ width: 1, color: ThemeColor.BORDER_ACCENT })
+            .onClick((): void => {
+              this.onOpenReview(`${this.year}`);
+            })
           Text('记录')
             .fontSize(ThemeFont.MICRO)
             .fontColor(ThemeColor.TEXT_SECONDARY)

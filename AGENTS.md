@@ -52,6 +52,7 @@
 - 2026-12-03：删除水青色 `aqua #A8CFC0`（原型 + 代码同步）：Penpot 设置页 `06 设置/06b/06c` 各删 2 个 `ColorPetal / aqua`、母版删 1 个，后续色块左移补位（行距 32.6、母版 40）；代码侧 `FLOWER_COLORWAY_IDS`/`MOOD_PICKER_COLOR_IDS` 10→9、`MOOD_COLOR_IDS` 12→11、`ThemeMoodColor.AQUA` 删除、默认「平静」改为蜜桃 `peach`、月度色系 3/6/7 月改为丁香/蜜桃/琥珀；删 `rawfile/models/colors/*/GardenOfDays_*_aqua.glb` 共 9 个（90→81 GLB）；`sanitizeSettings` 将已保存的非法色回落到该心情默认色，历史记录 `colorId=aqua` 仍按 Original 安全渲染。测试 40 文件/558 例通过。
 - 2026-12-03：调色板饱和度修订（Blender 资产 + 代码同步）：按 Lab 色度 C* 体检 9 色，`blue` C* 10.9（全盘最灰的「雾蓝」）→`#73B6DC` 28.0 并压深 L* 78→71，`sky` 12.4→`#9ED6EC` 20.9，`violet` 21.7→`#BFA7D6` 27.1，`lilac` 22.0→`#DBBCE6` 25.0；`amber/coral/peach/rose/sand` 五色 C* 已在 24–55，不动。`blue` 与 `sky` 的 ΔE 由 5.4 拉到 14.8。勿忘我跳过色随之由 `blue` 改为 `sky`（新 `blue` 已与原色拉开），资产仍 81 个：新增 `ForgetMeNot_blue.glb`、删除 `ForgetMeNot_sky.glb`，其余同名覆盖；`FlowerColorways`/`ThemeMoodColor`/`花朵出现机制 §1.2` 表与 `flowerColorways.test.ts` 同步。
 - 2026-12-03：分享长图改走 ShareKit 系统分享面板：`SharePage.shareImage` 先 `componentSnapshot` 生成 PNG 写入应用目录，再用 `systemShare.SharedData`（UTD `general.png`、`fileUri`、标题与统计描述）+ `ShareController.show(..., previewMode DETAIL, selectionMode SINGLE)` 拉起系统面板，`shareCompleted` 记录目标渠道；面板不可用时回落到 `startAbility`「用其他应用打开」（`ohos.want.action.viewData` + `FLAG_AUTH_READ_URI_PERMISSION` + `ohos.ability.params.showDefaultPicker:true`）。删除分享后自家「已打开系统分享」弹窗，按钮进入生成态，页脚提示改为「可保存至图库」。模拟器（x86_64 / API 26）实测面板弹出、预览 147.72 KB 长图、华为分享/复制/保存至图库/打印/添加至中转站可用；微信目标待真机（模拟器未装微信）。
+- 2026-12-03：**AI 回顾（M9）落地**，月度/年度回顾由 V1.5 前移 V1：新增 `data/AiDto`（AiSettings/AiReview + 清洗）、`domain/aiReview`（事实聚合/提示词/解析/依据分组，17 例 Vitest）、`core/AiReviewService`（`@kit.NetworkKit` HTTP，OpenAI 兼容，默认 DeepSeek）、`features/review/**`（ReviewPage 六态、ReviewListPage、reviewModel）；Repository 新增 `god:ai_settings` / `god:ai_reviews` 两键（设备级，不进备份；导入保留 Key、清空回顾）；设置页新增「AI 回顾」卡（语气/篇幅/API Key 内联面板 + 已生成列表），记录页加 AI 入口卡、年份总览加「年度回顾 ›」、分享页加「带上回顾短句」、日详情备注提示同步。原型偏差：不实现「自动生成」与「生成位置（仅本机）」（与自带 Key 相矛盾）；「补一句我自己的话」与年度长图留待 V1.5。`npm test` 42 文件/579 例、`assembleHap` 通过；模拟器实测入口卡→无 Key 态→设置→语气/Key 面板→已生成列表空态→年度入口；真实生成待有效 Key。契约 `docs/M9-AI回顾接口.md`。
 - 2026-12-03：备份导出改走同一 ShareKit 面板：`exportBackup` 不再 `DocumentViewPicker.save`，ZIP 生成后保留在 `cacheDir/god_backup/<folderName>.zip`（下次导出前清理），返回值增加 `filePath`；`BackupCard.runExport` 成功即 `systemShare.ShareController.show`（UTD `general.zip-archive`、标题为文件名、描述注明明文），面板不可用回落 `startAbility`「用其他应用打开」；移除 `picker-cancelled` 错误码与导出成功弹窗，按钮改「导出并分享 ZIP」，卡片副标题注明「导出 ZIP 分享」。模拟器实测面板显示 ZIP 卡片与复制/另存为/添加至中转站、华为分享；证据 `docs/evidence/share-2026-12-03/`（`backup-zip-panel-2026-12-03.jpeg`、`backup-card-2026-12-03.jpeg`）。待真机验证微信/另存为路径。
 
 ## 2. 不可违反的路线
@@ -81,8 +82,9 @@
 - 桌面卡片（F9，2026-12-03 由 V1.5 前移）：2×2/2×4，今日状态/本月朵数/连续天数/提醒时间，点击进种花页。
 - 断签枯萎 + 花肥补救（不限时间，越晚越贵）。
 - 本地数据 Repository。
+- AI 回顾（月度/年度，用户自带 Key、手动触发，`docs/M9-AI回顾接口.md`）。
 
-V1.5：月度/年度回顾、桌面小组件、分享完善、有机布局、图鉴扩充。V2：账号与云同步。
+V1.5：分享模板完善、桌面小组件、有机布局、图鉴扩充、回顾可编辑与自动生成（月度/年度回顾已前移 V1）。V2：账号与云同步。
 
 范围变更必须同时更新 `docs/技术路线与约束.md`。
 

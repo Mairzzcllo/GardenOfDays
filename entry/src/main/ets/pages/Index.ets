@@ -23,6 +23,8 @@ import { PlantPage } from '../features/plant/PlantPage';
 import { Probe3D } from '../features/probe/Probe3D';
 import { ProbeM1 } from '../features/probe/ProbeM1';
 import { ProbeUI } from '../features/probe/ProbeUI';
+import { ReviewListPage } from '../features/review/ReviewListPage';
+import { ReviewPage } from '../features/review/ReviewPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { SharePage } from '../features/share/SharePage';
 import { OnboardingView } from '../features/shell/OnboardingView';
@@ -74,6 +76,9 @@ struct Index {
   @State gardenMonth: string = '';
   /** F1 种花页目标日期；空串 = 今天。 */
   @State plantTargetDay: string = '';
+  /** AI 回顾：当前查看的月份/年份与类型。 */
+  @State reviewScope: string = '';
+  @State reviewKind: string = 'month';
   @State onboardingIndex: number = 0;
   /** 卡片 router 拉起的目标；SPLASH/ONBOARDING 期间挂起，HOME 后消费。 */
   @StorageProp(LAUNCH_TARGET_KEY) @Watch('onLaunchTarget') launchTarget: string = '';
@@ -351,6 +356,34 @@ struct Index {
         onOpenShare: (month: string): void => {
           this.gardenMonth = month;
           this.openRoute(RouteName.SHARE);
+        },
+        onOpenReview: (month: string): void => {
+          this.reviewScope = month;
+          this.reviewKind = 'month';
+          this.openRoute(RouteName.REVIEW);
+        }
+      })
+    } else if (name === RouteName.REVIEW) {
+      ReviewPage({
+        initialScope: this.reviewScope,
+        kind: this.reviewKind,
+        onOpenSettings: (): void => {
+          this.openRoute(RouteName.SETTINGS);
+        },
+        onOpenShare: (month: string): void => {
+          this.gardenMonth = month;
+          this.openRoute(RouteName.SHARE);
+        },
+        onOpenList: (): void => {
+          this.openRoute(RouteName.REVIEW_LIST);
+        }
+      })
+    } else if (name === RouteName.REVIEW_LIST) {
+      ReviewListPage({
+        onOpenReview: (scope: string, kind: string): void => {
+          this.reviewScope = scope;
+          this.reviewKind = kind;
+          this.openRoute(RouteName.REVIEW);
         }
       })
     } else if (name === RouteName.SHARE) {
@@ -368,6 +401,11 @@ struct Index {
         onOpenArchive: (month: string): void => {
           this.gardenMonth = month;
           this.openRoute(RouteName.ARCHIVE);
+        },
+        onOpenReview: (year: string): void => {
+          this.reviewScope = year;
+          this.reviewKind = 'year';
+          this.openRoute(RouteName.REVIEW);
         }
       })
     } else if (PROBE_ENABLED && name === ROUTE_PROBE_3D) {

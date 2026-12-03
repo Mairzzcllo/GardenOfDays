@@ -16,6 +16,10 @@ export class RouteName {
   static readonly ARCHIVE: string = 'Archive';
   /** F8 月度长图：预览 + 保存 PNG。 */
   static readonly SHARE: string = 'Share';
+  /** AI 回顾：月度 / 年度共用一页，靠入参 scope/kind 区分。 */
+  static readonly REVIEW: string = 'Review';
+  /** 已生成的回顾列表。 */
+  static readonly REVIEW_LIST: string = 'ReviewList';
 }
 
 /** 探针页入栈参数：depth 用于验证参数随页面栈传递。 */

@@ -38,7 +38,7 @@ export function formatDayDetail(record: DayRecord, nowMs: number): string {
     (record.late === true ? ' · 补记' : ''));
   lines.push(`备注：${note.length > 0 ? note : '无'}`);
   if (canEditNote(record, nowMs)) {
-    lines.push('7 天内可以改备注，之后只能查看');
+    lines.push('7 天内可改，之后只读 · 会用于月度回顾');
   }
   return lines.join('\n');
 }

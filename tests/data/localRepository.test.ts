@@ -346,6 +346,24 @@ describe('LocalRepository.replaceAll', () => {
     const { store, repo } = await newRepo(1000);
     await repo.saveDay(makeDay('2024-05-01', 4));
     await repo.saveSettings({ ...repo.getSettings(), onboardingDone: true });
+    await repo.saveAiSettings({ ...repo.getAiSettings(), apiKey: 'sk-local-key-123456' });
+    await repo.saveReview({
+      scope: '2026-12',
+      kind: 'month',
+      title: '十二月',
+      lede: '',
+      sections: [{ heading: '节奏', body: '正文' }],
+      quote: null,
+      flowerName: '白雏菊',
+      keywords: [],
+      closing: '',
+      tone: 'gentle',
+      length: 'one',
+      generatedAt: 10,
+      sourceDays: 3,
+      sourceKeys: ['2026-12-01'],
+      quotedKeys: []
+    });
     await repo.flush();
     const before = repo.snapshot();
 
@@ -374,7 +392,10 @@ describe('LocalRepository.replaceAll', () => {
     expect(repo.getCatalog()[0].flowerId).toBe('daisy');
     expect(repo.getMeta().schemaVersion).toBe(SCHEMA_VERSION);
     expect(repo.getMeta().createdAt).toBe(before.meta.createdAt);
-    expect(store.data.size).toBe(5);
+    // 导入只替换业务数据：本机 Key 保留，旧记录派生的回顾清空。
+    expect(repo.getAiSettings().apiKey).toBe('sk-local-key-123456');
+    expect(repo.listReviews()).toEqual([]);
+    expect(store.data.size).toBe(7);
     expect(store.data.has(StorageKey.DAYS)).toBe(true);
   });
 

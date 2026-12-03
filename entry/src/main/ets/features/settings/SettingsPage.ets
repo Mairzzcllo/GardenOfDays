@@ -10,6 +10,7 @@ import { SoftCard } from '../../components/SoftCard';
 import { DataService } from '../../core/DataService';
 import { DialogManager, DialogOptions } from '../../core/DialogManager';
 import { NavigationController } from '../../core/NavigationController';
+import { RouteName } from '../../core/RouteTable';
 import { SafeArea, SafeAreaInsets } from '../../core/SafeArea';
 import {
   ThemeColor,
@@ -68,6 +69,14 @@ import {
 import { BackupCard } from './BackupCard';
 import { ReminderResult, ReminderService } from './ReminderService';
 import { reminderMinutesOf, reminderTimeLabel } from './pure/reminderPlan';
+import {
+  AiSettings,
+  ReviewLength,
+  ReviewTone,
+  REVIEW_TONES,
+  createDefaultAiSettings
+} from '../../data/AiDto';
+import { isKeyShapeValid, lengthLabelOf, maskApiKey, toneLabelOf } from '../../domain/aiReview';
 import { CardBridge } from '../card/CardBridge';
 import { toDayKey } from '../../domain/dateKey';
 
@@ -187,6 +196,13 @@ export struct SettingsPage {
   @State reminderPanelOpen: boolean = false;
   @State reminderDraftMinutes: number = 21 * 60 + 30;
   @State reminderBusy: boolean = false;
+  /** AI 回顾设置（设备级）：Key 只存本机，不随备份导出。 */
+  @State aiSettings: AiSettings = createDefaultAiSettings();
+  @State aiKeyOpen: boolean = false;
+  @State aiToneOpen: boolean = false;
+  @State aiLengthOpen: boolean = false;
+  @State aiDraftKey: string = '';
+  @State aiKeyError: string = '';
 
   private readonly dialog: DialogManager = DialogManager.getInstance();
   private readonly nav: NavigationController = NavigationController.getInstance();
@@ -229,6 +245,7 @@ export struct SettingsPage {
       this.repoReady = true;
       this.settings = repo.getSettings();
       this.wallet = repo.getWallet();
+      this.aiSettings = repo.getAiSettings();
       this.rebuildRows();
       hilog.info(DOMAIN, TAG,
         '[GOD] settings load mode=%{public}s habits=%{public}d tasks=%{public}d ledger=%{public}d',
@@ -302,6 +319,103 @@ export struct SettingsPage {
     }
     hilog.info(DOMAIN, TAG, '[GOD] settings mode pick %{public}s', mode);
     this.commitSettings(setMode(this.settings, mode), '模式已切换（只影响之后创建的花）');
+  }
+
+  // ---------------------------------------------------------------- AI 回顾
+
+  /** AI 设置的唯一写入口：成功替换 @State，失败保留旧值。 */
+  private async commitAiSettings(next: AiSettings, okText: string): Promise<boolean> {
+    const repo: IDataRepository | null = DataService.getRepository();
+    if (repo === null) {
+      this.setHint(TEXT_SAVE_FAILED, true);
+      return false;
+    }
+    if (this.saving) {
+      return false;
+    }
+    this.saving = true;
+    try {
+      await repo.saveAiSettings(next);
+      // 立刻 flush：Key 是用户当场输入的东西，不能停在防抖窗口里。
+      await repo.flush();
+      this.aiSettings = repo.getAiSettings();
+      this.setHint(okText, false);
+      return true;
+    } catch (err) {
+      this.setHint(TEXT_SAVE_FAILED, true);
+      hilog.warn(DOMAIN, TAG, '[GOD] ai settings save failed: %{public}s', (err as Error).message);
+      return false;
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  private aiKeyHint(): string {
+    return this.aiSettings.apiKey.length === 0 ? '未添加' : maskApiKey(this.aiSettings.apiKey);
+  }
+
+  private openKeySheet(): void {
+    this.aiDraftKey = '';
+    this.aiKeyError = '';
+    this.aiKeyOpen = true;
+  }
+
+  private async saveKey(): Promise<void> {
+    const key: string = this.aiDraftKey.trim();
+    if (key.length > 0 && !isKeyShapeValid(key)) {
+      this.aiKeyError = '看起来不像一个 API Key（太短了）';
+      return;
+    }
+    const next: AiSettings = {
+      apiKey: key,
+      tone: this.aiSettings.tone,
+      length: this.aiSettings.length,
+      endpoint: this.aiSettings.endpoint,
+      model: this.aiSettings.model
+    };
+    const ok: boolean = await this.commitAiSettings(next,
+      key.length === 0 ? '已移除 API Key' : 'API Key 已保存到本机');
+    if (ok) {
+      this.aiKeyOpen = false;
+    }
+  }
+
+  private selectTone(tone: ReviewTone): void {
+    const next: AiSettings = {
+      apiKey: this.aiSettings.apiKey,
+      tone: tone,
+      length: this.aiSettings.length,
+      endpoint: this.aiSettings.endpoint,
+      model: this.aiSettings.model
+    };
+    this.commitAiSettings(next, `语气已改为「${toneLabelOf(tone)}」`);
+    this.aiToneOpen = false;
+  }
+
+  private selectLength(length: ReviewLength): void {
+    const next: AiSettings = {
+      apiKey: this.aiSettings.apiKey,
+      tone: this.aiSettings.tone,
+      length: length,
+      endpoint: this.aiSettings.endpoint,
+      model: this.aiSettings.model
+    };
+    this.commitAiSettings(next, `篇幅已改为「${lengthLabelOf(length)}」`);
+    this.aiLengthOpen = false;
+  }
+
+  private toneOptionLabel(tone: ReviewTone): string {
+    return toneLabelOf(tone);
+  }
+
+  private toneSample(tone: ReviewTone): string {
+    if (tone === 'direct') {
+      return '「12 月：12 天，10 朵，最长 4 天。」';
+    }
+    if (tone === 'witty') {
+      return '「十二月，你和白雏菊互相成就。」';
+    }
+    return '「十二月，你把日子种成了花。」';
   }
 
   // ---------------------------------------------------------------- 心情映射
@@ -840,6 +954,191 @@ export struct SettingsPage {
     return $r('app.media.ic_calendar');
   }
 
+  private async removeKey(): Promise<void> {
+    const next: AiSettings = {
+      apiKey: '',
+      tone: this.aiSettings.tone,
+      length: this.aiSettings.length,
+      endpoint: this.aiSettings.endpoint,
+      model: this.aiSettings.model
+    };
+    const ok: boolean = await this.commitAiSettings(next, '已移除 API Key');
+    if (ok) {
+      this.aiKeyOpen = false;
+    }
+  }
+
+  @Builder
+  aiTonePanel() {
+    Column({ space: ThemeSpace.MD }) {
+      Text('换一篇时也会沿用，随时能改')
+        .fontSize(ThemeFont.MICRO)
+        .fontColor(ThemeColor.TEXT_FAINT)
+        .width('100%')
+      ForEach(REVIEW_TONES, (tone: ReviewTone) => {
+        Row({ space: ThemeSpace.MD }) {
+          Column({ space: 2 }) {
+            Text(toneLabelOf(tone))
+              .fontSize(ThemeFont.LABEL)
+              .fontColor(ThemeColor.TEXT_PRIMARY)
+              .width('100%')
+            Text(this.toneSample(tone))
+              .fontSize(ThemeFont.TINY)
+              .fontColor(ThemeColor.TEXT_MUTED)
+              .width('100%')
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+          if (this.aiSettings.tone === tone) {
+            Text('✓')
+              .fontSize(ThemeFont.TINY)
+              .fontColor(ThemeColor.TEXT_ON_PRIMARY)
+              .width(18)
+              .height(18)
+              .textAlign(TextAlign.Center)
+              .backgroundColor(ThemeColor.MINT)
+              .borderRadius(9)
+          }
+        }
+        .width('100%')
+        .padding(ThemeSpace.MD)
+        .backgroundColor(this.aiSettings.tone === tone ? ThemeColor.BG_SELECTED : ThemeColor.BG_SURFACE)
+        .borderRadius(ThemeRadius.MD)
+        .border({
+          width: 1,
+          color: this.aiSettings.tone === tone ? ThemeColor.MINT : ThemeColor.BORDER_SOFT
+        })
+        .onClick((): void => {
+          this.selectTone(tone);
+        })
+      }, (tone: ReviewTone) => tone)
+    }
+    .width('100%')
+    .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.MD })
+  }
+
+  @Builder
+  aiLengthPanel() {
+    Column({ space: ThemeSpace.MD }) {
+      Text('长版会多两段，也能存成更长的图')
+        .fontSize(ThemeFont.MICRO)
+        .fontColor(ThemeColor.TEXT_FAINT)
+        .width('100%')
+      ForEach([false, true], (isLong: boolean) => {
+        Row({ space: ThemeSpace.MD }) {
+          Column({ space: 2 }) {
+            Text(lengthLabelOf(isLong ? 'long' : 'one'))
+              .fontSize(ThemeFont.LABEL)
+              .fontColor(ThemeColor.TEXT_PRIMARY)
+              .width('100%')
+            Text(isLong ? '三段叙述 + 更多原文引用' : '读完约 40 秒 · 一页到底')
+              .fontSize(ThemeFont.TINY)
+              .fontColor(ThemeColor.TEXT_MUTED)
+              .width('100%')
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+          if ((this.aiSettings.length === 'long') === isLong) {
+            Text('✓')
+              .fontSize(ThemeFont.TINY)
+              .fontColor(ThemeColor.TEXT_ON_PRIMARY)
+              .width(18)
+              .height(18)
+              .textAlign(TextAlign.Center)
+              .backgroundColor(ThemeColor.MINT)
+              .borderRadius(9)
+          }
+        }
+        .width('100%')
+        .padding(ThemeSpace.MD)
+        .backgroundColor((this.aiSettings.length === 'long') === isLong ?
+          ThemeColor.BG_SELECTED : ThemeColor.BG_SURFACE)
+        .borderRadius(ThemeRadius.MD)
+        .border({
+          width: 1,
+          color: (this.aiSettings.length === 'long') === isLong ?
+            ThemeColor.MINT : ThemeColor.BORDER_SOFT
+        })
+        .onClick((): void => {
+          this.selectLength(isLong ? 'long' : 'one');
+        })
+      }, (isLong: boolean) => `${isLong}`)
+    }
+    .width('100%')
+    .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.MD })
+  }
+
+  @Builder
+  aiKeyPanel() {
+    Column({ space: ThemeSpace.MD }) {
+      Text('只保存在本机 · 不会随回顾上传')
+        .fontSize(ThemeFont.MICRO)
+        .fontColor(ThemeColor.TEXT_FAINT)
+        .width('100%')
+      TextInput({ text: this.aiDraftKey, placeholder: '粘贴你的 API Key' })
+        .type(InputType.Password)
+        .height(44)
+        .width('100%')
+        .fontSize(ThemeFont.CAPTION)
+        .fontColor(ThemeColor.TEXT_PRIMARY)
+        .placeholderColor(ThemeColor.TEXT_DIM)
+        .backgroundColor(ThemeColor.BG_SURFACE)
+        .borderRadius(ThemeRadius.INPUT)
+        .border({
+          width: 1,
+          color: this.aiKeyError.length > 0 ? ThemeColor.DANGER : ThemeColor.BORDER_SOFT
+        })
+        .padding({ left: ThemeSpace.SECTION, right: ThemeSpace.SECTION })
+        .onChange((value: string): void => {
+          this.aiDraftKey = value;
+          this.aiKeyError = '';
+        })
+      if (this.aiKeyError.length > 0) {
+        Text(this.aiKeyError)
+          .fontSize(ThemeFont.TINY)
+          .fontColor(ThemeColor.DANGER)
+          .width('100%')
+      }
+      Text('生成时只发出：日期、花名、状态、备注摘录')
+        .fontSize(ThemeFont.TINY)
+        .fontColor(ThemeColor.TEXT_FAINT)
+        .width('100%')
+      Row({ space: ThemeSpace.MD }) {
+        AppButton({
+          label: '取消',
+          compact: true,
+          variant: ButtonVariant.GHOST,
+          onTap: (): void => {
+            this.aiKeyOpen = false;
+          }
+        })
+          .layoutWeight(1)
+        AppButton({
+          label: '保存',
+          compact: true,
+          isEnabled: !this.saving,
+          onTap: (): void => {
+            this.saveKey();
+          }
+        })
+          .layoutWeight(1)
+      }
+      .width('100%')
+      if (this.aiSettings.apiKey.length > 0) {
+        Text('移除已保存的 Key')
+          .fontSize(ThemeFont.TINY)
+          .fontColor(ThemeColor.DANGER)
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .onClick((): void => {
+            this.removeKey();
+          })
+      }
+    }
+    .width('100%')
+    .padding({ top: ThemeSpace.SM, bottom: ThemeSpace.MD })
+  }
+
   build() {
     NavDestination() {
       Column() {
@@ -995,6 +1294,118 @@ export struct SettingsPage {
 
               SettingsStaticRow({ label: '花园提示', value: '首周目标与里程碑小字' })
               SettingsStaticRow({ label: '动画说明', value: '种花 4 秒 · 更新 1.5 秒' })
+            }
+
+            // 0b · AI 回顾（Key / 语气 / 篇幅 / 已生成）
+            SoftCard({
+              title: 'AI 回顾',
+              subtitle: '读你的记录，写成月度与年度小结'
+            }) {
+              Row({ space: ThemeSpace.LG }) {
+                Text('语气')
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.TEXT_PRIMARY)
+                  .layoutWeight(1)
+                Text(toneLabelOf(this.aiSettings.tone))
+                  .fontSize(ThemeFont.LABEL)
+                  .fontColor(ThemeColor.TEXT_SECONDARY)
+                Text(this.aiToneOpen ? '⌄' : '›')
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.ACCENT)
+              }
+              .width('100%')
+              .padding({ top: ThemeSpace.MD, bottom: ThemeSpace.MD })
+              .onClick((): void => {
+                this.aiToneOpen = !this.aiToneOpen;
+                this.aiLengthOpen = false;
+                this.aiKeyOpen = false;
+              })
+              if (this.aiToneOpen) {
+                this.aiTonePanel()
+              }
+
+              Divider()
+                .strokeWidth(1)
+                .color(ThemePaper.DIVIDER)
+
+              Row({ space: ThemeSpace.LG }) {
+                Text('篇幅')
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.TEXT_PRIMARY)
+                  .layoutWeight(1)
+                Text(lengthLabelOf(this.aiSettings.length))
+                  .fontSize(ThemeFont.LABEL)
+                  .fontColor(ThemeColor.TEXT_SECONDARY)
+                Text(this.aiLengthOpen ? '⌄' : '›')
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.ACCENT)
+              }
+              .width('100%')
+              .padding({ top: ThemeSpace.MD, bottom: ThemeSpace.MD })
+              .onClick((): void => {
+                this.aiLengthOpen = !this.aiLengthOpen;
+                this.aiToneOpen = false;
+                this.aiKeyOpen = false;
+              })
+              if (this.aiLengthOpen) {
+                this.aiLengthPanel()
+              }
+
+              Divider()
+                .strokeWidth(1)
+                .color(ThemePaper.DIVIDER)
+
+              Row({ space: ThemeSpace.LG }) {
+                Text('API Key')
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.TEXT_PRIMARY)
+                  .layoutWeight(1)
+                Text(this.aiKeyHint())
+                  .fontSize(ThemeFont.LABEL)
+                  .fontColor(this.aiSettings.apiKey.length === 0 ? ThemeColor.ACCENT :
+                    ThemeColor.TEXT_SECONDARY)
+                Text(this.aiKeyOpen ? '⌄' : '›')
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.ACCENT)
+              }
+              .width('100%')
+              .padding({ top: ThemeSpace.MD, bottom: ThemeSpace.MD })
+              .onClick((): void => {
+                if (this.aiKeyOpen) {
+                  this.aiKeyOpen = false;
+                } else {
+                  this.openKeySheet();
+                }
+                this.aiToneOpen = false;
+                this.aiLengthOpen = false;
+              })
+              if (this.aiKeyOpen) {
+                this.aiKeyPanel()
+              }
+
+              Divider()
+                .strokeWidth(1)
+                .color(ThemePaper.DIVIDER)
+
+              Row({ space: ThemeSpace.LG }) {
+                Text('管理已生成的回顾')
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.ACCENT)
+                  .layoutWeight(1)
+                Text('›')
+                  .fontSize(ThemeFont.BODY)
+                  .fontColor(ThemeColor.ACCENT)
+              }
+              .width('100%')
+              .padding({ top: ThemeSpace.MD, bottom: ThemeSpace.MD })
+              .onClick((): void => {
+                this.nav.push(RouteName.REVIEW_LIST);
+              })
+
+              Text('Key 只存本机，记录只在你点生成时发出')
+                .fontSize(ThemeFont.MICRO)
+                .fontColor(ThemeColor.TEXT_FAINT)
+                .width('100%')
             }
 
             // 1 · 模式选择（种植牌）

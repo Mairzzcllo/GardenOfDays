@@ -3,6 +3,7 @@
  * UI 只依赖 IDataRepository，不得直接调用 Preferences。
  */
 import { CatalogEntry, DayRecord, Meta, Settings, Wallet } from './Dto';
+import { AiReview, AiSettings } from './AiDto';
 
 /** Preferences 的最小适配面；实现见 data/PreferencesStore.ets。 */
 export interface StorePort {
@@ -50,6 +51,16 @@ export interface IDataRepository {
 
   getCatalog(): CatalogEntry[];
   saveCatalog(entries: CatalogEntry[]): Promise<void>;
+
+  /** AI 回顾设置（Key/语气/篇幅）：设备级，不随备份导出。 */
+  getAiSettings(): AiSettings;
+  saveAiSettings(settings: AiSettings): Promise<void>;
+
+  /** 已生成的回顾，按生成时间倒序；同 scope 覆盖。 */
+  listReviews(): AiReview[];
+  getReview(scope: string): AiReview | null;
+  saveReview(review: AiReview): Promise<void>;
+  removeReview(scope: string): Promise<void>;
 
   /** 清空全部 `god:` 数据，回到首次启动状态。 */
   clearAll(): Promise<void>;

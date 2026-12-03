@@ -138,6 +138,10 @@ export class StorageKey {
   static readonly WALLET: string = 'god:wallet';
   static readonly CATALOG: string = 'god:catalog';
   static readonly ONBOARDING: string = 'god:onboarding';
+  /** AI 回顾设置（含 API Key）：设备级，不进入数据备份。 */
+  static readonly AI_SETTINGS: string = 'god:ai_settings';
+  /** 已生成的 AI 回顾：派生结果，不进入数据备份。 */
+  static readonly AI_REVIEWS: string = 'god:ai_reviews';
 }
 
 /** 固定 5 种心情。 */

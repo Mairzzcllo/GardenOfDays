@@ -1,7 +1,7 @@
 // F4 月度流水：搜索、状态、补记标记；点击行看只读详情。
 // 只读 Repository；不创建/修改记录，备注编辑仍由花园详情进入补种页。
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { AppButton } from '../../components/AppButton';
+import { AppButton, ButtonVariant } from '../../components/AppButton';
 import { NavBackButton } from '../../components/NavBackButton';
 import { RoundIconButton } from '../../components/RoundIconButton';
 import { DataService } from '../../core/DataService';
@@ -131,6 +131,9 @@ export struct ArchivePage {
   /** F8：把当前月份交给长图页。 */
   onOpenShare: (month: string) => void = (_month: string): void => {
   };
+  /** AI 回顾：把当前月份交给回顾页。 */
+  onOpenReview: (month: string) => void = (_month: string): void => {
+  };
 
   @State month: string = '';
   @State todayKey: string = '';
@@ -138,6 +141,7 @@ export struct ArchivePage {
   @State rowCount: number = 0;
   @State summary: string = '';
   @State isEmpty: boolean = true;
+  @State reviewTitle: string = '';
   @State pickerOpen: boolean = false;
   @State pickerYear: number = 0;
   @State insets: SafeAreaInsets = new SafeAreaInsets();
@@ -191,6 +195,8 @@ export struct ArchivePage {
     }
     this.allRows = buildArchiveRows(repo.listDays(), this.month);
     this.applyRows();
+    const existing = repo.getReview(this.month);
+    this.reviewTitle = existing === null ? '' : existing.title;
     hilog.info(DOMAIN, TAG, '[GOD] archive loaded month=%{public}s rows=%{public}d',
       this.month, this.allRows.length);
   }
@@ -310,6 +316,50 @@ export struct ArchivePage {
     .backgroundColor(ThemeColor.BG_RAISED)
     .borderRadius(ThemeRadius.DIALOG)
     .border({ width: 1, color: ThemePaper.OUTLINE })
+  }
+
+  @Builder
+  reviewCard() {
+    Row({ space: ThemeSpace.MD }) {
+      Column({ space: 2 }) {
+        Text('AI 撰写')
+          .fontSize(ThemeFont.TINY)
+          .fontColor(ThemeColor.ACCENT)
+          .padding({ left: 6, right: 6, top: 1, bottom: 1 })
+          .backgroundColor(ThemeColor.BG_ACCENT_SOFT)
+          .borderRadius(ThemeRadius.PILL)
+        Text(this.reviewTitle.length > 0 ? '回顾已写好' :
+          `让花园写一篇 ${Number(this.month.substring(5, 7))} 月回顾`)
+          .fontSize(ThemeFont.LABEL)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(ThemeColor.TEXT_PRIMARY)
+          .width('100%')
+        Text(this.reviewTitle.length > 0 ? `「${this.reviewTitle}」` :
+          `读这 ${this.allRows.length} 天的记录，写成一页小结`)
+          .fontSize(ThemeFont.MICRO)
+          .fontColor(ThemeColor.TEXT_MUTED)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .width('100%')
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+      AppButton({
+        label: this.reviewTitle.length > 0 ? '查看' : '生成',
+        compact: true,
+        variant: this.reviewTitle.length > 0 ? ButtonVariant.GHOST : ButtonVariant.PRIMARY,
+        onTap: (): void => {
+          this.onOpenReview(this.month);
+        }
+      })
+    }
+    .width('100%')
+    .padding(ThemeSpace.MD)
+    .alignItems(VerticalAlign.Center)
+    .backgroundColor(ThemeColor.BG_SURFACE)
+    .borderRadius(ThemeRadius.LG)
+    .border({ width: 1, color: ThemeColor.BORDER_ACCENT })
+    .margin({ top: ThemeSpace.SM })
   }
 
   build() {
@@ -432,6 +482,7 @@ export struct ArchivePage {
           }
 
           if (!this.isEmpty) {
+            this.reviewCard()
             AppButton({
               label: '生成本月长图',
               compact: true,
@@ -440,6 +491,7 @@ export struct ArchivePage {
               }
             })
               .width('100%')
+              .margin({ top: ThemeSpace.SM })
           }
 
           Text('点任意一行看当天详情 · 7 天内可改备注')
