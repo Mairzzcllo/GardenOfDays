@@ -1,5 +1,8 @@
-import { common } from '@kit.AbilityKit';
+import { common, wantConstant, Want } from '@kit.AbilityKit';
+import { uniformTypeDescriptor as utd } from '@kit.ArkData';
+import { fileUri } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { systemShare } from '@kit.ShareKit';
 import { AppButton, ButtonVariant } from '../../components/AppButton';
 import { SoftCard } from '../../components/SoftCard';
 import { DataService } from '../../core/DataService';
@@ -12,7 +15,6 @@ import {
 } from '../../core/Theme';
 import {
   BACKUP_EXPORT_NO_SPACE,
-  BACKUP_EXPORT_PICKER_CANCELLED,
   BACKUP_EXPORT_REPO_MISSING,
   BACKUP_EXPORT_ZIP_FAILED,
   BACKUP_IMPORT_COPY_FAILED,
@@ -47,8 +49,8 @@ const TAG: string = 'GOD';
 const SHELL_RESET_KEY: string = 'god_shell_reset';
 
 /**
- * 设置页「数据备份」卡片：导出全部数据（ZIP + 明文提示）。
- * 只读 snapshot，不写 Preferences；成功/失败走 DialogManager，取消不弹窗。
+ * 设置页「数据备份」卡片：导出 ZIP 并拉起系统分享面板，或从 ZIP 导入。
+ * 只读 snapshot，不写 Preferences；失败走 DialogManager。
  */
 @Component
 export struct BackupCard {
@@ -72,9 +74,6 @@ export struct BackupCard {
     }
     if (code === BACKUP_EXPORT_REPO_MISSING) {
       return '数据未就绪，请重启应用后重试';
-    }
-    if (code === BACKUP_EXPORT_PICKER_CANCELLED) {
-      return '';
     }
     if (code === BACKUP_IMPORT_PICKER_FAILED) {
       return '无法打开文件选择器，请重试';
@@ -109,7 +108,7 @@ export struct BackupCard {
     if (code === BACKUP_ERR_MISSING_MANIFEST || code === BACKUP_ERR_BAD_MANIFEST) {
       return '备份包结构不完整或已损坏';
     }
-    return '导入失败，请重试';
+    return '操作失败，请重试';
   }
 
   private showMessage(title: string, message: string): void {
@@ -140,16 +139,11 @@ export struct BackupCard {
     this.onBusyChange(true);
     try {
       const result: BackupExportResult = await exportBackup(context, repo.snapshot());
-      if (result.cancelled) {
-        hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] backup export cancelled');
+      if (!result.ok) {
+        this.showMessage('导出失败', this.errorMessage(result.errorCode));
         return;
       }
-      if (result.ok) {
-        this.showMessage('导出成功',
-          `已保存 ${result.fileName}\n明文备份，请妥善保管。`);
-      } else {
-        this.showMessage('导出失败', this.errorMessage(result.errorCode));
-      }
+      await this.shareBackup(result);
     } catch (err) {
       hilog.error(DOMAIN, TAG, '[GOD] backup export crashed: %{public}s', (err as Error).message);
       this.showMessage('导出失败', this.errorMessage(''));
@@ -157,6 +151,48 @@ export struct BackupCard {
       this.busy = false;
       this.actionLabel = '';
       this.onBusyChange(false);
+    }
+  }
+
+  /** 导出后直接拉起 ShareKit 分享面板；面板不可用时回落到「用其他应用打开」。 */
+  private async shareBackup(result: BackupExportResult): Promise<void> {
+    const context: common.UIAbilityContext =
+      this.getUIContext().getHostContext() as common.UIAbilityContext;
+    try {
+      const data: systemShare.SharedData = new systemShare.SharedData({
+        utd: utd.getUniformDataTypeByFilenameExtension('.zip', utd.UniformDataType.ARCHIVE),
+        uri: fileUri.getUriFromPath(result.filePath),
+        title: result.fileName,
+        description: '日历花园数据备份 · 明文，含备注与心情，请妥善保管'
+      });
+      const controller: systemShare.ShareController = new systemShare.ShareController(data);
+      controller.on('shareCompleted', (channel: systemShare.ShareOperationResult): void => {
+        hilog.info(DOMAIN, TAG, '[GOD] backup share channel=%{public}s', channel.targetAbilityInfo.name);
+      });
+      await controller.show(context, {
+        selectionMode: systemShare.SelectionMode.SINGLE,
+        previewMode: systemShare.SharePreviewMode.DETAIL
+      });
+      hilog.info(DOMAIN, TAG, '[GOD] backup share panel shown file=%{public}s', result.fileName);
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, '[GOD] backup share panel unavailable: %{public}s', (err as Error).message);
+      await this.openWithBackup(context, result);
+    }
+  }
+
+  private async openWithBackup(context: common.UIAbilityContext, result: BackupExportResult): Promise<void> {
+    try {
+      const want: Want = {
+        action: 'ohos.want.action.viewData',
+        uri: fileUri.getUriFromPath(result.filePath),
+        type: utd.getUniformDataTypeByFilenameExtension('.zip', utd.UniformDataType.ARCHIVE),
+        flags: wantConstant.Flags.FLAG_AUTH_READ_URI_PERMISSION,
+        parameters: { 'ohos.ability.params.showDefaultPicker': true }
+      };
+      await context.startAbility(want);
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, '[GOD] backup open-with unavailable: %{public}s', (err as Error).message);
+      this.showMessage('无法分享备份', '系统分享不可用，请重试');
     }
   }
 
@@ -297,7 +333,7 @@ export struct BackupCard {
   build() {
     SoftCard({
       title: '数据备份',
-      subtitle: '导出或导入全部记录、花肥、图鉴与设置（ZIP）',
+      subtitle: '导出 ZIP 分享，或导入全部记录、花肥、图鉴与设置',
       icon: $r('app.media.ic_export')
     }) {
       Column({ space: ThemeSpace.SM }) {
@@ -332,7 +368,7 @@ export struct BackupCard {
         .margin({ top: ThemeSpace.SM })
 
       AppButton({
-        label: this.busy ? this.actionLabel : '导出全部数据',
+        label: this.busy ? this.actionLabel : '导出并分享 ZIP',
         isEnabled: this.isEnabled && !this.busy,
         onTap: (): void => {
           this.runExport();

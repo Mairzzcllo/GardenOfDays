@@ -1,9 +1,11 @@
-// F8 月度长图：预览 + 保存 PNG。分享走系统能力，当前先落盘到应用目录。
-import { common } from '@kit.AbilityKit';
+// F8 月度长图：预览 + 保存 PNG；分享走 ShareKit 系统分享面板，面板不可用时回落到「用其他应用打开」。
+import { common, wantConstant, Want } from '@kit.AbilityKit';
+import { uniformTypeDescriptor as utd } from '@kit.ArkData';
 import { componentSnapshot } from '@kit.ArkUI';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { systemShare } from '@kit.ShareKit';
 import { AppButton } from '../../components/AppButton';
 import { NavBackButton } from '../../components/NavBackButton';
 import { SoftCard } from '../../components/SoftCard';
@@ -36,6 +38,9 @@ export struct SharePage {
 
   @State month: ShareMonth | null = null;
   @State showNotes: boolean = false;
+  /** 带上回顾短句：只有该月已生成回顾时可用，默认关。 */
+  @State showReview: boolean = false;
+  @State reviewQuote: string = '';
   @State saving: boolean = false;
   @State insets: SafeAreaInsets = new SafeAreaInsets();
 
@@ -68,6 +73,16 @@ export struct SharePage {
     const repo: IDataRepository | null = DataService.getRepository();
     const records: DayRecord[] = repo === null ? [] : repo.listDays();
     this.month = buildShareMonth(records, this.monthKey);
+    this.reviewQuote = '';
+    if (repo !== null) {
+      const review = repo.getReview(this.monthKey);
+      if (review !== null) {
+        this.reviewQuote = review.quote === null ? review.title : review.quote.text;
+      }
+    }
+    if (this.reviewQuote.length === 0) {
+      this.showReview = false;
+    }
   }
 
   private topPadding(): number {
@@ -116,7 +131,7 @@ export struct SharePage {
     }
   }
 
-  /** 交给系统分享面板；设备没有图片分享目标时回落到“已保存”提示。 */
+  /** 生成长图并拉起系统分享面板；面板不可用时回落到「用其他应用打开」选择框。 */
   private async shareImage(): Promise<void> {
     if (this.saving) {
       return;
@@ -124,19 +139,58 @@ export struct SharePage {
     this.saving = true;
     try {
       const path: string = await this.writeImage();
-      const context: common.UIAbilityContext =
-        this.getUIContext().getHostContext() as common.UIAbilityContext;
-      await context.startAbility({
-        action: 'ohos.want.action.sendData',
-        type: 'image/png',
-        uri: fileUri.getUriFromPath(path)
-      });
-      this.showMessage('已打开系统分享', '选择应用发送这张月度长图');
+      try {
+        await this.showSharePanel(path);
+        hilog.info(DOMAIN, TAG, '[GOD] share panel shown path=%{public}s', path);
+      } catch (err) {
+        hilog.warn(DOMAIN, TAG, '[GOD] share panel unavailable: %{public}s', (err as Error).message);
+        await this.openWith(path);
+      }
     } catch (err) {
-      hilog.warn(DOMAIN, TAG, '[GOD] share sheet unavailable: %{public}s', (err as Error).message);
-      this.showMessage('已保存长图', '系统分享未打开，可到应用文件中取图');
+      hilog.error(DOMAIN, TAG, '[GOD] share image build failed: %{public}s', (err as Error).message);
+      this.showMessage('生成失败', '长图生成失败，请重试');
     } finally {
       this.saving = false;
+    }
+  }
+
+  /** ShareKit 分享面板：微信等目标应用从面板选择，文件授权由系统处理。 */
+  private async showSharePanel(path: string): Promise<void> {
+    const context: common.UIAbilityContext =
+      this.getUIContext().getHostContext() as common.UIAbilityContext;
+    const month: ShareMonth | null = this.month;
+    const data: systemShare.SharedData = new systemShare.SharedData({
+      utd: utd.getUniformDataTypeByFilenameExtension('.png', utd.UniformDataType.IMAGE),
+      uri: fileUri.getUriFromPath(path),
+      title: month === null ? this.monthKey : month.label,
+      description: month === null ? '' : `${month.recordDays} 天记录 · ${month.bloomed} 朵绽放`
+    });
+    const controller: systemShare.ShareController = new systemShare.ShareController(data);
+    controller.on('shareCompleted', (result: systemShare.ShareOperationResult): void => {
+      hilog.info(DOMAIN, TAG, '[GOD] share completed channel=%{public}s', result.targetAbilityInfo.name);
+    });
+    await controller.show(context, {
+      selectionMode: systemShare.SelectionMode.SINGLE,
+      previewMode: systemShare.SharePreviewMode.DETAIL
+    });
+  }
+
+  /** 兜底：showDefaultPicker 强制系统弹出「用其他应用打开」选择框。 */
+  private async openWith(path: string): Promise<void> {
+    try {
+      const context: common.UIAbilityContext =
+        this.getUIContext().getHostContext() as common.UIAbilityContext;
+      const want: Want = {
+        action: 'ohos.want.action.viewData',
+        uri: fileUri.getUriFromPath(path),
+        type: utd.getUniformDataTypeByFilenameExtension('.png', utd.UniformDataType.IMAGE),
+        flags: wantConstant.Flags.FLAG_AUTH_READ_URI_PERMISSION,
+        parameters: { 'ohos.ability.params.showDefaultPicker': true }
+      };
+      await context.startAbility(want);
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, '[GOD] open-with unavailable: %{public}s', (err as Error).message);
+      this.showMessage('无法分享', '系统分享不可用，长图已生成在应用目录');
     }
   }
 
@@ -263,6 +317,16 @@ export struct SharePage {
                   .fontColor(ThemeColor.TEXT_SECONDARY)
                   .width('100%')
 
+                if (this.showReview && this.reviewQuote.length > 0) {
+                  Text(`「${this.reviewQuote}」`)
+                    .fontSize(ThemeFont.MICRO)
+                    .fontColor(ThemeColor.TEXT_PRIMARY)
+                    .lineHeight(18)
+                    .maxLines(2)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .width('100%')
+                }
+
                 Text('日历花园 · Garden of Days')
                   .fontSize(ThemeFont.TINY)
                   .fontColor(ThemeColor.TEXT_FAINT)
@@ -302,6 +366,36 @@ export struct SharePage {
                 .alignItems(VerticalAlign.Center)
               }
 
+              SoftCard({ contentPadding: ThemeSpace.SECTION }) {
+                Row({ space: ThemeSpace.LG }) {
+                  Column({ space: ThemeSpace.XS }) {
+                    Text('带上回顾短句')
+                      .fontSize(ThemeFont.BODY)
+                      .fontColor(ThemeColor.TEXT_PRIMARY)
+                      .width('100%')
+                    Text(this.reviewQuote.length > 0 ?
+                      '勾选后长图会多一句 AI 回顾，默认不加' :
+                      '这个月还没有回顾，先去「记录」生成')
+                      .fontSize(ThemeFont.MICRO)
+                      .fontColor(ThemeColor.TEXT_FAINT)
+                      .width('100%')
+                  }
+                  .layoutWeight(1)
+                  .alignItems(HorizontalAlign.Start)
+                  Toggle({ type: ToggleType.Switch, isOn: this.showReview })
+                    .width(44)
+                    .height(24)
+                    .selectedColor(ThemeColor.MINT)
+                    .switchPointColor(ThemeColor.CREAM_CARD)
+                    .enabled(this.reviewQuote.length > 0)
+                    .onChange((isOn: boolean): void => {
+                      this.showReview = isOn;
+                    })
+                }
+                .width('100%')
+                .alignItems(VerticalAlign.Center)
+              }
+
               Row({ space: ThemeSpace.MD }) {
                 AppButton({
                   label: this.saving ? '正在生成…' : '保存图片',
@@ -313,7 +407,7 @@ export struct SharePage {
                 })
                   .layoutWeight(1)
                 AppButton({
-                  label: '分享',
+                  label: this.saving ? '正在生成…' : '分享',
                   compact: true,
                   isEnabled: !this.saving,
                   onTap: (): void => {
@@ -324,7 +418,7 @@ export struct SharePage {
               }
               .width('100%')
 
-              Text('长图含本月花园与三项统计 · 备注默认隐藏')
+              Text('长图含本月花园与三项统计 · 备注默认隐藏 · 可保存至图库')
                 .fontSize(ThemeFont.TINY)
                 .fontColor(ThemeColor.TEXT_FAINT)
                 .width('100%')

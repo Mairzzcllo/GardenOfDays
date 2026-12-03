@@ -31,35 +31,30 @@ const ERR_DAMAGED_ZIP: number = 900003;
 /** 解压前限制原始体积，避免 zip 炸弹。 */
 const IMPORT_MAX_BYTES: number = 50 * 1024 * 1024;
 
-/** 导出结果：成功、用户取消、失败三态；失败带稳定错误码供 UI 映射文案。 */
+/** 导出结果：成功、失败两态；失败带稳定错误码供 UI 映射文案。 */
 export class BackupExportResult {
   readonly ok: boolean;
-  readonly cancelled: boolean;
   readonly fileName: string;
+  readonly filePath: string;
   readonly errorCode: string;
 
-  constructor(ok: boolean, cancelled: boolean, fileName: string, errorCode: string) {
+  constructor(ok: boolean, fileName: string, filePath: string, errorCode: string) {
     this.ok = ok;
-    this.cancelled = cancelled;
     this.fileName = fileName;
+    this.filePath = filePath;
     this.errorCode = errorCode;
   }
 
-  static success(fileName: string): BackupExportResult {
-    return new BackupExportResult(true, false, fileName, '');
-  }
-
-  static cancel(): BackupExportResult {
-    return new BackupExportResult(false, true, '', 'picker-cancelled');
+  static success(fileName: string, filePath: string): BackupExportResult {
+    return new BackupExportResult(true, fileName, filePath, '');
   }
 
   static failure(code: string): BackupExportResult {
-    return new BackupExportResult(false, false, '', code);
+    return new BackupExportResult(false, '', '', code);
   }
 }
 
 export const BACKUP_EXPORT_REPO_MISSING: string = 'repo-missing';
-export const BACKUP_EXPORT_PICKER_CANCELLED: string = 'picker-cancelled';
 export const BACKUP_EXPORT_ZIP_FAILED: string = 'zip-failed';
 export const BACKUP_EXPORT_WRITE_FAILED: string = 'write-failed';
 export const BACKUP_EXPORT_NO_SPACE: string = 'no-space';
@@ -163,19 +158,9 @@ function writeText(path: string, content: string): void {
   }
 }
 
-function copyToUri(source: string, uri: string): void {
-  const dest: fileIo.File = fileIo.openSync(uri,
-    fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
-  try {
-    fileIo.copyFileSync(source, dest.fd);
-  } finally {
-    fileIo.closeSync(dest);
-  }
-}
-
 /**
  * 导出全部数据。snapshot 由调用方在点击时读取（内存深拷贝），
- * 导出过程不再访问 Repository。
+ * 导出过程不再访问 Repository。ZIP 留在缓存目录，交给调用方分享或另存。
  */
 export async function exportBackup(context: common.Context, snapshot: RepositorySnapshot,
   appVersion: string = APP_VERSION_FALLBACK): Promise<BackupExportResult> {
@@ -215,29 +200,19 @@ export async function exportBackup(context: common.Context, snapshot: Repository
 
     phase = 'zip';
     await zlib.compressFile(stageDir, zipPath, {});
-
-    phase = 'picker';
-    const documentPicker: picker.DocumentViewPicker = new picker.DocumentViewPicker(context);
-    const uris: string[] = await documentPicker.save({ newFileNames: [zipName] });
-    if (uris.length === 0) {
-      hilog.info(DOMAIN, TAG, '%{public}s', '[GOD] backup export cancelled by picker');
-      return BackupExportResult.cancel();
-    }
-
-    phase = 'copy';
-    copyToUri(zipPath, uris[0]);
     hilog.info(DOMAIN, TAG, '[GOD] backup export ok file=%{public}s bytes=%{public}d',
       zipName, built.files.length);
-    return BackupExportResult.success(zipName);
+    return BackupExportResult.success(zipName, zipPath);
   } catch (err) {
     const error: Error = err as Error;
     const code: string = isNoSpace(error) ? BACKUP_EXPORT_NO_SPACE :
       (phase === 'zip' ? BACKUP_EXPORT_ZIP_FAILED : BACKUP_EXPORT_WRITE_FAILED);
     hilog.error(DOMAIN, TAG, '[GOD] backup export failed phase=%{public}s code=%{public}s: %{public}s',
       phase, code, error.message);
+    removeRecursive(rootDir);
     return BackupExportResult.failure(code);
   } finally {
-    removeRecursive(rootDir);
+    removeRecursive(stageDir);
   }
 }
 
