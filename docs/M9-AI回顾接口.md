@@ -134,4 +134,6 @@ interface AiReview {
 - `npm test`：`tests/domain/aiReview.test.ts`（17 例）+ `tests/features/reviewModel.test.ts`（4 例）；全仓 42 文件 / 579 例。
 - `assembleHap` BUILD SUCCESSFUL。
 - 模拟器（x86_64 / API 26）实测：记录页入口卡 → 无 Key 态 → 去设置 → 语气面板 3 个示例 → Key 输入面板 → 已生成列表空态 → 年份总览「年度回顾 ›」。
-- 真实生成未验证（需要有效 Key 与服务商网络）；状态机与解析路径由 Vitest 覆盖。
+- **真实生成已验证**（2026-12-03）：配置 Key 后从记录页生成 12 月回顾，`review saved scope=2026-12 sections=2`，页面渲染标题、导语、两段正文、一句原文引用与依据入口；引用可回查到当天备注。
+- 网络依赖 `ohos.permission.INTERNET`（`module.json5` 已声明）；缺少该权限时 `http.request` 返回 `Permission denied`，页面落到「网络不通」失败态。
+
