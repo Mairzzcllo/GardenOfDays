@@ -16,11 +16,12 @@ os.makedirs(OUT, exist_ok=True)
 
 # (源文件, 输出名, 裁切框或 None, 最长边)
 JOBS = [
-    ("docs/evidence/M7-backup/import-2026-12-02/04-home-after-import.jpeg", "shot_home.jpg", None, 900),
-    ("docs/evidence/M6-visual/soft3d-botanical-2026-11-30/plant.jpeg", "shot_plant.jpg", None, 900),
-    ("docs/evidence/M6-visual/catalog-2p5d/catalog-unlocked-2026-11-29.jpeg", "shot_catalog.jpg", None, 900),
-    ("docs/evidence/M7-backup/05-settings-backup.jpeg", "shot_settings.jpg", None, 900),
-    ("docs/evidence/M7-backup/import-2026-12-02/05-year-2026.jpeg", "shot_year.jpg", None, 900),
+    ("docs/evidence/M7-backup/current-schema-2026-12-03/02-home-after-import.jpeg", "shot_home.jpg", None, 900),
+    ("docs/evidence/M7-backup/current-schema-2026-12-03/05-detail-color.jpeg", "shot_color.jpg", None, 900),
+    ("docs/evidence/share-2026-12-03/backup-card-2026-12-03.jpeg", "shot_settings.jpg", None, 900),
+    ("docs/evidence/M7-backup/current-schema-2026-12-03/03-year-2026.jpeg", "shot_year.jpg", None, 900),
+    ("docs/evidence/M8/home-card-2x2-2026-12-03.png", "shot_card.jpg", (650, 130, 1200, 820), 900),
+    ("docs/evidence/share-2026-12-03/share-page-2026-12-03.jpeg", "shot_share.jpg", None, 900),
     # 去掉调试 HUD（顶部统计）与底部调试按钮，只留日期详情弹窗
     ("docs/evidence/repair-2026-12-01/02-detail-withered.jpeg", "shot_repair.jpg", (0, 480, 1280, 2200), 900),
 ]

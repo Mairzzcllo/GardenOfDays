@@ -249,17 +249,19 @@ def slide_cover(prs):
     add_card(s, 0.82, 4.45, 5.9, 1.32, fill=PAPER, line=BORDER)
     add_text(s, 1.05, 4.64, 2.2, 0.28, "答辩人", 10, MUTED, True)
     add_text(s, 1.05, 4.92, 3.4, 0.36, "马铭泽  ·  250410117", 16, INK, True)
-    add_text(s, 1.05, 5.35, 4.8, 0.25, "深圳职业技术大学  ·  2026-12-02", 10.5, TEXT)
+    add_text(s, 1.05, 5.30, 4.8, 0.24, "25软件2班 · 深圳职业技术大学", 10.5, TEXT)
+    add_text(s, 1.05, 5.55, 4.8, 0.20, "2026-12-03", 9, MUTED)
     add_pill(s, 4.95, 4.63, 1.35, 0.34, "课程设计答辩", fill=MINT, color=WHITE, size=9.5)
 
     add_pill(s, 0.85, 6.18, 1.28, 0.38, "现场演示", fill=MINT_LIGHT)
     add_pill(s, 2.25, 6.18, 1.05, 0.38, "3 分钟", fill=MINT_LIGHT)
     add_pill(s, 3.42, 6.18, 1.55, 0.38, "备用视频 75s", fill=MINT_LIGHT)
+    add_text(s, 5.25, 6.25, 3.0, 0.24, "M9 · 42 文件 / 579 用例", 9, MUTED)
 
     # 右侧：花园渲染 + 手机 UI
     add_pic(s, os.path.join(ASSETS, "island_trim.png"), 6.55, 1.18, w=6.15)
     add_phone(s, os.path.join(REPORT_ASSETS, "shot_home.jpg"), 10.15, 3.95, 1.65, 3.25)
-    add_text(s, 6.85, 5.55, 3.1, 0.32, "31 槽月度岛 · 9 种花 · 四模式", 10.5, MINT_DEEP, True)
+    add_text(s, 6.85, 5.55, 3.6, 0.32, "31 槽月度岛 · 81 colorway · 四模式", 10.5, MINT_DEEP, True)
     add_pill(s, 11.95, 1.15, 0.86, 0.86, "3D", fill=GOLD, color=INK, size=14)
     add_notes(s, "各位老师好，我是马铭泽。我的作品是日历花园：把每天的打卡、习惯、任务或心情记录，种成 3D 花园里的一朵花。今天用 3 分钟说明用户问题、完成情况、一条核心流程、一个真实技术问题，以及我的取舍。")
 
@@ -270,7 +272,7 @@ def slide_user(prs):
     header(s, "01  ·  作品与用户", "谁，在什么场景，需要一座花园？", 2)
 
     cards = [
-        ("目标用户", "18—30 岁学生与年轻职场人", "重视视觉与情绪体验，偏好轻量记录"),
+        ("目标用户", "18—35 岁学生与年轻职场人", "重视视觉与情绪体验，偏好轻量记录"),
         ("典型场景", "睡前 30 秒", "一次打卡或一句心情，回看本月花园"),
         ("真实痛点", "打卡像填表 · 断签就放弃", "文字日记门槛高，纯打卡太空洞"),
     ]
@@ -287,7 +289,7 @@ def slide_user(prs):
     add_text(s, 6.30, 2.05, 5.95, 0.62, "打卡太枯燥，\n断签就想放弃。", 20, INK, True, spacing=1.22)
     add_text(s, 6.30, 3.28, 5.9, 0.28, "— 立项访谈 U1，22 岁女大学生", 10.5, MUTED)
 
-    stats = [("4", "种记录模式"), ("9", "种花图鉴"), ("31", "个日槽")]
+    stats = [("4", "种记录模式"), ("81", "colorway"), ("31", "个日槽")]
     x = 5.55
     for num, label in stats:
         add_card(s, x, 4.18, 2.18, 1.18, fill=PAPER, line=BORDER)
@@ -296,8 +298,8 @@ def slide_user(prs):
         x += 2.38
 
     add_text(s, 5.58, 5.75, 7.0, 0.34, "一次记录 = 一朵花；坚持 = 一片花园。", 14, INK, True)
-    add_text(s, 5.58, 6.16, 7.0, 0.5, "产品不做“更复杂的打卡”，而是把反馈变成可见、可回看的花园。", 10.5, TEXT)
-    add_notes(s, "目标用户是 18 到 30 岁、重视视觉和情绪体验的学生与年轻职场人。典型场景是睡前 30 秒记录当天。立项访谈里最集中的痛点是：打卡像填表、断签就想放弃、文字日记门槛高。所以产品把反馈做成花园，而不是再加一套统计。")
+    add_text(s, 5.58, 6.16, 7.0, 0.5, "桌面卡片 / 晚间提醒降低打开成本；月度回顾把记录写成一段可读小结。", 10.5, TEXT)
+    add_notes(s, "目标用户是 18 到 35 岁、重视视觉和情绪体验的学生与年轻职场人。典型场景是睡前 30 秒记录当天。立项访谈里最集中的痛点是：打卡像填表、断签就想放弃、文字日记门槛高。所以产品把反馈做成花园，并加了卡片、提醒和 AI 回顾，降低打开与回看的成本。")
 
 
 def slide_requirements(prs):
@@ -310,8 +312,8 @@ def slide_requirements(prs):
          "模拟器实测 4.1—4.3 s，花肥 +1", "T02", "100%"),
         ("R2", "看见时间沉淀与坚持成果", "31 槽月度岛 + 年份总览 + 历史月",
          "419 天数据：2026 年 304 天、2025 年 115 天", "T08 · T09", "100%"),
-        ("R3", "断签后不因一次失误放弃", "枯萎结算 + 花肥阶梯补救",
-         "缺口 1 天：花肥 4→3，花恢复绽放", "T07", "100%"),
+        ("R3", "断签后不因一次失误放弃", "枯萎 + 花肥阶梯 + 次日宽限补种",
+         "缺口 1 天：花肥 4→3；空槽次日 12:00 可补", "T07", "100%"),
     ]
     x = 0.78
     for rid, need, func, result, test, pct in reqs:
@@ -326,14 +328,17 @@ def slide_requirements(prs):
         x += 4.12
 
     add_card(s, 0.78, 5.30, 12.0, 1.10, fill=MINT_LIGHT, line=MINT_LIGHT)
-    add_text(s, 1.02, 5.47, 1.9, 0.26, "完成情况", 10, MINT_DEEP, True)
-    add_text(s, 1.02, 5.78, 10.9, 0.40,
-             "已完成：四模式、3D 花园、生长、图鉴、补救、年份/历史月、ZIP 备份　|　部分完成：真机、API 24、音效、idle　|　待补：2 名用户试用",
-             10.5, INK, False, spacing=1.2)
+    add_text(s, 1.02, 5.42, 1.9, 0.24, "完成情况", 10, MINT_DEEP, True)
+    add_text(s, 1.02, 5.68, 11.0, 0.30,
+             "M8 卡片 2×2/2×4 · M9 AI 回顾 · 81 colorway · 分享长图 · 月度流水　均已接入 V1",
+             9.5, MINT_DEEP, True)
+    add_text(s, 1.02, 6.02, 11.0, 0.30,
+             "已完成：四模式/3D/生长/图鉴/补救/年份/备份/卡片/提醒/AI/分享　|　部分：真机/API24/提醒到达/音效/idle；用户样本 2 名",
+             9.2, INK, False, spacing=1.2)
     add_text(s, 0.80, 6.62, 12.0, 0.26,
-             "如实口径：模拟器 x86_64 / API 26；真机与用户试用未完成，报告第 5、6 章已列明。",
+             "口径：模拟器 x86_64 / API 26；42 文件 / 579 用例 / 88.65%；真机/提醒到达未完成；用户样本 2 名，报告第 5、6 章已列明。",
              9, MUTED)
-    add_notes(s, "三个核心需求都跑通了：R1 是即时反馈，四模式种花加 3 到 5 秒生长；R2 是时间沉淀，31 槽月度岛加年份总览；R3 是断签补救，花肥按缺口阶梯扣。模拟器上 T02、T07、T08、T09 都通过。真机、API 24、音效、idle 和用户试用还没完成，报告里如实写了。")
+    add_notes(s, "三个核心需求都跑通了：R1 是即时反馈，四模式种花加 3 到 5 秒生长；R2 是时间沉淀，31 槽月度岛加年份总览；R3 是断签补救加次日宽限。M8 卡片/提醒、M9 AI 回顾、81 colorway、分享长图和月度流水也已接入 V1。模拟器 42 文件 579 用例通过；真机、API 24、提醒到达、音效、idle 还没完成；用户样本 2 名，报告里如实写了。")
 
 
 def slide_flow(prs):
@@ -378,20 +383,20 @@ def slide_flow(prs):
     add_pill(s, 2.38, 6.28, 1.75, 0.38, "阶段只增不减", fill=MINT_LIGHT, size=9.5)
     add_pill(s, 4.26, 6.28, 1.55, 0.38, "幂等奖励", fill=MINT_LIGHT, size=9.5)
     add_pill(s, 5.94, 6.28, 1.55, 0.38, "不可跳过", fill=MINT_LIGHT, size=9.5)
-    add_text(s, 7.75, 6.28, 4.8, 0.30, "数据变化：新增日记录 / 花肥流水 / 图鉴解锁，最后 flush。",
-             9.2, TEXT)
-    add_notes(s, "一条主流程：种花页提交后，planPlantSubmit 组装输入，plantDay 保证每日唯一、阶段只增不减，Repository 写 god:days、god:wallet、god:catalog，GardenPage 先推近再播放，最后 3D 层用品种 GLB 和 3 到 5 秒时钟完成生长。")
+    add_text(s, 7.75, 6.28, 4.9, 0.30, "M8 卡片/提醒与 M9 回顾只读派生数据，不新增主存储分区。",
+             9.0, TEXT)
+    add_notes(s, "一条主流程：种花页提交后，planPlantSubmit 组装输入，pickFlower 选日期花种和模式颜色，plantDay 保证每日唯一、阶段只增不减，Repository 写 god:days、god:wallet、god:catalog，GardenPage 先推近再播放，最后 3D 层用品种 GLB 和 3 到 5 秒时钟完成生长。M8 卡片和 M9 回顾都只读这些派生数据。")
 
 
 def slide_demo(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     add_bg(s)
-    header(s, "04  ·  核心流程演示", "打卡 → 生长 → 图鉴 → 历史月", 5)
+    header(s, "04  ·  核心流程演示", "打卡 → 生长 → 日期详情 → 年份", 5)
 
     shots = [
         ("shot_plant.jpg", "① 种花页", "选模式 · 写备注"),
         ("shot_home.jpg", "② 花园", "4.1—4.3 s 后绽放"),
-        ("shot_catalog.jpg", "③ 图鉴", "9/9 解锁"),
+        ("shot_color.jpg", "③ 日期详情", "花名 · 花色 · 备注"),
         ("shot_year.jpg", "④ 年份", "2026 年 304 天"),
     ]
     x = 0.85
@@ -406,12 +411,12 @@ def slide_demo(prs):
     add_card(s, 10.45, 1.80, 2.35, 3.85, fill=MINT_LIGHT, line=MINT_LIGHT)
     add_text(s, 10.68, 2.00, 1.9, 0.26, "演示口径", 10, MINT_DEEP, True)
     add_text(s, 10.68, 2.38, 1.9, 2.9,
-             "现场：模拟器实操\n\n备用：75 s 视频\n（最终版本截图合成，\n已标注）\n\n证据：docs/evidence/\nT02·T08·T09",
-             9.5, TEXT, spacing=1.35)
+             "现场：模拟器实操\n\n备用：75 s 视频\n（最终版本截图合成，\n已标注）\n\nM8 卡片 2×2/2×4\nM9 AI 回顾 / 分享长图\n见第 3 页与 04 目录\n\nT02·T08·T09",
+             9.0, TEXT, spacing=1.3)
     add_text(s, 0.82, 6.50, 11.8, 0.28,
-             "核心结果：种下一朵花 → 花园可见 → 图鉴解锁 → 年份总览可回看；异常状态见“断签枯萎/补救”。",
+             "核心结果：种下一朵花 → 花园可见 → 详情可回看 → 年份总览可看；异常状态见“断签枯萎/补救”。",
              9.5, MUTED)
-    add_notes(s, "现场演示一条完整主流程：种花页选打卡、写备注，提交后回到花园，4 秒左右绽放；再打开图鉴看到 9/9；最后进年份总览看 304 天。这里放的是最终版本运行截图，备用视频在 04 目录。")
+    add_notes(s, "现场演示一条完整主流程：种花页选打卡、写备注，提交后回到花园，4 秒左右绽放；点花看日期详情（花名·花色·备注）；最后进年份总览看 304 天。M8 卡片和 M9 AI 回顾在第 3 页和 04 目录展示。")
 
 
 def slide_problem(prs):
@@ -453,9 +458,9 @@ def slide_problem(prs):
     add_pill(s, 9.78, 4.48, 1.02, 0.34, "0→100%", fill=WHITE, size=8.8)
     add_pill(s, 10.93, 4.48, 0.95, 0.34, "T11", fill=GOLD, color=INK, size=8.8)
     add_text(s, 8.58, 5.10, 3.65, 0.90,
-             "同类问题：3D 与 Navigation 同页黑屏（P1）、年份统计条切年不刷新（P3）。",
-             9.2, TEXT, spacing=1.3)
-    add_notes(s, "真实问题是：接入九种真实花后，薰衣草生长时先出现旧雏菊。定位到 playGrow 只播固定雏菊 clip。改法是 importScene 把品种 GLB 和自带 120 帧动画一起导入，按品种缓存，40 毫秒 seek 校正。复测 0 到 100% 约 4.2 秒，T11 通过。")
+             "同类问题：3D 与 Navigation 同页黑屏（P1）、统计条切年不刷新（P3）、顶部按钮被长提示条挤出（P4）、AI 回顾缺 INTERNET 权限（P5）。",
+             8.8, TEXT, spacing=1.25)
+    add_notes(s, "真实问题是：接入九种真实花后，薰衣草生长时先出现旧雏菊。定位到 playGrow 只播固定雏菊 clip。改法是 importScene 把品种 GLB 和自带 120 帧动画一起导入，按品种缓存，40 毫秒 seek 校正。复测 0 到 100% 约 4.2 秒，T11 通过。同类还修了黑屏、统计条、顶部按钮和 AI 网络权限。")
 
 
 def slide_contribution(prs):
@@ -489,16 +494,16 @@ def slide_contribution(prs):
     add_card(s, 0.78, 4.90, 6.25, 1.68, fill=PAPER, line=BORDER)
     add_text(s, 1.02, 5.08, 5.7, 0.26, "AI 与第三方参与", 10, MINT_DEEP, True)
     add_text(s, 1.02, 5.40, 5.75, 1.0,
-             "AI 参与代码生成、重构、文档与测试补全；不生成测试结果，不替代模拟器运行。\n所有证据来自 docs/evidence/；未引入游戏引擎或来源不明素材。",
-             9.5, TEXT, spacing=1.35)
+             "AI 参与代码生成、重构、文档与测试补全；不生成测试结果，不替代模拟器运行。\nM9 AI 回顾的 Key 只存本机；M8 卡片只读快照；证据来自 docs/evidence/。",
+             9.2, TEXT, spacing=1.35)
 
     add_card(s, 7.25, 4.90, 5.50, 1.68, fill=RGBColor(0xFD, 0xEC, 0xE8), line=RGBColor(0xF3, 0xC9, 0xC2))
     add_text(s, 7.48, 5.08, 5.0, 0.26, "最大缺口", 10, RGBColor(0xB5, 0x5A, 0x4E), True)
     add_text(s, 7.48, 5.40, 5.0, 0.92,
-             "真机缺席 + 2 名目标用户试用未完成。\n下一步：先补真机/API 24 与帧时长，再做 2 名用户试用并回填表 5。",
-             9.5, RGBColor(0x8A, 0x4A, 0x42), spacing=1.35)
-    add_text(s, 0.82, 6.82, 12.0, 0.22, "决策详情见根目录 prompt.md（J1—J5）；报告附录 B 为索引。", 8.5, MUTED)
-    add_notes(s, "我的三个关键取舍：J1 用 ArkGraphics3D 原生，不引入游戏引擎；J2 用 31 槽月度岛，365 只做调试；J3 真实花用品种 GLB 的 importScene，不共用雏菊 clip。AI 参与代码和文档，但不生成测试结果。最大缺口是真机缺席和 2 名用户试用还没完成。")
+             "真机缺席 + 提醒到达待真机 + 用户样本仅 2 名。\n下一步：补真机/API 24、提醒与 colorway 预算，再扩大用户样本。",
+             9.2, RGBColor(0x8A, 0x4A, 0x42), spacing=1.3)
+    add_text(s, 0.82, 6.82, 12.0, 0.22, "决策详情见根目录 prompt.md（J1—J8）；报告附录 B 为索引。", 8.5, MUTED)
+    add_notes(s, "我的三个关键取舍：J1 用 ArkGraphics3D 原生，不引入游戏引擎；J2 用 31 槽月度岛，365 只做调试；J3 真实花用品种 GLB 的 importScene。后面还加了 J6 卡片只读快照、J7 AI 本地事实+模型叙述、J8 日期花种+81 colorway。AI 参与代码和文档，但不生成测试结果。最大缺口是真机、提醒到达；用户样本仅 2 名。")
 
 
 def slide_code_map(prs):
@@ -514,16 +519,18 @@ def slide_code_map(prs):
         ("生长", "three/GrowthAnimator.ets", "begin / pause / resume / tick", "T11"),
         ("数据", "data/BackupPack.ts + data/BackupService.ets", "parseBackup / replaceAll", "T09·T10"),
         ("月份", "three/pure/monthlySlots.ts + features/garden/pure/monthView.ts", "buildMonthlyLayout / buildMonthView", "T08"),
+        ("卡片", "features/card/pure/cardModel.ts + GardenFormAbility.ets", "CardView / 只读快照 / updateForm", "T13"),
+        ("AI 回顾", "domain/aiReview.ts + core/AiReviewService.ets", "buildMonthFacts / parseAiReview", "T14"),
     ]
-    y = 1.72
+    y = 1.66
     for i, (mod, file, method, test) in enumerate(items):
-        add_card(s, 0.78, y, 11.95, 0.62, fill=PAPER if i % 2 == 0 else MINT_LIGHT,
+        add_card(s, 0.78, y, 11.95, 0.50, fill=PAPER if i % 2 == 0 else MINT_LIGHT,
                  line=BORDER, shadow=False, radius=0.08)
-        add_text(s, 1.00, y + 0.16, 0.72, 0.26, mod, 10, MINT_DEEP, True)
-        add_text(s, 1.78, y + 0.12, 4.55, 0.24, file, 8.8, INK, False, font="Consolas")
-        add_text(s, 1.78, y + 0.36, 7.9, 0.20, method, 8.2, TEXT, False, font="Consolas")
-        add_pill(s, 11.45, y + 0.15, 0.92, 0.28, test, fill=WHITE, size=7.8)
-        y += 0.70
+        add_text(s, 1.00, y + 0.11, 0.72, 0.22, mod, 9.0, MINT_DEEP, True)
+        add_text(s, 1.78, y + 0.07, 4.55, 0.20, file, 7.8, INK, False, font="Consolas")
+        add_text(s, 1.78, y + 0.28, 7.9, 0.18, method, 7.4, TEXT, False, font="Consolas")
+        add_pill(s, 11.45, y + 0.10, 0.92, 0.25, test, fill=WHITE, size=7.2)
+        y += 0.55
 
     add_text(s, 0.80, 6.72, 12.0, 0.24,
              "路径相对 entry/src/main/ets/；测试编号与报告表 4 一致。", 8.5, MUTED)
@@ -533,26 +540,27 @@ def slide_code_map(prs):
 def slide_tests(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     add_bg(s)
-    header(s, "技术备查 B", "验证与数据：12 条测试，全部可复核", 9)
+    header(s, "技术备查 B", "验证与数据：18 条测试，覆盖 M1—M9", 9)
 
     groups = [
         ("正常业务", "T01—T04", "启动 / 打卡 / 心情 / 习惯", MINT),
         ("异常与边界", "T05—T08", "同日重复 / 花肥不足 / 枯萎 / 历史月", GOLD),
         ("规则", "T09—T10", "419 天导入 / 损坏包拒绝", MINT_DEEP),
         ("回归", "T11—T12", "换花修复 / 统计条刷新", SAKURA),
+        ("M8/M9", "T13—T18", "卡片 / AI 回顾 / 分享 / 顶部栏 / colorway / 提醒", MINT),
     ]
     y = 1.76
     for name, ids, desc, color in groups:
-        add_card(s, 0.78, y, 6.35, 0.86, fill=MINT_LIGHT, line=MINT_LIGHT, shadow=False)
-        add_pill(s, 1.00, y + 0.26, 0.72, 0.30, name, fill=color, color=WHITE if color != GOLD else INK, size=8.2)
-        add_text(s, 1.86, y + 0.13, 1.55, 0.24, ids, 10, INK, True)
-        add_text(s, 1.86, y + 0.43, 5.0, 0.24, desc, 8.8, TEXT)
-        y += 0.98
+        add_card(s, 0.78, y, 6.35, 0.72, fill=MINT_LIGHT, line=MINT_LIGHT, shadow=False)
+        add_pill(s, 1.00, y + 0.20, 0.96, 0.30, name, fill=color, color=WHITE if color != GOLD else INK, size=8.0)
+        add_text(s, 2.10, y + 0.10, 1.55, 0.24, ids, 9.5, INK, True)
+        add_text(s, 2.10, y + 0.36, 4.8, 0.22, desc, 8.2, TEXT)
+        y += 0.82
 
-    add_pill(s, 0.80, 5.95, 1.55, 0.38, "12 / 12 通过", fill=MINT, color=WHITE, size=10)
-    add_text(s, 2.50, 6.00, 4.4, 0.26, "T10 的 50MB 上限未构造超大文件，报告已标注。", 8.5, MUTED)
+    add_pill(s, 0.80, 5.95, 1.85, 0.38, "17 / 18 通过", fill=MINT, color=WHITE, size=9.5)
+    add_text(s, 2.80, 6.00, 4.2, 0.26, "T18 提醒真实到达待真机；T10 的 50MB 未实测。", 8.2, MUTED)
 
-    stats = [("33", "测试文件"), ("475", "用例"), ("89.6%", "覆盖率"), ("BUILD", "SUCCESSFUL")]
+    stats = [("42", "测试文件"), ("579", "用例"), ("88.65%", "覆盖率"), ("BUILD", "SUCCESSFUL")]
     positions = [(7.45, 1.76), (10.10, 1.76), (7.45, 2.98), (10.10, 2.98)]
     for (num, label), (x, y) in zip(stats, positions):
         add_card(s, x, y, 2.45, 1.02, fill=PAPER, line=BORDER)
@@ -560,11 +568,11 @@ def slide_tests(prs):
         add_text(s, x + 0.18, y + 0.58, 2.1, 0.22, label, 8.5, TEXT)
 
     add_card(s, 7.45, 4.30, 5.10, 1.35, fill=MINT_LIGHT, line=MINT_LIGHT, shadow=False)
-    add_text(s, 7.68, 4.46, 4.7, 0.24, "数据契约", 9.5, MINT_DEEP, True)
+    add_text(s, 7.68, 4.46, 4.7, 0.24, "数据契约（schema v2）", 9.5, MINT_DEEP, True)
     add_text(s, 7.68, 4.74, 4.7, 0.74,
-             "god:meta / days / settings / wallet / catalog\n备份 v1：manifest + days/YYYY-MM.json + days.csv",
-             8.5, TEXT, spacing=1.3)
-    add_notes(s, "验证口径：Vitest 33 个文件、475 个用例、约 89.6% 覆盖率；assembleHap 构建成功。12 条测试按正常 4、异常 4、规则 2、回归 2 组织，T10 的 50MB 上限没有构造超大文件，报告里如实标注。")
+             "god:meta / days / settings / wallet / catalog / ai_settings / ai_reviews\n备份 v2：manifest + days/YYYY-MM.json + days.csv（兼容 v1）",
+             8.2, TEXT, spacing=1.3)
+    add_notes(s, "验证口径：Vitest 42 个文件、579 个用例、约 88.65% 覆盖率；assembleHap 构建成功。18 条测试覆盖 M1—M9；T18 提醒真实到达待真机，T10 的 50MB 上限没有构造超大文件，报告里如实标注。")
 
 
 def slide_art(prs):
@@ -594,13 +602,13 @@ def slide_art(prs):
         y += 0.90
 
     add_card(s, 0.78, 5.55, 3.35, 0.92, fill=MINT_LIGHT, line=MINT_LIGHT, shadow=False)
-    add_text(s, 0.98, 5.70, 3.0, 0.24, "9 种花 · 4 阶段 · 31 槽", 10, INK, True)
-    add_text(s, 0.98, 5.98, 3.0, 0.24, "月度岛 152 节点 / 14472 tris", 8.5, TEXT)
+    add_text(s, 0.98, 5.70, 3.0, 0.24, "9 品种 × 9 色 = 81 GLB", 10, INK, True)
+    add_text(s, 0.98, 5.98, 3.0, 0.24, "31 槽 · 月度岛 152 节点 / 14472 tris", 8.2, TEXT)
 
     add_pic(s, os.path.join(ASSETS, "ninegrid.png"), 4.35, 1.62, w=8.25)
     add_text(s, 4.40, 6.28, 8.1, 0.24,
-             "全部模型、贴图、图鉴图自制；脚本在 tools/blender/，无来源不明素材。", 8.5, MUTED)
-    add_notes(s, "美术全部由 Blender 自制：低模花、月度岛、围栏和材质重着色，导出 glTF/GLB 后一套资产同时用于 3D 花园和 2.5D 图鉴。没有使用来源不明的模型或贴图。")
+             "全部模型、贴图、图鉴图、81 colorway 自制；脚本在 tools/blender/，无来源不明素材。", 8.5, MUTED)
+    add_notes(s, "美术全部由 Blender 自制：9 个品种 × 9 个颜色 = 81 个 colorway GLB，另有月度岛、围栏和 2.5D 图鉴。导出 glTF/GLB 后一套资产同时用于 3D 花园和 2.5D 图鉴；同 colorway 的 LOD1/2 复用 LOD0 模板。没有使用来源不明的模型或贴图。")
 
 
 def export_preview(pptx_path: str, pdf_path: str):

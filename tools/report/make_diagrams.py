@@ -55,32 +55,41 @@ def arrow(ax, p1, p2, dashed=False, color=MINT):
 
 
 def fig_function():
-    fig, ax = plt.subplots(figsize=(12.2, 7.6), dpi=220)
-    ax.set_xlim(0, 16)
-    ax.set_ylim(-0.6, 9.3)
+    fig, ax = plt.subplots(figsize=(8.8, 6.6), dpi=240)
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 7)
     ax.axis("off")
 
-    box(ax, 1.55, 4.6, 2.8, 1.35, "日历花园", "Garden of Days", fc=MINT, ec=MINT, tc="white", fs=12)
-    arrow(ax, (2.95, 4.6), (3.55, 4.6))
-    ax.plot([3.55, 3.55], [0.55, 8.15], color=MINT, linewidth=1.2, zorder=1)
+    box(ax, 5.0, 6.25, 3.6, 1.0, "日历花园", "Garden of Days", fc=MINT, ec=MINT, tc="white", fs=13)
 
     rows = [
-        ("外壳与启动", "开屏 · 2 页引导\n启动日终结算", 8.1, "M4 外壳 / DialogManager"),
-        ("花园主视图", "31 槽月度岛 · 日期标签\n点选详情 · 切月", 6.6, "M3 + M7 花园窗口"),
-        ("种花与生长", "打卡 / 习惯 / 任务 / 心情\n品种 GLB · 3–5 s 动画", 5.1, "M4 + M6 生长特写"),
-        ("图鉴与补救", "9 种花 · 解锁详情\n枯萎 · 花肥阶梯补救", 3.6, "M4 图鉴 / 花肥"),
-        ("设置与备份", "模式 / 习惯 / 任务 / 心情映射\n花肥流水 · ZIP 导出导入", 2.1, "M7 备份 / 设置"),
-        ("年份总览", "12 个月卡 · 统计\n历史月只读浏览", 0.6, "M7 年份总览"),
+        ("外壳与启动", "开屏 · 2 页引导 · 冷启动目标"),
+        ("花园主视图", "31 槽 · 日期标签 · 空槽/补种/切月"),
+        ("种花与生长", "四模式 · 日期花种 · 81 colorway · 3–5 s"),
+        ("图鉴与补救", "9 种花三态 · 枯萎 · 花肥阶梯"),
+        ("设置 / 备份 / 分享", "模式/习惯/心情/提醒 · ZIP/长图 · 2×2/2×4"),
+        ("年份 / AI 回顾 / 记录", "12 月卡 · 历史月 · 月度/年度回顾 · 流水"),
     ]
+    positions = [(2.6, 4.85), (7.4, 4.85), (2.6, 3.35), (7.4, 3.35), (2.6, 1.85), (7.4, 1.85)]
+    for (title, body), (x, y) in zip(rows, positions):
+        box(ax, x, y, 4.3, 1.05, title, body, fs=11)
+        arrow(ax, (x, 5.55 if y > 5 else (4.0 if y > 2.5 else 2.5)), (x, y + 0.58))
 
-    for title, body, y, detail in rows:
-        arrow(ax, (3.55, y), (5.25, y))
-        box(ax, 8.0, y, 5.4, 1.0, title, body)
-        box(ax, 13.55, y, 3.6, 0.95, detail, "", fc=MINT_LIGHT, ec=MINT, fs=8.4)
-        arrow(ax, (10.7, y), (11.75, y))
+    # 顶部总线
+    ax.plot([5.0, 5.0], [5.75, 5.55], color=MINT, linewidth=1.2, zorder=1)
+    ax.plot([2.6, 7.4], [5.55, 5.55], color=MINT, linewidth=1.2, zorder=1)
+    ax.plot([2.6, 2.6], [5.55, 4.0], color=MINT, linewidth=1.2, zorder=1)
+    ax.plot([7.4, 7.4], [5.55, 4.0], color=MINT, linewidth=1.2, zorder=1)
+    ax.plot([2.6, 2.6], [4.0, 2.5], color=MINT, linewidth=1.2, zorder=1)
+    ax.plot([7.4, 7.4], [4.0, 2.5], color=MINT, linewidth=1.2, zorder=1)
 
-    ax.text(8.0, 9.0, "功能结构", ha="center", va="center",
-            fontsize=12, color=DARK, fontweight="bold")
+    ax.text(5.0, 6.95, "功能结构", ha="center", va="center",
+            fontsize=13, color=DARK, fontweight="bold")
+    fig.tight_layout(pad=0.2)
+    path = os.path.join(OUT, "fig1_function.png")
+    fig.savefig(path, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return path
     fig.tight_layout(pad=0.2)
     path = os.path.join(OUT, "fig1_function.png")
     fig.savefig(path, bbox_inches="tight", facecolor="white")
@@ -133,8 +142,8 @@ def fig_navigation():
     arrow(ax, (7.85, 8.35), (7.85, 8.16), dashed=True)
 
     ax.text(0.55, 8.44, "生长结束回到花园", fontsize=8.2, color=DARK, va="bottom")
-    ax.text(8.0, 1.5, "实线：Navigation 入栈 / replaceToRoot    虚线：完成后回到根页",
-            ha="center", fontsize=8.2, color="#5A6B5F")
+    ax.text(8.0, 1.5, "实线：Navigation 入栈 / replaceToRoot    虚线：完成后回到根页", ha="center", fontsize=8.2, color="#5A6B5F")
+    ax.text(8.0, 1.03, "另有：记录/回顾、分享长图；桌面卡片/提醒为外部入口，卡片点击直达种花页。", ha="center", fontsize=8.2, color="#5A6B5F")
     ax.text(8.0, 8.7, "页面导航", ha="center", fontsize=12, color=DARK, fontweight="bold")
     fig.tight_layout(pad=0.2)
     path = os.path.join(OUT, "fig2_navigation.png")

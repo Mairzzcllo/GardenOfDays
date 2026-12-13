@@ -32,6 +32,7 @@ TEXT = (74, 92, 79)
 MUTED = (125, 140, 127)
 GOLD = (233, 199, 123)
 WHITE = (255, 255, 255)
+BORDER = (241, 217, 184)
 
 
 def font(size, bold=False):
@@ -108,7 +109,7 @@ def scene_frame(scene):
     # 顶部品牌
     d.rounded_rectangle((50, 38, 74, 62), radius=12, fill=GOLD)
     d.text((86, 40), "日历花园 · 核心流程备用演示", font=font(20, True), fill=MINT)
-    d.text((50, 672), "最终版本截图合成 · 非真机实时录屏 · M7 / 375305b / 2026-12-02",
+    d.text((50, 672), "最终版本截图合成 · 非真机实时录屏 · M9 / ede79d4 / 2026-12-03",
            font=font(14), fill=MUTED)
 
     if scene["kind"] == "cover":
@@ -121,7 +122,7 @@ def scene_frame(scene):
         island = island.resize((int(iw * scale), int(ih * scale)), Image.LANCZOS)
         base.alpha_composite(island, (650, 120))
         d.rounded_rectangle((70, 590, 300, 638), radius=24, fill=MINT_LIGHT)
-        d.text((94, 600), "75 秒 · 6 个场景", font=font(18, True), fill=INK)
+        d.text((94, 600), "75 秒 · 9 个场景", font=font(18, True), fill=INK)
     elif scene["kind"] == "end":
         d.text((100, 220), scene["title"], font=font(54, True), fill=INK)
         d.text((102, 305), scene["sub"], font=font(28), fill=MINT)
@@ -133,6 +134,22 @@ def scene_frame(scene):
         s = 520 / fh
         flower = flower.resize((int(fw * s), int(fh * s)), Image.LANCZOS)
         base.alpha_composite(flower, (840, 90))
+    elif scene["kind"] == "card":
+        d.rounded_rectangle((90, 130, 610, 650), radius=32, fill=(255, 255, 255, 255),
+                            outline=BORDER, width=4)
+        card = Image.open(scene["shot"]).convert("RGB")
+        cw, ch = card.size
+        scale = min(470 / cw, 470 / ch)
+        card = card.resize((int(cw * scale), int(ch * scale)), Image.LANCZOS)
+        base.paste(card, (115, 170))
+        d.rounded_rectangle((650, 145, 772, 235), radius=20, fill=MINT)
+        d.text((682, 160), scene["num"], font=font(46, True), fill=WHITE)
+        d.text((800, 150), scene["title"], font=font(40, True), fill=INK)
+        d.text((802, 210), scene["sub"], font=font(24, True), fill=MINT)
+        text_block(base, (802, 275), scene["desc"], font(20), TEXT, max_width=390, spacing=12)
+        if scene.get("chip"):
+            d.rounded_rectangle((802, 520, 802 + 250, 568), radius=24, fill=MINT_LIGHT)
+            d.text((824, 530), scene["chip"], font=font(17, True), fill=INK)
     else:
         # 左：手机；右：步骤
         paste_phone(base, scene["shot"], 90, 105, 268, 530)
@@ -150,32 +167,40 @@ def scene_frame(scene):
 def main():
     os.makedirs(OUT, exist_ok=True)
     scenes = [
-        dict(kind="cover", duration=7, title="核心流程演示",
+        dict(kind="cover", duration=8, title="核心流程演示",
              sub="日历花园 · Garden of Days",
-             desc="一次记录 = 一朵花。\n从种花页开始，走到花园、图鉴与年份总览。"),
-        dict(kind="shot", duration=11, shot=os.path.join(REPORT_ASSETS, "shot_plant.jpg"),
+             desc="一次记录 = 一朵花。\n从种花页开始，走到花园、日期详情与年份总览。"),
+        dict(kind="shot", duration=8, shot=os.path.join(REPORT_ASSETS, "shot_plant.jpg"),
              num="01", title="种花页", sub="选择模式 · 写下备注",
              desc="打卡 / 习惯 / 任务 / 心情四种模式；\n当天已种花时，可更新进度或补记备注。",
              chip="T02 · 种花提交"),
-        dict(kind="shot", duration=12, shot=os.path.join(REPORT_ASSETS, "shot_home.jpg"),
+        dict(kind="shot", duration=9, shot=os.path.join(REPORT_ASSETS, "shot_home.jpg"),
              num="02", title="回到花园", sub="4.1—4.3 秒后绽放",
              desc="31 槽月度岛按“日号 = 槽号”落位；\n花肥 +1，图鉴可能新增解锁。",
              chip="T02 · 生长与绽放"),
-        dict(kind="shot", duration=10, shot=os.path.join(REPORT_ASSETS, "shot_catalog.jpg"),
-             num="03", title="图鉴", sub="9/9 已解锁",
-             desc="普通 / 稀有、花语、首次解锁时间；\n已解锁卡片使用 Blender 2.5D 图。",
-             chip="T09 · 导入后图鉴"),
-        dict(kind="shot", duration=10, shot=os.path.join(REPORT_ASSETS, "shot_year.jpg"),
-             num="04", title="年份总览", sub="2026 年 304 天",
+        dict(kind="shot", duration=8, shot=os.path.join(REPORT_ASSETS, "shot_color.jpg"),
+             num="03", title="日期详情", sub="花名 · 花色 · 备注",
+             desc="历史月只读；白雏菊 · 蜜桃；\n备注可回查，状态与模式完整。",
+             chip="T08 · T17"),
+        dict(kind="card", duration=9, shot=os.path.join(REPORT_ASSETS, "shot_card.jpg"),
+             num="04", title="桌面卡片", sub="2×2 / 2×4 · 点击进种花",
+             desc="本月 3 朵、今天已绽放、连续 18 天；\n点击卡片冷启动直达种花页。",
+             chip="T13 · M8 卡片"),
+        dict(kind="shot", duration=10, shot=os.path.join(REPORT_ASSETS, "shot_share.jpg"),
+             num="05", title="分享长图", sub="系统分享面板",
+             desc="月度长图 + 三项统计；备注默认隐藏；\n可保存至图库或走 ShareKit 面板。",
+             chip="T15 · 分享"),
+        dict(kind="shot", duration=8, shot=os.path.join(REPORT_ASSETS, "shot_year.jpg"),
+             num="06", title="年份总览", sub="2026 年 304 天",
              desc="12 个月卡 + 记录/绽放/枯萎/生长中统计；\n历史月只读，可补救。",
              chip="T08 · T09"),
-        dict(kind="shot", duration=12, shot=os.path.join(REPORT_ASSETS, "shot_repair.jpg"),
-             num="05", title="异常：断签枯萎", sub="缺口 1 天 · 花肥 4→3",
+        dict(kind="shot", duration=10, shot=os.path.join(REPORT_ASSETS, "shot_repair.jpg"),
+             num="07", title="异常：断签枯萎", sub="缺口 1 天 · 花肥 4→3",
              desc="枯萎日详情主按钮变为“补救”；\n二次确认后状态 repaired，花恢复绽放。",
              chip="T07 · 花肥补救"),
-        dict(kind="end", duration=8, title="完整工程 · 测试 · 证据",
+        dict(kind="end", duration=5, title="完整工程 · 测试 · 证据",
              sub="见提交包 01—04",
-             desc="01 项目工程 / 02 课程设计报告 / 03 答辩 PPT / 04 验证与过程材料\n12 条测试 · 475 个 Vitest 用例 · 24 页报告"),
+             desc="01 项目工程 / 02 课程设计报告 / 03 答辩 PPT / 04 验证与过程材料\n18 条测试 · 579 个 Vitest 用例 · 28 页报告"),
     ]
     frames_total = sum(s["duration"] for s in scenes)
     print("duration", frames_total, "s")

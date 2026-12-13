@@ -1,8 +1,8 @@
 # prompt.md — AI 协作说明与主要开发决策
 
 > 项目：日历花园（Garden of Days）
-> 整理日期：2026-12-02
-> 对应版本：M7 / commit `375305b1cd8528968adde6e784a23dcca0c3139c`
+> 整理日期：2026-12-03
+> 对应版本：M9 / commit `ede79d4fb027f17653190ce9fde2f281e9b0f487`
 > 说明：本项目开发过程中的 AI 会话没有完整留存。以下内容依据 `docs/`、`git log`、源码、Vitest 日志和 `docs/evidence/` 截图做事后回顾，**原文未保留**；不把回忆写成原始对话，也不补造未执行的测试。
 
 ## 1. AI 参与范围与本人完成部分
@@ -73,6 +73,39 @@
 - **验证结果**：生长约 4.1—4.3 s，`full` 模式播放/暂停期间阻断输入；切后台暂停、回前台续播；回归 T11。证据：`docs/evidence/M6-visual/grow-species-2026-11-29/`、`docs/evidence/M3/spike/`。
 - **原始提问**：未保留（事后回顾）。
 
+### J6 桌面卡片：`FormExtensionAbility` 只读快照，而不是第二个 UIAbility
+
+- **备选方案**：
+  1. 新增一个 UIAbility 承载桌面卡片；
+  2. 用 `FormExtensionAbility` + ArkTS 卡片页 + `form_config.json`；
+  3. 卡片内嵌 Web/Canvas 自绘。
+- **本人选择**：方案 2。`FormExtensionAbility` 没有窗口和页面栈，不参与导航，单 UIAbility 红线不破；卡片页不 import Repository/domain，展示字段由主进程或卡片进程计算后经 `formBindingData` 注入。
+- **实现位置**：`entry/src/main/ets/features/card/TodayCard.ets`、`GardenFormAbility.ets`、`CardBridge.ets`、`features/card/pure/cardModel.ts`、`features/settings/ReminderService.ets`。
+- **验证结果**：2×2/2×4 卡片显示今日状态/本月 3 朵/连续 18 天；点击冷启动 `minMs=0` 直达种花页；模拟器提醒配额 0、通知未授权，真实到达待真机。证据：`docs/evidence/M8/`。
+- **原始提问**：未保留（事后回顾）。
+
+### J7 AI 回顾：本地算数字 + 模型写叙述 + 引用可回查，而不是让模型总结原始记录
+
+- **备选方案**：
+  1. 把记录直接交给模型自由总结；
+  2. 本地计算事实，模型只写叙述，严格校验 JSON 与引用；
+  3. 只做静态数字回顾，不接模型。
+- **本人选择**：方案 2。数字全部本地计算，模型只写文字；引用必须能在当天备注原样找到，否则丢弃；解析失败回落 `staticRecap`。Key 用户自带、只存本机、手动触发，不做后台自动生成，也不进备份。
+- **实现位置**：`entry/src/main/ets/domain/aiReview.ts`、`core/AiReviewService.ets`、`features/review/**`、`data/AiDto.ts`。
+- **验证结果**：`tests/domain/aiReview.test.ts` 17 例；模拟器配置 Key 后生成 12 月回顾，`review saved scope=2026-12 sections=2`，引用可回查。证据：`docs/M9-AI回顾接口.md`。
+- **原始提问**：未保留（事后回顾）。
+
+### J8 花朵出现机制：日期确定性花种 + 模式决定颜色，81 colorway 懒加载
+
+- **备选方案**：
+  1. 打卡固定白雏菊，只换颜色；
+  2. 每种花一个 GLB，按日期随机；
+  3. 9 品种 × 9 颜色 = 81 个 colorway GLB，按日期池与模式选择。
+- **本人选择**：方案 3。花种由 `splitmix32(dayOrdinal)` + 已解锁 common 池决定，排除昨天、近 7 天同种少于 2；稀有花只在连续 30/100 天出现；花色由模式决定。资产按 `models/colors/<Base>/...` 懒加载，跳过色回落 Original。
+- **实现位置**：`domain/flowerPick.ts`、`data/FlowerColorways.ts`、`three/FlowerVisualCatalog.ts`、`features/plant/pure/plantFlow.ts`。
+- **验证结果**：`flowerPick.test.ts` 25 例 + `flowerColorways.test.ts` 8 例；模拟器 cosmos + rose 生长 3967 ms；全仓 42 文件 / 579 例通过。证据：`docs/evidence/flowers-2026-12/`。
+- **原始提问**：未保留（事后回顾）。
+
 ## 3. 未采用或已放弃的方案
 
 | 方案 | 未采用原因 |
@@ -80,14 +113,14 @@
 | 365 天动态花园作为正式布局 | 节点/取景/日期辨识难收口，模拟器性能压力大；保留为调试演示 |
 | 3 页首次引导 | 进入成本高；按 Penpot 原型收口为 2 页 |
 | 12 种花图鉴 | 按已交付资产收口为 9 种，旧 id 通过归一函数兼容 |
-| 社交排行 / 分享 / 桌面小组件 | 超出 V1 范围，优先保证核心采集闭环 |
+| 社交排行 / 互动卡片 / 自动生成回顾 | 超出 V1 或与产品基调冲突，优先保证核心闭环 |
 | 每帧 `displaySync` 写相机 | 模拟器黑屏，违反已记录的平台约束 |
 
 ## 4. 验证与证据索引
 
-- 自动化：`npm test` → 33 个文件 / 475 个用例通过；覆盖率约 89.6%。
-- 构建：`hvigorw ... assembleHap` → BUILD SUCCESSFUL；unsigned HAP 可安装到 x86_64 模拟器。
-- 主要证据：`docs/evidence/M4/`、`docs/evidence/M6-visual/`、`docs/evidence/M7-backup/`、`docs/evidence/repair-2026-12-01/`、`docs/evidence/catalog-2026-12-01/`。
+- 自动化：`npm test` → 42 个文件 / 579 个用例通过；覆盖率约 88.65%。
+- 构建：`hvigorw ... assembleHap` → BUILD SUCCESSFUL；unsigned HAP 约 36.27 MB，可安装到 x86_64 模拟器。
+- 主要证据：`docs/evidence/M4/`、`docs/evidence/M6-visual/`、`docs/evidence/M7-backup/`、`docs/evidence/M8/`、`docs/evidence/share-2026-12-03/`、`docs/evidence/flowers-2026-12/`、`docs/evidence/repair-2026-12-01/`、`docs/evidence/catalog-2026-12-01/`。
 - 报告：`output/course-report/日历花园_课程设计报告_马铭泽_250410117.docx` / `.pdf`。
 
 ## 5. 声明
